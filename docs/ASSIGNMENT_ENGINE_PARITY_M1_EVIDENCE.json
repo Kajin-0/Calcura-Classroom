@@ -1,0 +1,59 @@
+{
+  "schema": "calcura/assignment-parity-m1/index/1",
+  "studentBaseline": "a84d6ee7b1e63c49a886a9e5bdf721615de15dde",
+  "teacherBaseline": "5dbc75fa73500b0fbc3ab3e743b180cfc4b26f59",
+  "testedStudentCommit": "ed481fb612503d38aba0686935dc90c73d146c4d",
+  "testedTeacherCommit": "927ee9c6ef973a47a2393281bb6e573774dd44fa",
+  "sourceSha256": "336bcec9daed600aeabd379721d4a4cfd60de617ae8ca2fc3cf0565ac2a8e2e4",
+  "studentLockSha256": "509fa0c125384fcae3683c32ab622a920042ca1b57fb9b3fbd201c67ff9d94cf",
+  "teacherLockSha256": "8f2429aa40d5d17f97e721ed270b6d68b6c3ca1fa2ceca44d4f574b02598ec16",
+  "environment": {
+    "node": "v22.22.2",
+    "nodeBinarySha256": "81925c0995b5c1427b5d538e6a90ca2fdc4daffb786b09af749beaf7369d4e90",
+    "platform": "linux",
+    "arch": "x64",
+    "installedLockSha256": "82fc6eb9e6bf25b9a768af3996efd4d8a07512071e44e50f0be8f414349bcbbd",
+    "installedContents": {
+      "files": 18255,
+      "sha256": "b697ac2c0f7b7a8c5bd82249bddbfcde57cf841b4194724f7e8e93c0a70d2709"
+    }
+  },
+  "oracleSha256": "ae53f674018c264f26d77528ac07ddd3bcd216f22372dae9d55866cd8558c9f4",
+  "corpusSha256": "dcbdba6b5b9c67e101932f344c15ffe94678584cc5445e290161a4c073464db0",
+  "resolver": "da6dc56e2d98c8fb6a825827b3e1f738723b9f708e39c6da261ce68e69d30955",
+  "archive": {
+    "path": "tests/classroom-assignment-parity-m1/evidence-v1.json.gz",
+    "sha256": "c4d754023c09002b4ca41071f4bab99224e9ef43ace195225e5a09e5bd4debce",
+    "bytes": 208029,
+    "members": 41
+  },
+  "results": {
+    "modernGuidedCategories": 32,
+    "guidedProfiles": 43,
+    "freePlayFamilies": 37,
+    "freePlayLeaves": 198,
+    "legacyActivities": 6,
+    "personalModelComparisons": 160,
+    "teacherTests": 382,
+    "databaseAssertions": 556,
+    "compiledObservations": 8,
+    "terminalResults": 6,
+    "browserErrors": [],
+    "canary": {
+      "positive": 38,
+      "negative": 38,
+      "pass": 76,
+      "falseAccept": 0,
+      "falseReject": 0,
+      "checkerUncertain": 0,
+      "oracleUncertain": 0,
+      "timeout": 0,
+      "resourceLimit": 0,
+      "infrastructureFailure": 0,
+      "contractMismatch": 0,
+      "mathfieldPass": 76,
+      "mathfieldFailure": 0
+    }
+  },
+  "scope": "Feature candidate only. No merge, deployment, production schema, version, billing, or APK operations. Final documentation-only tips inherit tested runtime bytes; original seals retain their exact tested commits."
+}
