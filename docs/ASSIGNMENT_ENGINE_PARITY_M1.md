@@ -11,7 +11,7 @@ Coordinated branch: `feat/assignment-engine-parity-m1-20261202` in both reposito
 | Calcura           | `a84d6ee7b1e63c49a886a9e5bdf721615de15dde` | `ed481fb612503d38aba0686935dc90c73d146c4d` |
 | Calcura-Classroom | `5dbc75fa73500b0fbc3ab3e743b180cfc4b26f59` | `927ee9c6ef973a47a2393281bb6e573774dd44fa` |
 
-Final branch tips add documentation and evidence only. Calcura-Site remains
+Final branch tips add documentation, evidence and teacher browser-fixture updates only. Calcura-Site remains
 inspection-only at `a855ad21658529419dbdc1e2198a8b587d8258f7`; production stays
 1.0.122 / Android code 112. The remote tips are recorded in the delivery report.
 
@@ -142,8 +142,15 @@ Known baseline and provenance distinctions:
   log-power mismatch belongs to the historical syntax contract. The pre-existing
   revised oracle proves the current binding; both original failure and current
   passing seals remain preserved. No grading semantics were adjusted here.
-- Hosted CI is not represented as passing. Actual remote status belongs in the
-  delivery report; local verification does not establish hosted execution.
+- Hosted run `46982721979` executed on real runners: foundation and database
+  security passed; browser smoke passed 16 tests and found two obsolete fixtures.
+  The legacy authoring test now selects its V1 activity explicitly. The preview
+  fixture supplies exact server counts, the protocol-2 identity and modal controls.
+  All publication, focus, lock, regeneration, reorder and reduced-motion assertions
+  remain. Both focused cases and all 18 browser tests pass locally. The original
+  hosted log and passing local replays are retained in a separate hashed follow-up
+  archive; the original 41-member packet is unchanged. The delivery report records
+  the latest hosted result without relabeling the initial failure.
 
 ## Resources and evidence
 

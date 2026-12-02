@@ -55,5 +55,17 @@
       "mathfieldFailure": 0
     }
   },
-  "scope": "Feature candidate only. No merge, deployment, production schema, version, billing, or APK operations. Final documentation-only tips inherit tested runtime bytes; original seals retain their exact tested commits."
+  "scope": "Feature candidate only. No merge, deployment, production schema, version, billing, or APK operations. Final documentation-only tips inherit tested runtime bytes; original seals retain their exact tested commits.",
+  "browserFixtureFollowup": {
+    "path": "tests/classroom-assignment-parity-m1/browser-fixture-followup-v1.json.gz",
+    "sha256": "8197bda5f42a9a47949cca782454fa6656a23890d257739324fb8e45363fa777",
+    "bytes": 11838,
+    "teacherFixtures": {
+      "tests/e2e/assignment-builder.spec.ts": "e069a8b759a1c762a820a1df827e377963c10c938c5eb33630c4d9be7950c72f",
+      "tests/e2e/assignment-problem-slots.spec.ts": "8c4112dac24cee789c9fdea7ce33d24b61491292f16a43da430d8367d4836990"
+    },
+    "localTestsPassed": 18,
+    "initialHostedRun": 46982721979,
+    "runtimeUnchanged": true
+  }
 }

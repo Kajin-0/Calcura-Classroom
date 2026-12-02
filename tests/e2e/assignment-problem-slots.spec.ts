@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { reviewSurface } from './ui-review';
+import { assignmentCurriculumIdentity } from '../../src/contracts/assignmentCurriculumIdentity';
 
 const apiOrigin = 'http://127.0.0.1:54321/rest/v1';
 const classId = '11111111-1111-4111-8111-111111111111';
@@ -130,16 +131,16 @@ test('Pro teacher can preview and safely customize deterministic problem slots',
           const trustedOrigin = 'http://127.0.0.1:4173';
           window.addEventListener('message', (event) => {
             const data = event.data;
-            if (event.source !== window.parent || event.origin !== trustedOrigin || data?.version !== 1) return;
+            if (event.source !== window.parent || event.origin !== trustedOrigin || data?.version !== 2) return;
             if (data.type === 'calcura-classroom-problem-preview-hello') {
-              window.parent.postMessage({version: 1, type: 'calcura-classroom-problem-preview-ready'}, trustedOrigin);
+              window.parent.postMessage(${JSON.stringify({ version: 2, type: 'calcura-classroom-problem-preview-ready', clientContract: 2, resolverRevision: assignmentCurriculumIdentity.resolverRevision, catalogSha256: assignmentCurriculumIdentity.catalogSha256, resolverSha256: assignmentCurriculumIdentity.resolverSha256 })}, trustedOrigin);
               return;
             }
             if (data.type !== 'calcura-classroom-problem-preview-request' ||
                 !Number.isInteger(data.problemOrdinal) || !Array.isArray(data.item?.problem_slots)) return;
             document.body.textContent = 'Rendered problem ' + data.problemOrdinal +
               ' of ' + data.item.problem_slots.length;
-            window.parent.postMessage({version: 1, type: 'calcura-classroom-problem-preview-rendered', requestId: data.requestId}, trustedOrigin);
+            window.parent.postMessage({version: 2, type: 'calcura-classroom-problem-preview-rendered', requestId: data.requestId}, trustedOrigin);
           });
         </script></body></html>`,
       }),
@@ -209,7 +210,16 @@ test('Pro teacher can preview and safely customize deterministic problem slots',
       return;
     }
     if (path.endsWith('/assignment_problem_slots')) {
-      await route.fulfill({ status: 200, headers, json: slots });
+      await route.fulfill({
+        status: 200,
+        headers: {
+          ...headers,
+          'content-range': slots.length
+            ? `0-${slots.length - 1}/${slots.length}`
+            : '*/0',
+        },
+        json: slots,
+      });
       return;
     }
     if (path.endsWith('/rpc/prepare_assignment_problem_slots')) {
@@ -260,7 +270,16 @@ test('Pro teacher can preview and safely customize deterministic problem slots',
         if (!target) throw new Error(`Unknown slot ${id}`);
         return { ...target, position };
       });
-      await route.fulfill({ status: 200, headers, json: slots });
+      await route.fulfill({
+        status: 200,
+        headers: {
+          ...headers,
+          'content-range': slots.length
+            ? `0-${slots.length - 1}/${slots.length}`
+            : '*/0',
+        },
+        json: slots,
+      });
       return;
     }
     if (path.endsWith('/rpc/regenerate_unlocked_assignment_problem_slots')) {
@@ -297,15 +316,27 @@ test('Pro teacher can preview and safely customize deterministic problem slots',
       'Representative preview — students receive individualized variants.',
     ),
   ).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Open student view', exact: true })
+    .click();
   await expect(preview.locator('body')).toContainText(
     'Rendered problem 1 of 3',
   );
 
+  await page
+    .getByRole('button', { name: 'Close student view', exact: true })
+    .click();
   await page.getByRole('button', { name: 'Problem 2, unlocked' }).click();
+  await page
+    .getByRole('button', { name: 'Open student view', exact: true })
+    .click();
   await expect(preview.locator('body')).toContainText(
     'Rendered problem 2 of 3',
   );
 
+  await page
+    .getByRole('button', { name: 'Close student view', exact: true })
+    .click();
   const slotRows = page.locator('.problem-slot-row');
   await page.getByRole('button', { name: 'Problem 1, unlocked' }).focus();
   await page.keyboard.press('Tab');

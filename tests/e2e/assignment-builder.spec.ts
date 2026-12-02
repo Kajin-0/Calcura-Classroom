@@ -448,6 +448,14 @@ test('teacher creates a draft, adds a practice block, and publishes it', async (
       return;
     }
 
+    if (path.endsWith('/assignment_problem_slots')) {
+      await route.fulfill({
+        status: 200,
+        headers: { ...corsHeaders, 'content-range': '*/0' },
+        json: [],
+      });
+      return;
+    }
     if (path.endsWith('/assignment_items')) {
       if (method === 'POST') {
         const body = request.postDataJSON() as Omit<
@@ -553,6 +561,13 @@ test('teacher creates a draft, adds a practice block, and publishes it', async (
   await expect(page.getByRole('status')).toHaveText(
     '0 blocks · 0 problems total',
   );
+  // Retain this V1 compatibility scenario despite the new modern default.
+  await expect(page.getByLabel('Practice activity')).toHaveValue(
+    'guided.power-rule.v2',
+  );
+  await page
+    .getByLabel('Practice activity')
+    .selectOption('integration.basic_trig.v1');
   const generationOptions = page.getByText('Generation options', {
     exact: true,
   });
@@ -575,6 +590,9 @@ test('teacher creates a draft, adds a practice block, and publishes it', async (
   await expect(page.getByRole('status')).toHaveText(
     '1 block · 5 problems total',
   );
+  await page
+    .getByLabel('Practice activity')
+    .selectOption('integration.basic_trig.v1');
   const firstAddButtonBounds = await addBlock.boundingBox();
   expect(firstAddButtonBounds).not.toBeNull();
   await addBlock.click();
