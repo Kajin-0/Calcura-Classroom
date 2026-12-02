@@ -52,3 +52,56 @@ results and limitations here before delivery. No merge, deployment or APK build.
 Parameter editing, custom mathematics, assessment restrictions, templates/question
 banks, new analytics, dashboard redesign, billing changes, institutional/LMS work
 and numerical integration remain outside Milestone 1.
+
+## Implementation checkpoint — 2026-12-02
+
+The working implementation now exposes 69 modern categories (32 Guided, 37 Free
+Play), with 43 Guided difficulty profiles plus native Free Play `auto` profiles.
+The original six V1 activities remain available. The retained `m1.1` resolver
+replays the same production constructors; 160 complete models passed comparison
+against actual personal pickers. No checker, generator, keyboard, audio, lockfile,
+version or production deployment changes are authorized or intended. The sole
+math-index edit exports the existing taxonomy normalizer without changing it.
+
+V2 generation, explicit modes, mixed lifecycle, durable Free Play terminal results
+and complete isolated previews are implemented. Basic preview does not require a
+Pro overlay; customization remains capability protected. Compiled mobile checks
+are in progress against the disposable `calcura-parity-m1` backend only. Initial
+browser failures and their adjudication remain in external logs. The latest
+checks exercise actual mobile editing and both portrait/landscape layouts.
+
+A valid mixed implicit/explicit overlay after a downgraded teacher edits a block
+was previously rejected. Loading now checks the exact server count, validates
+every present complete overlay and permits genuinely unmaterialized blocks.
+Truncated and malformed overlays still fail closed. The additive migration keeps
+V2 publication disabled until a coordinated release verifies the student client.
+
+Last completed local database checkpoint: 554 assertions, 13 files, passed; two
+additional downgrade/partial-overlay assertions await the final reset/test. The
+baseline student fixed-two-microtask assertion was a harness timing defect; its
+original failure is retained and it now waits one event-loop turn while still
+proving the independent requests start before either response resolves.
+
+Delivery remains pending final browser, regression, source applicability, local
+security checks and remote branch verification. No hosted CI success is claimed.
+
+## Verified integration checkpoint
+
+All 382 teacher unit/integration tests, both TypeScript checks, teacher lint and
+formatting, the production teacher build, 160 deterministic full-model parity
+checks, and 556 local database assertions (13 files) pass. The compiled cross-app
+mobile run passed full Guided and Free Play previews, second-question navigation,
+all four mode transitions, saved Free Play resume, accepted-answer restoration and
+transient result delivery. Exactly six terminal rows were recorded: five correct,
+one surrendered, with no duplicates or preview results. No browser errors occurred.
+
+The unchanged Guided production-contract aggregate, keyboard/layout parity,
+Mathfield parity, active-session/legacy migration, Classroom generation/worker
+browser and result suites pass. Old recovery-copy and quota write-count assertions
+also fail in the untouched baseline; their original logs remain preserved. The
+historical improper-clarity source lock correctly rejects new assignment service
+source. Its original baseline suite passes (869 tuples, 25 variants, 5,577 steps),
+and byte-level protected-source comparison establishes applicability; that archive
+and source lock have not been rewritten. These are not reported as new mathematics
+failures or as passing current-source historical locks. Current-source canary and
+final build/evidence packaging remain pending at this checkpoint.

@@ -107,7 +107,7 @@ select extensions.throws_ok(
   'practice block positions cannot be negative'
 );
 select extensions.throws_ok(
-  $$insert into public.assignment_items (assignment_id, position, activity_contract_version, activity_key, problem_count) values ('71000000-0000-4000-8000-000000000002', 1, 2, 'integration.basic_trig.v1', 2)$$,
+  $$insert into public.assignment_items (assignment_id, position, activity_contract_version, activity_key, problem_count) values ('71000000-0000-4000-8000-000000000002', 1, 99, 'integration.basic_trig.v1', 2)$$,
   '23514', 'new row for relation "assignment_items" violates check constraint "assignment_items_version_check"',
   'unsupported assignment activity contract versions are rejected'
 );

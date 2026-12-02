@@ -1,3 +1,4 @@
+import { assignmentCurriculumIdentity } from '../../contracts/assignmentCurriculumIdentity';
 export interface CalcuraPreviewTarget {
   appUrl: string;
   origin: string;
@@ -35,4 +36,29 @@ export function resolveCalcuraPreviewTarget(env: {
   } catch {
     return null;
   }
+}
+
+/** A matching screen is not sufficient: the actual intent/resolver contract must match. */
+export function isCompatibleCalcuraPreviewReady(value: unknown): boolean {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const data = value as Record<string, unknown>;
+  const keys = [
+    'version',
+    'type',
+    'clientContract',
+    'resolverRevision',
+    'catalogSha256',
+    'resolverSha256',
+  ];
+  return (
+    Object.keys(data).length === keys.length &&
+    keys.every((key) => Object.hasOwn(data, key)) &&
+    data.version === 2 &&
+    data.type === 'calcura-classroom-problem-preview-ready' &&
+    data.clientContract ===
+      assignmentCurriculumIdentity.requiredClientContract &&
+    data.resolverRevision === assignmentCurriculumIdentity.resolverRevision &&
+    data.catalogSha256 === assignmentCurriculumIdentity.catalogSha256 &&
+    data.resolverSha256 === assignmentCurriculumIdentity.resolverSha256
+  );
 }

@@ -43,6 +43,9 @@ export type AssignmentItemSummary = Pick<
   | 'difficulty_profile'
   | 'variant_policy'
   | 'generation_seed'
+  | 'practice_mode'
+  | 'generation_revision'
+  | 'required_client_contract'
   | 'created_at'
   | 'updated_at'
 >;
@@ -86,7 +89,7 @@ export interface AssignmentProblemPositionAnalytics {
 export interface AssignmentActivityAnalytics {
   assignmentItemId: string;
   position: number;
-  activityContractVersion: 1;
+  activityContractVersion: 1 | 2;
   activityKey: AssignmentActivityKey;
   activityLabel: string;
   problemCount: number;
@@ -119,7 +122,7 @@ export interface AssignmentAnalytics {
 const assignmentColumns =
   'id, class_id, title, due_at, status, published_at, created_at, updated_at';
 const itemColumns =
-  'id, assignment_id, position, activity_contract_version, activity_key, problem_count, generation_spec_version, difficulty_profile, variant_policy, generation_seed, created_at, updated_at';
+  'id, assignment_id, position, activity_contract_version, activity_key, problem_count, generation_spec_version, difficulty_profile, variant_policy, generation_seed, practice_mode, generation_revision, required_client_contract, created_at, updated_at';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -304,7 +307,9 @@ export function parseAssignmentAnalytics(
       !Number.isInteger(position) ||
       (position as number) < 0 ||
       (position as number) <= previousPosition ||
-      raw.activity_contract_version !== 1 ||
+      ![1, 2].includes(Number(raw.activity_contract_version)) ||
+      raw.activity_contract_version !==
+        getAssignmentActivity(String(activityKey))?.contractVersion ||
       typeof activityKey !== 'string' ||
       !isAssignmentActivityKey(activityKey) ||
       !isCount(problemCount) ||
@@ -355,7 +360,7 @@ export function parseAssignmentAnalytics(
     activities.push({
       assignmentItemId: itemId,
       position: position as number,
-      activityContractVersion: 1,
+      activityContractVersion: raw.activity_contract_version as 1 | 2,
       activityKey,
       activityLabel: activity.label,
       problemCount,
@@ -666,7 +671,9 @@ export async function addAssignmentItem(
   if (!validProblemCount(input.problemCount)) {
     return failure('invalid_problem_count');
   }
-  const difficultyProfile = input.difficultyProfile ?? 'auto';
+  const difficultyProfile =
+    input.difficultyProfile ??
+    getAssignmentActivity(input.activityKey)!.difficultyProfiles[0]!;
   const variantPolicy = input.variantPolicy ?? 'individualized';
   if (!isSupportedAssignmentDifficulty(input.activityKey, difficultyProfile)) {
     return failure('invalid_assignment_generation_spec');
@@ -686,10 +693,23 @@ export async function addAssignmentItem(
       .insert({
         assignment_id: input.assignmentId,
         position,
-        activity_contract_version: 1,
+        activity_contract_version: getAssignmentActivity(input.activityKey)!
+          .contractVersion,
+        ...(getAssignmentActivity(input.activityKey)!.contractVersion === 2
+          ? {
+              practice_mode: getAssignmentActivity(input.activityKey)!
+                .practiceMode,
+              generation_revision: getAssignmentActivity(input.activityKey)!
+                .generationRevision,
+              required_client_contract: getAssignmentActivity(
+                input.activityKey,
+              )!.requiredClientContract,
+            }
+          : {}),
         activity_key: input.activityKey,
         problem_count: input.problemCount,
-        generation_spec_version: 1,
+        generation_spec_version: getAssignmentActivity(input.activityKey)!
+          .contractVersion,
         difficulty_profile: difficultyProfile,
         variant_policy: variantPolicy,
       })
@@ -719,7 +739,13 @@ export async function updateAssignmentItem(
     if (!isAssignmentActivityKey(changes.activityKey)) {
       return failure('invalid_assignment_generation_spec');
     }
+    const activity = getAssignmentActivity(changes.activityKey)!;
     update.activity_key = changes.activityKey;
+    update.activity_contract_version = activity.contractVersion;
+    update.generation_spec_version = activity.contractVersion;
+    update.practice_mode = activity.practiceMode ?? null;
+    update.generation_revision = activity.generationRevision ?? null;
+    update.required_client_contract = activity.requiredClientContract ?? null;
   }
   if (changes.problemCount !== undefined) {
     if (!validProblemCount(changes.problemCount)) {
@@ -751,7 +777,10 @@ export async function updateAssignmentItem(
     changes.difficultyProfile !== undefined ||
     changes.variantPolicy !== undefined
   ) {
-    update.generation_spec_version = 1;
+    if (!update.generation_spec_version && changes.activityKey)
+      update.generation_spec_version = getAssignmentActivity(
+        changes.activityKey,
+      )!.contractVersion;
   }
   if (
     changes.activityKey !== undefined &&

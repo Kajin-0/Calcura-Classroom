@@ -144,10 +144,11 @@ export async function listAssignmentProblemSlots(
   if (!resolved.ok) return resolved;
   if (items.length === 0) return { ok: true, value: [] };
   try {
-    const { data, error } = await resolved.value
+    const { data, error, count } = await resolved.value
       .from('assignment_problem_slots')
       .select(
         'id,assignment_item_id,position,source_ordinal,regeneration_seed,locked,slot_spec_version,created_at,updated_at',
+        { count: 'exact' },
       )
       .in(
         'assignment_item_id',
@@ -156,6 +157,12 @@ export async function listAssignmentProblemSlots(
       .order('assignment_item_id', { ascending: true })
       .order('position', { ascending: true });
     if (error) return mapFailure(error);
+    if (
+      !Array.isArray(data) ||
+      !Number.isInteger(count) ||
+      count !== data.length
+    )
+      return failure('unexpected');
     const rows = parseAssignmentProblemSlots(data);
     if (rows === null || !groupAssignmentProblemSlots(rows, items)) {
       return failure('unexpected');

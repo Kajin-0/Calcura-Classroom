@@ -49,6 +49,8 @@ import {
   type AssignmentProblemSlot,
 } from './assignmentProblemSlotService';
 
+const EMPTY_PROBLEM_SLOTS: AssignmentProblemSlot[] = [];
+
 function isAssignmentStatus(status: string): status is AssignmentStatus {
   return status === 'draft' || status === 'published' || status === 'archived';
 }
@@ -72,6 +74,7 @@ function PracticeBlock({
   canCustomize,
   customized,
   onCustomize,
+  onPreview,
   customization,
 }: {
   item: AssignmentItemSummary;
@@ -86,6 +89,7 @@ function PracticeBlock({
   canCustomize: boolean;
   customized: boolean;
   onCustomize: (item: AssignmentItemSummary) => void;
+  onPreview: (item: AssignmentItemSummary) => void;
   customization: ReactNode;
 }) {
   const activity = assignmentActivities.find(
@@ -97,6 +101,9 @@ function PracticeBlock({
       <div className="practice-block-readonly">
         <div className="practice-block-summary">
           <strong>{activity?.label ?? 'Practice activity'}</strong>
+          <span>
+            {item.practice_mode === 'freeplay' ? 'Free Play' : 'Guided'}
+          </span>
           <span>
             {item.problem_count}{' '}
             {item.problem_count === 1 ? 'problem' : 'problems'}
@@ -115,6 +122,14 @@ function PracticeBlock({
             <span className="practice-block-editing">Editing</span>
           ) : null}
         </div>
+        <button
+          className="inline-link"
+          type="button"
+          disabled={pending}
+          onClick={() => onPreview(item)}
+        >
+          Preview questions
+        </button>
         {editable ? (
           <div className="practice-block-actions">
             <button
@@ -209,6 +224,10 @@ function AnalyticsSummary({ analytics }: { analytics: AssignmentAnalytics }) {
 
   return (
     <>
+      <p className="muted-copy">
+        Guided attempts count step submissions; Free Play attempts count
+        complete answers.
+      </p>
       <dl className="assignment-analytics-summary">
         <div>
           <dt>Students enrolled</dt>
@@ -587,16 +606,20 @@ function AssignmentBuilder({
   const [items, setItems] = useState<AssignmentItemSummary[]>(initialItems);
   const [title, setTitle] = useState(initialAssignment.title);
   const [dueAt, setDueAt] = useState(toDateTimeLocal(initialAssignment.due_at));
+  const [practiceMode, setPracticeMode] = useState<'guided' | 'freeplay'>(
+    'guided',
+  );
   const [activityKey, setActivityKey] = useState<AssignmentActivityKey>(
-    assignmentActivities[0].key,
+    'guided.power-rule.v2',
   );
   const [problemCount, setProblemCount] = useState('5');
   const [difficultyProfile, setDifficultyProfile] =
-    useState<AssignmentDifficultyProfile>('auto');
+    useState<AssignmentDifficultyProfile>('beginner');
   const [variantPolicy, setVariantPolicy] =
     useState<AssignmentVariantPolicy>('individualized');
   const [generationOptionsOpen, setGenerationOptionsOpen] = useState(false);
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
+  const [previewOnly, setPreviewOnly] = useState(true);
   const [problemEditorItemId, setProblemEditorItemId] = useState<string | null>(
     null,
   );
@@ -619,11 +642,7 @@ function AssignmentBuilder({
   >(null);
 
   useEffect(() => {
-    if (
-      !canCustomizeProblems ||
-      assignment.status !== 'draft' ||
-      items.length === 0
-    ) {
+    if (items.length === 0) {
       return;
     }
     let active = true;
@@ -684,9 +703,10 @@ function AssignmentBuilder({
 
   const resetEditor = () => {
     setEditingItemId(null);
-    setActivityKey(assignmentActivities[0].key);
+    setActivityKey('guided.power-rule.v2');
+    setPracticeMode('guided');
     setProblemCount('5');
-    setDifficultyProfile('auto');
+    setDifficultyProfile('beginner');
     setVariantPolicy('individualized');
     setGenerationOptionsOpen(false);
   };
@@ -695,6 +715,7 @@ function AssignmentBuilder({
     if (!isAssignmentActivityKey(item.activity_key)) return;
     setEditingItemId(item.id);
     setActivityKey(item.activity_key);
+    setPracticeMode(item.practice_mode === 'freeplay' ? 'freeplay' : 'guided');
     setProblemCount(String(item.problem_count));
     setDifficultyProfile(
       item.difficulty_profile === 'beginner' ||
@@ -717,6 +738,7 @@ function AssignmentBuilder({
 
   const customizeProblems = async (item: AssignmentItemSummary) => {
     if (!editable || !canCustomizeProblems || pending) return;
+    setPreviewOnly(false);
     if (problemEditorItemId === item.id) {
       setProblemEditorItemId(null);
       return;
@@ -803,9 +825,10 @@ function AssignmentBuilder({
     setItems((current) =>
       [...current, result.value].sort((a, b) => a.position - b.position),
     );
-    setActivityKey(assignmentActivities[0].key);
+    setActivityKey('guided.power-rule.v2');
+    setPracticeMode('guided');
     setProblemCount('5');
-    setDifficultyProfile('auto');
+    setDifficultyProfile('beginner');
     setVariantPolicy('individualized');
     setGenerationOptionsOpen(false);
   };
@@ -1079,7 +1102,7 @@ function AssignmentBuilder({
           <div>
             <h2 id="practice-content-title">Practice blocks</h2>
             <p className="muted-copy">
-              Generated with Calcura Guided practice.
+              Guided and independent practice, generated by Calcura.
             </p>
             <p className="muted-copy" role="status" aria-live="polite">
               {items.length} {items.length === 1 ? 'block' : 'blocks'} ·{' '}
@@ -1119,6 +1142,26 @@ function AssignmentBuilder({
                 : 'New block · not yet part of the assignment.'}
             </p>
             <div className="practice-block-fields">
+              <label htmlFor="block-editor-mode">
+                Practice mode
+                <select
+                  id="block-editor-mode"
+                  value={practiceMode}
+                  disabled={pending}
+                  onChange={(event) => {
+                    const mode = event.target.value as 'guided' | 'freeplay';
+                    setPracticeMode(mode);
+                    const first = assignmentActivities.find(
+                      (a) => a.contractVersion === 2 && a.practiceMode === mode,
+                    )!;
+                    setActivityKey(first.key);
+                    setDifficultyProfile(first.difficultyProfiles[0]!);
+                  }}
+                >
+                  <option value="guided">Guided</option>
+                  <option value="freeplay">Free Play</option>
+                </select>
+              </label>
               <label htmlFor="block-editor-activity">
                 Practice activity
                 <select
@@ -1126,23 +1169,54 @@ function AssignmentBuilder({
                   value={activityKey}
                   onChange={(event) => {
                     const nextKey = event.target.value as AssignmentActivityKey;
+                    const activity = assignmentActivities.find(
+                      (a) => a.key === nextKey,
+                    );
+                    if (!activity) return;
                     setActivityKey(nextKey);
                     if (
+                      activity.contractVersion !==
+                        assignmentActivities.find((a) => a.key === activityKey)
+                          ?.contractVersion ||
                       !isSupportedAssignmentDifficulty(
                         nextKey,
                         difficultyProfile,
                       )
                     ) {
-                      setDifficultyProfile('auto');
+                      setDifficultyProfile(
+                        assignmentActivities.find((a) => a.key === nextKey)!
+                          .difficultyProfiles[0]!,
+                      );
                     }
                   }}
                   disabled={pending}
                 >
-                  {assignmentActivities.map((activity) => (
-                    <option key={activity.key} value={activity.key}>
-                      {activity.label}
-                    </option>
-                  ))}
+                  {assignmentActivities
+                    .filter(
+                      (activity) =>
+                        activity.key === activityKey ||
+                        (activity.contractVersion === 2 &&
+                          activity.practiceMode === practiceMode),
+                    )
+                    .map((activity) => (
+                      <option key={activity.key} value={activity.key}>
+                        {activity.label}
+                      </option>
+                    ))}
+                  {practiceMode === 'guided' && (
+                    <optgroup label="Legacy Guided activities">
+                      {assignmentActivities
+                        .filter(
+                          (a) =>
+                            a.contractVersion === 1 && a.key !== activityKey,
+                        )
+                        .map((a) => (
+                          <option key={a.key} value={a.key}>
+                            {a.label} (legacy)
+                          </option>
+                        ))}
+                    </optgroup>
+                  )}
                 </select>
               </label>
               <label htmlFor="block-editor-count">
@@ -1320,13 +1394,26 @@ function AssignmentBuilder({
                 canCustomize={editable && canCustomizeProblems}
                 customized={(problemSlotsByItem.get(item.id)?.length ?? 0) > 0}
                 onCustomize={(target) => void customizeProblems(target)}
+                onPreview={(target) => {
+                  setPreviewOnly(true);
+                  setProblemEditorItemId((current) =>
+                    current === target.id ? null : target.id,
+                  );
+                }}
                 customization={
-                  editable &&
-                  canCustomizeProblems &&
-                  problemEditorItemId === item.id ? (
+                  problemEditorItemId === item.id && !problemSlotLoadError ? (
                     <AssignmentProblemSlotEditor
+                      key={`${item.id}:${previewOnly ? 'preview' : 'edit'}`}
+                      onPreviewClose={() => {
+                        if (previewOnly) setProblemEditorItemId(null);
+                      }}
                       item={item}
-                      slots={problemSlotsByItem.get(item.id) ?? []}
+                      previewOnly={
+                        previewOnly || !editable || !canCustomizeProblems
+                      }
+                      slots={
+                        problemSlotsByItem.get(item.id) ?? EMPTY_PROBLEM_SLOTS
+                      }
                       onSlotsChange={(updated) =>
                         setProblemSlotsByItem((current) => {
                           const next = new Map(current);

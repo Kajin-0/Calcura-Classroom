@@ -1817,7 +1817,8 @@ select[aria-invalid='true'] {
 .problem-slot-preview iframe {
   display: block;
   width: 100%;
-  min-height: 220px;
+  height: min(740px, 85vh);
+  min-height: 390px;
   border: 0;
   border-radius: var(--radius-sm);
   background: #fff;
@@ -2275,4 +2276,46 @@ select[aria-invalid='true'] {
   a.button:active {
     transform: none;
   }
+}
+
+/* Complete Calcura gameplay needs a real viewport; the inline card is its entry. */
+.problem-preview-dialog {
+  width: min(100vw, 1000px);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.problem-preview-dialog::backdrop {
+  background: rgb(0 0 0 / 35%);
+}
+.problem-preview-dialog-heading {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-4);
+}
+.problem-preview-dialog iframe {
+  width: 100%;
+  height: calc(100dvh - 46px);
+  min-height: 0;
+  border: 0;
+}
+
+.problem-preview-dialog-heading small {
+  color: var(--color-muted);
+  font-size: 0.7rem;
+}
+.problem-preview-navigation {
+  display: flex;
+  gap: var(--space-2);
+}
+.problem-preview-navigation button {
+  min-width: 36px;
+  min-height: 40px;
 }

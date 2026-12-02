@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useReorderMotion } from '../../lib/ui/useReorderMotion';
-import { resolveCalcuraPreviewTarget } from './calcuraPreviewTarget';
+import {
+  resolveCalcuraPreviewTarget,
+  isCompatibleCalcuraPreviewReady,
+} from './calcuraPreviewTarget';
 import type { AssignmentItemSummary } from './assignmentService';
 import {
   regenerateAssignmentProblemSlot,
@@ -11,7 +14,7 @@ import {
 } from './assignmentProblemSlotService';
 
 interface PreviewIntent {
-  version: 1;
+  version: 2;
   type: 'calcura-classroom-problem-preview-request';
   requestId: string;
   problemOrdinal: number;
@@ -21,11 +24,14 @@ interface PreviewIntent {
     activity_contract_version: number;
     activity_key: string;
     problem_count: number;
-    generation_spec_version: number;
-    difficulty_profile: string;
-    variant_policy: string;
-    generation_seed: string;
-    problem_slots: Array<{
+    generation_spec_version: number | null;
+    practice_mode?: string | null;
+    generation_revision?: string | null;
+    required_client_contract?: number | null;
+    difficulty_profile: string | null;
+    variant_policy: string | null;
+    generation_seed: string | null;
+    problem_slots?: Array<{
       id: string;
       position: number;
       source_ordinal: number;
@@ -50,12 +56,25 @@ export function AssignmentProblemSlotEditor({
   item,
   slots,
   onSlotsChange,
+  previewOnly = false,
+  onPreviewClose,
 }: {
   item: AssignmentItemSummary;
   slots: AssignmentProblemSlot[];
   onSlotsChange: (slots: AssignmentProblemSlot[]) => void;
+  previewOnly?: boolean;
+  onPreviewClose?: () => void;
 }) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(previewOnly);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (dialogOpen && dialog && !dialog.open) {
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else dialog.setAttribute('open', '');
+    }
+  }, [dialogOpen]);
   const activeRequestId = useRef('');
   const previewReadyRef = useRef(false);
   const previewTarget = resolveCalcuraPreviewTarget({
@@ -74,8 +93,23 @@ export function AssignmentProblemSlotEditor({
   const [feedback, setFeedback] = useState('');
   const [feedbackIsError, setFeedbackIsError] = useState(false);
   const sortedSlots = useMemo(
-    () => [...slots].sort((left, right) => left.position - right.position),
-    [slots],
+    () =>
+      [
+        ...(slots.length
+          ? slots
+          : Array.from({ length: item.problem_count }, (_, i) => ({
+              id: `${item.id.slice(0, 24)}${(i + 1).toString(16).padStart(12, '0')}`,
+              assignment_item_id: item.id,
+              position: i,
+              source_ordinal: i + 1,
+              regeneration_seed: null,
+              locked: false,
+              slot_spec_version: 1 as const,
+              created_at: '',
+              updated_at: '',
+            }))),
+      ].sort((left, right) => left.position - right.position),
+    [slots, item.id, item.problem_count],
   );
   const listRef = useReorderMotion(
     sortedSlots.map((slot) => slot.id).join(','),
@@ -91,21 +125,9 @@ export function AssignmentProblemSlotEditor({
   const selectedSlot = selectedIndex >= 0 ? sortedSlots[selectedIndex] : null;
   const previewUrl = previewTarget?.appUrl ?? null;
   const previewIntent = useMemo<PreviewIntent | null>(() => {
-    if (
-      !selectedSlot ||
-      item.generation_spec_version !== 1 ||
-      !item.generation_seed ||
-      (item.difficulty_profile !== 'auto' &&
-        item.difficulty_profile !== 'beginner' &&
-        item.difficulty_profile !== 'intermediate' &&
-        item.difficulty_profile !== 'advanced') ||
-      (item.variant_policy !== 'individualized' &&
-        item.variant_policy !== 'same_for_all')
-    ) {
-      return null;
-    }
+    if (!selectedSlot) return null;
     return {
-      version: 1,
+      version: 2,
       type: 'calcura-classroom-problem-preview-request',
       requestId: previewRequestId(),
       problemOrdinal: selectedSlot.position + 1,
@@ -119,17 +141,22 @@ export function AssignmentProblemSlotEditor({
         difficulty_profile: item.difficulty_profile,
         variant_policy: item.variant_policy,
         generation_seed: item.generation_seed,
-        problem_slots: sortedSlots.map((slot) => ({
-          id: slot.id,
-          position: slot.position,
-          source_ordinal: slot.source_ordinal,
-          regeneration_seed: slot.regeneration_seed,
-          locked: slot.locked,
-          slot_spec_version: 1,
-        })),
+        practice_mode: item.practice_mode,
+        generation_revision: item.generation_revision,
+        required_client_contract: item.required_client_contract,
+        problem_slots: slots.length
+          ? sortedSlots.map((slot) => ({
+              id: slot.id,
+              position: slot.position,
+              source_ordinal: slot.source_ordinal,
+              regeneration_seed: slot.regeneration_seed,
+              locked: slot.locked,
+              slot_spec_version: 1,
+            }))
+          : undefined,
       },
     };
-  }, [item, selectedSlot, sortedSlots]);
+  }, [item, selectedSlot, sortedSlots, slots.length]);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent<unknown>) => {
@@ -138,17 +165,12 @@ export function AssignmentProblemSlotEditor({
         event.origin !== origin ||
         event.source !== iframeRef.current?.contentWindow ||
         !isRecord(event.data) ||
-        event.data.version !== 1 ||
+        event.data.version !== 2 ||
         typeof event.data.type !== 'string'
       ) {
         return;
       }
-      if (
-        event.data.type === 'calcura-classroom-problem-preview-ready' &&
-        Object.keys(event.data).length === 2 &&
-        Object.prototype.hasOwnProperty.call(event.data, 'version') &&
-        Object.prototype.hasOwnProperty.call(event.data, 'type')
-      ) {
+      if (isCompatibleCalcuraPreviewReady(event.data)) {
         previewReadyRef.current = true;
         setPreviewReady(true);
         setPreviewState('rendering');
@@ -284,22 +306,25 @@ export function AssignmentProblemSlotEditor({
         <div>
           <h3 id={`slot-editor-${item.id}`}>Individual problems</h3>
           <p className="muted-copy">
-            Select a problem to preview it. Locks protect problems from
-            regeneration.
+            {previewOnly
+              ? 'Work through the student question without recording progress.'
+              : 'Select a problem to preview it. Locks protect problems from regeneration.'}
           </p>
         </div>
-        <button
-          className="inline-link"
-          type="button"
-          onClick={() => setConfirmBulk(true)}
-          disabled={
-            bulkPending ||
-            pendingSlotId !== null ||
-            !sortedSlots.some((slot) => !slot.locked)
-          }
-        >
-          Regenerate unlocked
-        </button>
+        {!previewOnly && (
+          <button
+            className="inline-link"
+            type="button"
+            onClick={() => setConfirmBulk(true)}
+            disabled={
+              bulkPending ||
+              pendingSlotId !== null ||
+              !sortedSlots.some((slot) => !slot.locked)
+            }
+          >
+            Regenerate unlocked
+          </button>
+        )}
       </div>
 
       {confirmBulk ? (
@@ -357,51 +382,53 @@ export function AssignmentProblemSlotEditor({
                   className="problem-slot-lock-status"
                   data-locked={slot.locked}
                 >
-                  {slot.locked ? 'Locked' : 'Unlocked'}
+                  {previewOnly ? '' : slot.locked ? 'Locked' : 'Unlocked'}
                 </span>
               </button>
-              <div className="problem-slot-actions">
-                <button
-                  className="inline-link"
-                  type="button"
-                  disabled={
-                    slot.locked || pendingSlotId !== null || bulkPending
-                  }
-                  onClick={() => void regenerate(slot)}
-                >
-                  {pendingSlotId === slot.id ? 'Regenerating…' : 'Regenerate'}
-                </button>
-                <button
-                  className="inline-link"
-                  type="button"
-                  disabled={pendingSlotId !== null || bulkPending}
-                  onClick={() => void toggleLock(slot)}
-                >
-                  {slot.locked ? 'Unlock' : 'Lock'}
-                </button>
-                <button
-                  className="inline-link"
-                  type="button"
-                  disabled={
-                    index === 0 || pendingSlotId !== null || bulkPending
-                  }
-                  onClick={() => void moveSlot(index, -1)}
-                >
-                  Move up
-                </button>
-                <button
-                  className="inline-link"
-                  type="button"
-                  disabled={
-                    index === sortedSlots.length - 1 ||
-                    pendingSlotId !== null ||
-                    bulkPending
-                  }
-                  onClick={() => void moveSlot(index, 1)}
-                >
-                  Move down
-                </button>
-              </div>
+              {!previewOnly && (
+                <div className="problem-slot-actions">
+                  <button
+                    className="inline-link"
+                    type="button"
+                    disabled={
+                      slot.locked || pendingSlotId !== null || bulkPending
+                    }
+                    onClick={() => void regenerate(slot)}
+                  >
+                    {pendingSlotId === slot.id ? 'Regenerating…' : 'Regenerate'}
+                  </button>
+                  <button
+                    className="inline-link"
+                    type="button"
+                    disabled={pendingSlotId !== null || bulkPending}
+                    onClick={() => void toggleLock(slot)}
+                  >
+                    {slot.locked ? 'Unlock' : 'Lock'}
+                  </button>
+                  <button
+                    className="inline-link"
+                    type="button"
+                    disabled={
+                      index === 0 || pendingSlotId !== null || bulkPending
+                    }
+                    onClick={() => void moveSlot(index, -1)}
+                  >
+                    Move up
+                  </button>
+                  <button
+                    className="inline-link"
+                    type="button"
+                    disabled={
+                      index === sortedSlots.length - 1 ||
+                      pendingSlotId !== null ||
+                      bulkPending
+                    }
+                    onClick={() => void moveSlot(index, 1)}
+                  >
+                    Move down
+                  </button>
+                </div>
+              )}
             </li>
           ))}
         </ol>
@@ -412,7 +439,8 @@ export function AssignmentProblemSlotEditor({
         >
           <h4>Preview · Problem {selectedIndex + 1}</h4>
           <p className="muted-copy">
-            {item.variant_policy === 'same_for_all'
+            {item.generation_spec_version != null &&
+            item.variant_policy === 'same_for_all'
               ? 'Exact preview — students receive this problem.'
               : 'Representative preview — students receive individualized variants.'}
           </p>
@@ -421,27 +449,102 @@ export function AssignmentProblemSlotEditor({
               Set VITE_CALCURA_APP_URL to enable Calcura preview.
             </p>
           ) : (
-            <iframe
-              ref={iframeRef}
-              title={`Calcura preview for problem ${selectedIndex + 1}`}
-              src={previewUrl}
-              onLoad={() => {
-                const targetOrigin = origin;
-                if (!targetOrigin) return;
-                setPreviewState('connecting');
-                iframeRef.current?.contentWindow?.postMessage(
-                  {
-                    version: 1,
-                    type: 'calcura-classroom-problem-preview-hello',
-                  },
-                  targetOrigin,
-                );
-                window.setTimeout(() => {
-                  if (!previewReadyRef.current) setPreviewState('unavailable');
-                }, 6000);
-              }}
-              onError={() => setPreviewState('unavailable')}
-            />
+            <>
+              <button
+                className="button button-secondary"
+                type="button"
+                onClick={() => setDialogOpen(true)}
+              >
+                Open student view
+              </button>
+              <dialog
+                ref={dialogRef}
+                className="problem-preview-dialog"
+                aria-label="Student question preview"
+                onClose={() => {
+                  setDialogOpen(false);
+                  previewReadyRef.current = false;
+                  setPreviewReady(false);
+                  setPreviewState('connecting');
+                  if (previewOnly) onPreviewClose?.();
+                }}
+              >
+                <header className="problem-preview-dialog-heading">
+                  <div>
+                    <strong>
+                      Student preview · {selectedIndex + 1}/{sortedSlots.length}
+                    </strong>
+                    <br />
+                    <small>
+                      {item.generation_spec_version != null &&
+                      item.variant_policy === 'same_for_all'
+                        ? 'Exact question'
+                        : 'Representative variant'}
+                    </small>
+                  </div>
+                  <div className="problem-preview-navigation">
+                    <button
+                      className="inline-link"
+                      type="button"
+                      aria-label="Previous preview question"
+                      disabled={selectedIndex <= 0}
+                      onClick={() => {
+                        setPreviewState('rendering');
+                        setSelectedSlotId(sortedSlots[selectedIndex - 1]!.id);
+                      }}
+                    >
+                      ←
+                    </button>
+                    <button
+                      className="inline-link"
+                      type="button"
+                      aria-label="Next preview question"
+                      disabled={selectedIndex >= sortedSlots.length - 1}
+                      onClick={() => {
+                        setPreviewState('rendering');
+                        setSelectedSlotId(sortedSlots[selectedIndex + 1]!.id);
+                      }}
+                    >
+                      →
+                    </button>
+                  </div>
+                  <button
+                    className="inline-link"
+                    type="button"
+                    aria-label="Close student view"
+                    onClick={() => dialogRef.current?.close()}
+                  >
+                    Close
+                  </button>
+                </header>
+                {dialogOpen && (
+                  <iframe
+                    ref={iframeRef}
+                    title={`Calcura preview for problem ${selectedIndex + 1}`}
+                    src={previewUrl}
+                    onLoad={() => {
+                      previewReadyRef.current = false;
+                      setPreviewReady(false);
+                      const targetOrigin = origin;
+                      if (!targetOrigin) return;
+                      setPreviewState('connecting');
+                      iframeRef.current?.contentWindow?.postMessage(
+                        {
+                          version: 2,
+                          type: 'calcura-classroom-problem-preview-hello',
+                        },
+                        targetOrigin,
+                      );
+                      window.setTimeout(() => {
+                        if (!previewReadyRef.current)
+                          setPreviewState('unavailable');
+                      }, 6000);
+                    }}
+                    onError={() => setPreviewState('unavailable')}
+                  />
+                )}
+              </dialog>
+            </>
           )}
           {previewState === 'connecting' || previewState === 'rendering' ? (
             <p role="status">Connecting to Calcura preview…</p>

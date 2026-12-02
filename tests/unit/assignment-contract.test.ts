@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  assignmentActivities,
+  legacyAssignmentActivities as assignmentActivities,
   getAssignmentActivity,
   isAssignmentActivityKey,
   isSupportedAssignmentDifficulty,

@@ -17,6 +17,7 @@ export type ClassroomErrorCode =
   | 'assignment_has_results'
   | 'only_drafts_can_be_discarded'
   | 'invalid_assignment_item_order'
+  | 'classroom_client_update_required'
   | 'classroom_inactive'
   | 'checkout_in_progress'
   | 'checkout_processing'
@@ -58,6 +59,8 @@ const userMessages: Record<ClassroomErrorCode, string> = {
   only_drafts_can_be_discarded: 'Only draft assignments can be discarded.',
   invalid_assignment_item_order:
     'The practice block order changed. Reload and try again.',
+  classroom_client_update_required:
+    'Modern assignments need the compatible Calcura student update before publication.',
   classroom_inactive:
     'This class is not active and cannot publish assignments.',
   checkout_in_progress:
@@ -100,6 +103,8 @@ export function mapClassroomError(error: unknown): ClassroomError {
       code = 'invalid_assignment_item_order';
     else if (providerMessage === 'invalid_assignment_transition')
       code = 'invalid_assignment_transition';
+    else if (providerMessage === 'classroom_client_update_required')
+      code = 'classroom_client_update_required';
     else if (providerMessage === 'classroom_inactive')
       code = 'classroom_inactive';
   }

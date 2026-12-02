@@ -1,6 +1,10 @@
+import { assignmentCurriculumV2 } from './assignmentCurriculumCatalog';
 export interface AssignmentActivity {
   key: string;
-  contractVersion: 1;
+  contractVersion: 1 | 2;
+  practiceMode?: 'guided' | 'freeplay';
+  generationRevision?: string;
+  requiredClientContract?: number;
   label: string;
   description: string;
   subject: 'integration';
@@ -22,7 +26,7 @@ export const assignmentDifficultyLabels: Record<
   advanced: 'Advanced',
 };
 
-export const assignmentActivities = [
+export const legacyAssignmentActivities = [
   {
     key: 'integration.basic_trig.v1',
     contractVersion: 1,
@@ -73,6 +77,15 @@ export const assignmentActivities = [
     difficultyProfiles: ['auto', 'intermediate'],
   },
 ] as const satisfies readonly AssignmentActivity[];
+
+export const assignmentActivities: readonly AssignmentActivity[] = [
+  ...legacyAssignmentActivities,
+  ...assignmentCurriculumV2.activities.map((a) => ({
+    ...a,
+    description: a.label,
+    subject: 'integration' as const,
+  })),
+];
 
 export type AssignmentActivityKey =
   (typeof assignmentActivities)[number]['key'];

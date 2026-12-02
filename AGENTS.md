@@ -32,6 +32,7 @@ This repository is the teacher and institutional control plane. Read `README.md`
 - Do not make destructive changes to the Calcura student repository. It is read-only reference material from this repository.
 - Cross-repository contracts, including learning events, must be versioned and reviewed at both boundaries.
 - Classroom assignments store teacher intent only. Never persist generated math, answer/solution content, solver internals, or Calcura taxonomy IDs as assignment identity. Published and archived practice blocks are immutable at the database layer.
+- Milestone 1 V2 catalog, retained resolver and coordinated readiness rules are in `docs/ASSIGNMENT_CONTRACT_V2.md`. Preserve V1 identities and verify the Calcura-owned catalog projection before changing assignment compatibility.
 - Assignment activity identity is `(activity_contract_version, activity_key)`. V1 semantics are stable; incompatible practice-family changes require a new versioned key and a reviewed Calcura mapping.
 - Workspace roles are `owner`, `admin`, and `educator`. Students are class enrollees, not administrative workspace members.
 - `assignment_problem_results` is one client-reported terminal result per student/assignment-item/problem ordinal. Only `correct` and `surrendered` count; abandoned attempts remain personal Calcura history only. The authenticated-only recording RPC derives `student_user_id` from `auth.uid()`, validates active enrollment and assignment/class/workspace lifecycle, and acknowledges duplicate slots without overwriting the first result.
