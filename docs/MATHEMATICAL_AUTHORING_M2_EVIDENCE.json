@@ -1,0 +1,203 @@
+{
+  "schema": "calcura-mathematical-authoring-m2-evidence/1",
+  "status": "NO-GO",
+  "studentCodeCommit": "3c78d6c579c6be55dc6e48f7c3046a4bb8181f20",
+  "teacherCodeCommit": "c34b12c376cb8e978a5f1a3892c3f3c0fb0b4c86",
+  "evidenceRoot": "/home/User/artifacts/Calcura/mathematical-authoring-m2-20261203",
+  "protectedApplicability": {
+    "files": 373,
+    "exactExtractionBoundaries": 11,
+    "personalModelsAndRandomDrawCounts": 432
+  },
+  "mathematics": {
+    "configurations": 12562,
+    "independentProofs": 12562,
+    "improperTuples": 869,
+    "editorStructures": 20,
+    "mobileResponseRoles": 91,
+    "supportedPositiveRefusals": 2,
+    "falseAccepts": 0,
+    "guidedGradeCalls": {
+      "calls": 1015,
+      "uniqueCandidateCanonicalPolicyTriples": 574
+    },
+    "guidedAcceptedCalls": 723,
+    "invalidControlRefusals": 290,
+    "invalidControlExplicitRejections": 247,
+    "invalidControlFailClosed": 43,
+    "freeplayGradeCalls": {
+      "calls": 48,
+      "uniqueCandidateCanonicalPolicyTriples": 36
+    },
+    "freeplayAcceptedCalls": 24,
+    "freeplayExplicitRejections": 24
+  },
+  "browser": {
+    "editorPreviews": 49,
+    "structuralImproperBranches": 25,
+    "terminalResults": 3,
+    "usersCleaned": 2,
+    "passed": true,
+    "physicalDevice": false,
+    "source": {
+      "sha256": "69bdbd4c42177167df9773a8b71a3a5038b6df0a27b2a689c4b69ec8996ee100",
+      "commit": "3c78d6c579c6be55dc6e48f7c3046a4bb8181f20",
+      "dirty": true
+    },
+    "teacherSource": {
+      "sha256": "d02b3aa261c2fce874f9b4ce78bf7e543e3f7b34c2625d270ba7a655f9f6f0af",
+      "commit": "c34b12c376cb8e978a5f1a3892c3f3c0fb0b4c86",
+      "dirty": true
+    },
+    "runtimeMs": 142073.52384399998,
+    "peakRssKiB": 420868
+  },
+  "performance": {
+    "clientValidationMs": {
+      "p50": 0.05837000000065018,
+      "p95": 0.1663009999992937,
+      "p99": 0.6068720000002941,
+      "max": 0.9883550000013201
+    },
+    "configuredGenerationMs": {
+      "p50": 0.1954200000000128,
+      "p95": 0.3457010000001901,
+      "p99": 0.8703129999994417,
+      "max": 43.10939599999983
+    },
+    "proofWallMs": 89120.48044099999,
+    "proofPeakRssKiB": 409156
+  },
+  "productionSourceInventories": {
+    "student": {
+      "files": 893,
+      "sha256": "f21852e08c99c2f750eaeff49843ade3ce6b33bab350cb4e8f2f9785f8f308e6"
+    },
+    "teacher": {
+      "files": 131,
+      "sha256": "918c155f6344093058535463726aa34c117710bf9c48773ce8d2851712b7c2c0"
+    }
+  },
+  "blockers": [
+    {
+      "id": "grouped-integral-coefficient",
+      "kind": "supported-positive-refusal",
+      "countOfPreservedWitnesses": 2,
+      "module": "services/math/guidedRewriteIntegralNormalize.ts",
+      "protectedModuleChanged": false,
+      "detail": "Valid mobile-authored grouped numeric scalar before an indefinite integral is rejected as invalid-answer-shape. These are not credited negative controls."
+    }
+  ],
+  "historicalEvidence": "Existing full V2 seals preserved; no new 22800-case campaign claimed. Four constructor extraction boundaries, complete parameter proofs and protected-byte evidence establish scoped applicability. Historical source-lock gates remain unchanged.",
+  "finalCanaryReceipt": "canary-final/graded/seal.json (separate exact final delivery identity; not a replacement for historical full seals)",
+  "artifacts": {
+    "baseline-identities.json": {
+      "sha256": "97c3b62a41f0c6fe1da5003d8364382b45162a0acbc11d21910abf3f2b27e90d",
+      "bytes": 454
+    },
+    "mathematical-contracts.json": {
+      "sha256": "f93e88e6ed580fc209e7aca17121051b168b97b45b544392f9f81609a3e10a67",
+      "bytes": 626386
+    },
+    "independent-representations.json": {
+      "sha256": "f13af25df504a64384ba56ba706308f82bf56b1d563be533e9e585924c7ff36e",
+      "bytes": 38206
+    },
+    "source-applicability.json": {
+      "sha256": "1294824fc6a941d0e9c8cb31f4e507c1d650ca2ed44799c4628b00d898ecb53e",
+      "bytes": 63088
+    },
+    "identity-canonical-persistence.log": {
+      "sha256": "886dba4153949c20da1f05f9c120321284d67ecdd92a28b2344552bbb571acf4",
+      "bytes": 117
+    },
+    "final-authoring-suite.log": {
+      "sha256": "56ecaa4655f7a93b81483f0910bf116981fee02898f592898ed892b0d45f3566",
+      "bytes": 6601
+    },
+    "database-exhaustive-final.log": {
+      "sha256": "f8c95d3bec86db176046671343e62a9e46dfa5f4c935d06ac6c82a3db7c5659c",
+      "bytes": 4951
+    },
+    "database-performance.log": {
+      "sha256": "75732ddb0480e39e7a4bae151cc11847f6fceab1612a2a1feeded5bf58e3eb10",
+      "bytes": 1265
+    },
+    "database-performance-final.log": {
+      "bytes": 1241,
+      "sha256": "5c7bfe9bc6ef95d7fc141e5aeb09b8352b601c90b3f59a54355d02334395a675"
+    },
+    "template-performance.log": {
+      "bytes": 13616,
+      "sha256": "85698db2aaae9ec877f23e773a10e0f63d3535abe2b88dd49c236e860ee4b1af"
+    },
+    "final-teacher-checks.json": {
+      "sha256": "6845131bb9f4645acdd342e5eef5749885cb7e89f439e42f0ac788fd63c39c81",
+      "bytes": 1353
+    },
+    "final-student-checks.json": {
+      "sha256": "5ac23727903e8ff6c5261e31b92a1f6297175beedec163869990e60d27419388",
+      "bytes": 1185
+    },
+    "final-remaining-checks.json": {
+      "sha256": "fcffefdb2cd0eeda204bda113e388aaccde4c719c2fd28b214810e4c3b850119",
+      "bytes": 584
+    },
+    "teacher-slot-e2e-replay.log": {
+      "sha256": "25a73147f29df3dd7a506f86f80e9a5a964e23361f6c37bfae5c19c433d49854",
+      "bytes": 2066
+    },
+    "student-classroom-generation-final.log": {
+      "sha256": "24e23962448c9ab74c9394b3b76c2c7ea869085c8ef5fabe9f767367d4c4a67f",
+      "bytes": 3306
+    },
+    "compiled-final-source.log": {
+      "sha256": "982e12b7700f3c93d7dd34392e889cbdf2d98516e0c36437a44d32da2bc5b8d4",
+      "bytes": 2251
+    },
+    "runs/2026-12-03T15-08-57.375Z-11b2b1/report.json": {
+      "sha256": "86622ab6389289d0b822c7c5dfd62ae765a118799feb1894322bb81a70bc9cb2",
+      "bytes": 26732
+    },
+    "offline-resolvers.json": {
+      "bytes": 419,
+      "sha256": "b4b3c8bfbfe7ae53c55c46a6143e28430ba3025e363db8911f8e78b4e88e638e"
+    },
+    "artifact-integrity.json": {
+      "sha256": "9a97c15d1c4805c071a5bead0133cdd6da2aacd359e6d540821597c0b1688c63",
+      "bytes": 1134
+    },
+    "web-production.log": {
+      "sha256": "6a6bfe6e92ef7d22b734a449621e68f051090702bc243d3ac357b06495191744",
+      "bytes": 20070
+    },
+    "native-web.log": {
+      "sha256": "0cacfc8215074ec76b04c514b3f5f1e2e29165826d7889516f3488d785454f2d",
+      "bytes": 18879
+    },
+    "android-integrity.log": {
+      "sha256": "ba5a19e338c8d51c8f33692a3e902fa77e2e2ab82810eb6c03af2073d43e8304",
+      "bytes": 2225
+    },
+    "pwa-contracts.log": {
+      "sha256": "cc24813915663a7e1f895e228e8fc8b47c2ff84adac6f3799f246bad2b72a697",
+      "bytes": 825
+    },
+    "student-regressions.json": {
+      "sha256": "39b38949ca1cc18507922e8df504caff9e11c54736094e87546bef51c31e63df",
+      "bytes": 721
+    },
+    "final-fresh-migration.log": {
+      "bytes": 1755,
+      "sha256": "9f78bf1e849e6cb33e15670c991ef230d0624636841bda526209c492a20f6987"
+    },
+    "final-fresh-database.log": {
+      "bytes": 4951,
+      "sha256": "977845bb655fd261e1edef88d51e847d65ee158cb236437e429dc3875afce226"
+    },
+    "independent-representations-final.log": {
+      "bytes": 903,
+      "sha256": "3e657134d6b3f476ff0dea82b8386d71b1861a12d64af3ac38e0548b02b29791"
+    }
+  }
+}

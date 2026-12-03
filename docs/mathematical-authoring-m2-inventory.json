@@ -1,0 +1,1853 @@
+{
+  "baseline": "71ddd2f4259c71d5f6aba3fc2f16709c056dce94",
+  "schemaVersion": 1,
+  "constructorRevision": "m2.2",
+  "requiredClientContract": 3,
+  "parameterSha256": "a6506369036ef22eb843e05e2a0ef8a03bd57ddee76c45992842b5775d4bd9fd",
+  "configurationCount": 12562,
+  "editableStructures": [
+    {
+      "id": "polynomial-u-sub.standard",
+      "label": "Polynomial substitution",
+      "bindings": [
+        {
+          "activityKey": "guided.u-substitution.v2",
+          "profile": "intermediate"
+        },
+        {
+          "activityKey": "freeplay.u-sub.v2",
+          "profile": "auto"
+        }
+      ],
+      "fields": [
+        {
+          "key": "k",
+          "label": "Outer coefficient",
+          "values": [2]
+        },
+        {
+          "key": "c",
+          "label": "Inner constant",
+          "values": [1, 2, 3, 4, 5, 6, 7, 8, 9]
+        },
+        {
+          "key": "n",
+          "label": "Power",
+          "values": [3, 4, 5]
+        }
+      ],
+      "validTuples": 27
+    },
+    {
+      "id": "polynomial-u-sub.different_coeff",
+      "label": "Polynomial substitution — scaled",
+      "bindings": [
+        {
+          "activityKey": "guided.u-substitution.v2",
+          "profile": "intermediate"
+        },
+        {
+          "activityKey": "freeplay.u-sub.v2",
+          "profile": "auto"
+        }
+      ],
+      "fields": [
+        {
+          "key": "k",
+          "label": "Outer coefficient",
+          "values": [1, 3, 4, 5]
+        },
+        {
+          "key": "c",
+          "label": "Inner constant",
+          "values": [1, 2, 3, 4, 5, 6, 7, 8, 9]
+        },
+        {
+          "key": "n",
+          "label": "Power",
+          "values": [3, 4, 5]
+        }
+      ],
+      "validTuples": 108
+    },
+    {
+      "id": "basic-trig.sin",
+      "label": "Sine",
+      "bindings": [
+        {
+          "activityKey": "guided.basic-trig.v2",
+          "profile": "beginner"
+        }
+      ],
+      "fields": [
+        {
+          "key": "coefficient",
+          "label": "Coefficient",
+          "values": [-3, -2, -1, 1, 2, 3]
+        }
+      ],
+      "validTuples": 6
+    },
+    {
+      "id": "basic-trig.cos",
+      "label": "Cosine",
+      "bindings": [
+        {
+          "activityKey": "guided.basic-trig.v2",
+          "profile": "beginner"
+        }
+      ],
+      "fields": [
+        {
+          "key": "coefficient",
+          "label": "Coefficient",
+          "values": [-3, -2, -1, 1, 2, 3]
+        }
+      ],
+      "validTuples": 6
+    },
+    {
+      "id": "basic-trig.sec2",
+      "label": "Secant squared",
+      "bindings": [
+        {
+          "activityKey": "guided.basic-trig.v2",
+          "profile": "beginner"
+        }
+      ],
+      "fields": [
+        {
+          "key": "coefficient",
+          "label": "Coefficient",
+          "values": [-3, -2, -1, 1, 2, 3]
+        }
+      ],
+      "validTuples": 6
+    },
+    {
+      "id": "basic-trig.csc2",
+      "label": "Cosecant squared",
+      "bindings": [
+        {
+          "activityKey": "guided.basic-trig.v2",
+          "profile": "beginner"
+        }
+      ],
+      "fields": [
+        {
+          "key": "coefficient",
+          "label": "Coefficient",
+          "values": [-3, -2, -1, 1, 2, 3]
+        }
+      ],
+      "validTuples": 6
+    },
+    {
+      "id": "proper-definite.monomial",
+      "label": "Definite integral — monomial",
+      "bindings": [
+        {
+          "activityKey": "guided.definite.v2",
+          "profile": "beginner"
+        }
+      ],
+      "fields": [
+        {
+          "key": "coefficient",
+          "label": "Coefficient",
+          "values": [-1, 1, -2, 2, -3, 3, -4, 4]
+        },
+        {
+          "key": "power",
+          "label": "Power",
+          "values": [1, 2, 3]
+        },
+        {
+          "key": "lower",
+          "label": "Lower bound",
+          "values": [-2, -1, 0, 1, 2, 3, 4]
+        },
+        {
+          "key": "upper",
+          "label": "Upper bound",
+          "values": [-2, -1, 0, 1, 2, 3, 4]
+        }
+      ],
+      "validTuples": 468
+    },
+    {
+      "id": "proper-definite.linear",
+      "label": "Definite integral — linear",
+      "bindings": [
+        {
+          "activityKey": "guided.definite.v2",
+          "profile": "beginner"
+        }
+      ],
+      "fields": [
+        {
+          "key": "linear",
+          "label": "Linear coefficient",
+          "values": [-1, 1, -2, 2, -3, 3]
+        },
+        {
+          "key": "constant",
+          "label": "Constant",
+          "values": [-1, 1, -2, 2, -3, 3, -4, 4, -5, 5]
+        },
+        {
+          "key": "lower",
+          "label": "Lower bound",
+          "values": [-2, -1, 0, 1, 2, 3, 4]
+        },
+        {
+          "key": "upper",
+          "label": "Upper bound",
+          "values": [-2, -1, 0, 1, 2, 3, 4]
+        }
+      ],
+      "validTuples": 1200
+    },
+    {
+      "id": "proper-definite.quadratic",
+      "label": "Definite integral — quadratic",
+      "bindings": [
+        {
+          "activityKey": "guided.definite.v2",
+          "profile": "beginner"
+        }
+      ],
+      "fields": [
+        {
+          "key": "quadratic",
+          "label": "Quadratic coefficient",
+          "values": [-1, 1, -2, 2, -3, 3]
+        },
+        {
+          "key": "linear",
+          "label": "Linear coefficient",
+          "values": [-1, 1, -2, 2, -3, 3, -4, 4]
+        },
+        {
+          "key": "constant",
+          "label": "Constant",
+          "values": [-1, 1, -2, 2, -3, 3, -4, 4, -5, 5]
+        },
+        {
+          "key": "lower",
+          "label": "Lower bound",
+          "values": [-2, -1, 0, 1, 2, 3, 4]
+        },
+        {
+          "key": "upper",
+          "label": "Upper bound",
+          "values": [-2, -1, 0, 1, 2, 3, 4]
+        }
+      ],
+      "validTuples": 9600
+    },
+    {
+      "id": "proper-definite.constant",
+      "label": "Definite integral — constant",
+      "bindings": [
+        {
+          "activityKey": "guided.definite.v2",
+          "profile": "beginner"
+        }
+      ],
+      "fields": [
+        {
+          "key": "constant",
+          "label": "Constant",
+          "values": [-1, 1, -2, 2, -3, 3, -4, 4, -5, 5]
+        },
+        {
+          "key": "lower",
+          "label": "Lower bound",
+          "values": [-2, -1, 0, 1, 2, 3, 4]
+        },
+        {
+          "key": "upper",
+          "label": "Upper bound",
+          "values": [-2, -1, 0, 1, 2, 3, 4]
+        }
+      ],
+      "validTuples": 200
+    },
+    {
+      "id": "by-parts.exp.formula",
+      "label": "Linear × exponential — formula",
+      "bindings": [
+        {
+          "activityKey": "guided.by-parts.v2",
+          "profile": "advanced"
+        },
+        {
+          "activityKey": "freeplay.by-parts.v2",
+          "profile": "auto"
+        }
+      ],
+      "fields": [
+        {
+          "key": "k",
+          "label": "Polynomial coefficient",
+          "values": [-3, -2, -1, 1, 2, 3]
+        },
+        {
+          "key": "rate",
+          "label": "Exponential rate",
+          "values": [1, 2, 3]
+        },
+        {
+          "key": "includeCoefficientInU",
+          "label": "Include coefficient in u",
+          "values": [false, true]
+        }
+      ],
+      "validTuples": 33
+    },
+    {
+      "id": "by-parts.exp.di",
+      "label": "Linear × exponential — DI table",
+      "bindings": [
+        {
+          "activityKey": "guided.by-parts.v2",
+          "profile": "advanced"
+        },
+        {
+          "activityKey": "freeplay.by-parts.v2",
+          "profile": "auto"
+        }
+      ],
+      "fields": [
+        {
+          "key": "k",
+          "label": "Polynomial coefficient",
+          "values": [-3, -2, -1, 1, 2, 3]
+        },
+        {
+          "key": "rate",
+          "label": "Exponential rate",
+          "values": [1, 2, 3]
+        },
+        {
+          "key": "includeCoefficientInU",
+          "label": "Include coefficient in u",
+          "values": [false, true]
+        }
+      ],
+      "validTuples": 33
+    },
+    {
+      "id": "improperInfinitePower",
+      "label": "Infinite-Bound Power Integral",
+      "bindings": [
+        {
+          "activityKey": "guided.improperInfinitePower.v2",
+          "profile": "intermediate"
+        }
+      ],
+      "fields": [
+        {
+          "key": "k",
+          "label": "Coefficient numerator",
+          "values": [-3, -1, 1, 2]
+        },
+        {
+          "key": "denominator",
+          "label": "Coefficient denominator",
+          "values": [1, 2]
+        },
+        {
+          "key": "shift",
+          "label": "Shift / finite endpoint",
+          "values": [1, 4]
+        },
+        {
+          "key": "width",
+          "label": "Left interval length",
+          "values": [1]
+        },
+        {
+          "key": "right",
+          "label": "Right interval length",
+          "values": [1]
+        },
+        {
+          "key": "power",
+          "label": "Power numerator",
+          "values": [1, 3, 2]
+        },
+        {
+          "key": "powerDenominator",
+          "label": "Power denominator",
+          "values": [2, 1]
+        },
+        {
+          "key": "rate",
+          "label": "Exponential rate",
+          "values": [1]
+        },
+        {
+          "key": "degree",
+          "label": "Polynomial degree",
+          "values": [1]
+        },
+        {
+          "key": "scale",
+          "label": "Scale",
+          "values": [1]
+        },
+        {
+          "key": "numeratorConstant",
+          "label": "Numerator constant",
+          "values": [1]
+        },
+        {
+          "key": "denominatorConstant",
+          "label": "Denominator constant",
+          "values": [1]
+        },
+        {
+          "key": "mode",
+          "label": "Structure",
+          "values": [""]
+        }
+      ],
+      "validTuples": 50
+    },
+    {
+      "id": "improperEndpoint",
+      "label": "Singular Endpoint Integral",
+      "bindings": [
+        {
+          "activityKey": "guided.improperEndpoint.v2",
+          "profile": "intermediate"
+        }
+      ],
+      "fields": [
+        {
+          "key": "k",
+          "label": "Coefficient numerator",
+          "values": [-3, -1, 1, 2]
+        },
+        {
+          "key": "denominator",
+          "label": "Coefficient denominator",
+          "values": [1, 2]
+        },
+        {
+          "key": "shift",
+          "label": "Shift / finite endpoint",
+          "values": [-2, 0, 1]
+        },
+        {
+          "key": "width",
+          "label": "Left interval length",
+          "values": [1, 4]
+        },
+        {
+          "key": "right",
+          "label": "Right interval length",
+          "values": [1]
+        },
+        {
+          "key": "power",
+          "label": "Power numerator",
+          "values": [1, 3, 2]
+        },
+        {
+          "key": "powerDenominator",
+          "label": "Power denominator",
+          "values": [2, 1]
+        },
+        {
+          "key": "rate",
+          "label": "Exponential rate",
+          "values": [1]
+        },
+        {
+          "key": "degree",
+          "label": "Polynomial degree",
+          "values": [1]
+        },
+        {
+          "key": "scale",
+          "label": "Scale",
+          "values": [1]
+        },
+        {
+          "key": "numeratorConstant",
+          "label": "Numerator constant",
+          "values": [1]
+        },
+        {
+          "key": "denominatorConstant",
+          "label": "Denominator constant",
+          "values": [1]
+        },
+        {
+          "key": "mode",
+          "label": "Structure",
+          "values": ["lower", "upper"]
+        }
+      ],
+      "validTuples": 240
+    },
+    {
+      "id": "improperExponential",
+      "label": "Exponential Tail",
+      "bindings": [
+        {
+          "activityKey": "guided.improperExponential.v2",
+          "profile": "intermediate"
+        }
+      ],
+      "fields": [
+        {
+          "key": "k",
+          "label": "Coefficient numerator",
+          "values": [-3, -1, 1, 2]
+        },
+        {
+          "key": "denominator",
+          "label": "Coefficient denominator",
+          "values": [1, 2]
+        },
+        {
+          "key": "shift",
+          "label": "Shift / finite endpoint",
+          "values": [-2, 0, 2]
+        },
+        {
+          "key": "width",
+          "label": "Left interval length",
+          "values": [1]
+        },
+        {
+          "key": "right",
+          "label": "Right interval length",
+          "values": [1]
+        },
+        {
+          "key": "power",
+          "label": "Power numerator",
+          "values": [2]
+        },
+        {
+          "key": "powerDenominator",
+          "label": "Power denominator",
+          "values": [1]
+        },
+        {
+          "key": "rate",
+          "label": "Exponential rate",
+          "values": [-2, -1, 0, 1, 2]
+        },
+        {
+          "key": "degree",
+          "label": "Polynomial degree",
+          "values": [1]
+        },
+        {
+          "key": "scale",
+          "label": "Scale",
+          "values": [1]
+        },
+        {
+          "key": "numeratorConstant",
+          "label": "Numerator constant",
+          "values": [1]
+        },
+        {
+          "key": "denominatorConstant",
+          "label": "Denominator constant",
+          "values": [1]
+        },
+        {
+          "key": "mode",
+          "label": "Structure",
+          "values": [""]
+        }
+      ],
+      "validTuples": 75
+    },
+    {
+      "id": "improperInterior",
+      "label": "Interior Singularity",
+      "bindings": [
+        {
+          "activityKey": "guided.improperInterior.v2",
+          "profile": "advanced"
+        }
+      ],
+      "fields": [
+        {
+          "key": "k",
+          "label": "Coefficient numerator",
+          "values": [-3, -1, 1, 2]
+        },
+        {
+          "key": "denominator",
+          "label": "Coefficient denominator",
+          "values": [1, 2]
+        },
+        {
+          "key": "shift",
+          "label": "Shift / finite endpoint",
+          "values": [-1, 0, 2]
+        },
+        {
+          "key": "width",
+          "label": "Left interval length",
+          "values": [1, 4]
+        },
+        {
+          "key": "right",
+          "label": "Right interval length",
+          "values": [1, 4]
+        },
+        {
+          "key": "power",
+          "label": "Power numerator",
+          "values": [1, 2]
+        },
+        {
+          "key": "powerDenominator",
+          "label": "Power denominator",
+          "values": [2, 1]
+        },
+        {
+          "key": "rate",
+          "label": "Exponential rate",
+          "values": [1]
+        },
+        {
+          "key": "degree",
+          "label": "Polynomial degree",
+          "values": [1]
+        },
+        {
+          "key": "scale",
+          "label": "Scale",
+          "values": [1]
+        },
+        {
+          "key": "numeratorConstant",
+          "label": "Numerator constant",
+          "values": [1]
+        },
+        {
+          "key": "denominatorConstant",
+          "label": "Denominator constant",
+          "values": [1]
+        },
+        {
+          "key": "mode",
+          "label": "Structure",
+          "values": ["absolute-root", "reciprocal", "square-pole"]
+        }
+      ],
+      "validTuples": 180
+    },
+    {
+      "id": "improperDoubleInfinite",
+      "label": "Independent Infinite Tails",
+      "bindings": [
+        {
+          "activityKey": "guided.improperDoubleInfinite.v2",
+          "profile": "advanced"
+        }
+      ],
+      "fields": [
+        {
+          "key": "k",
+          "label": "Coefficient numerator",
+          "values": [-3, -1, 1, 2]
+        },
+        {
+          "key": "denominator",
+          "label": "Coefficient denominator",
+          "values": [1, 2]
+        },
+        {
+          "key": "shift",
+          "label": "Shift / finite endpoint",
+          "values": [-2, 0, 2]
+        },
+        {
+          "key": "width",
+          "label": "Left interval length",
+          "values": [1]
+        },
+        {
+          "key": "right",
+          "label": "Right interval length",
+          "values": [1]
+        },
+        {
+          "key": "power",
+          "label": "Power numerator",
+          "values": [2]
+        },
+        {
+          "key": "powerDenominator",
+          "label": "Power denominator",
+          "values": [1]
+        },
+        {
+          "key": "rate",
+          "label": "Exponential rate",
+          "values": [1]
+        },
+        {
+          "key": "degree",
+          "label": "Polynomial degree",
+          "values": [1]
+        },
+        {
+          "key": "scale",
+          "label": "Scale",
+          "values": [1, 2, 3]
+        },
+        {
+          "key": "numeratorConstant",
+          "label": "Numerator constant",
+          "values": [1]
+        },
+        {
+          "key": "denominatorConstant",
+          "label": "Denominator constant",
+          "values": [1]
+        },
+        {
+          "key": "mode",
+          "label": "Structure",
+          "values": ["cauchy", "odd-tails", "constant"]
+        }
+      ],
+      "validTuples": 75
+    },
+    {
+      "id": "improperByParts",
+      "label": "Improper Integration by Parts",
+      "bindings": [
+        {
+          "activityKey": "guided.improperByParts.v2",
+          "profile": "advanced"
+        }
+      ],
+      "fields": [
+        {
+          "key": "k",
+          "label": "Coefficient numerator",
+          "values": [-3, -1, 1, 2]
+        },
+        {
+          "key": "denominator",
+          "label": "Coefficient denominator",
+          "values": [1, 2]
+        },
+        {
+          "key": "shift",
+          "label": "Shift / finite endpoint",
+          "values": [0]
+        },
+        {
+          "key": "width",
+          "label": "Left interval length",
+          "values": [1]
+        },
+        {
+          "key": "right",
+          "label": "Right interval length",
+          "values": [1]
+        },
+        {
+          "key": "power",
+          "label": "Power numerator",
+          "values": [2]
+        },
+        {
+          "key": "powerDenominator",
+          "label": "Power denominator",
+          "values": [1]
+        },
+        {
+          "key": "rate",
+          "label": "Exponential rate",
+          "values": [1, 2, 3]
+        },
+        {
+          "key": "degree",
+          "label": "Polynomial degree",
+          "values": [1, 2]
+        },
+        {
+          "key": "scale",
+          "label": "Scale",
+          "values": [1]
+        },
+        {
+          "key": "numeratorConstant",
+          "label": "Numerator constant",
+          "values": [1]
+        },
+        {
+          "key": "denominatorConstant",
+          "label": "Denominator constant",
+          "values": [1]
+        },
+        {
+          "key": "mode",
+          "label": "Structure",
+          "values": [""]
+        }
+      ],
+      "validTuples": 30
+    },
+    {
+      "id": "improperDirectComparison",
+      "label": "Direct Comparison",
+      "bindings": [
+        {
+          "activityKey": "guided.improperDirectComparison.v2",
+          "profile": "advanced"
+        }
+      ],
+      "fields": [
+        {
+          "key": "k",
+          "label": "Coefficient numerator",
+          "values": [1, 2, 3]
+        },
+        {
+          "key": "denominator",
+          "label": "Coefficient denominator",
+          "values": [1]
+        },
+        {
+          "key": "shift",
+          "label": "Shift / finite endpoint",
+          "values": [0]
+        },
+        {
+          "key": "width",
+          "label": "Left interval length",
+          "values": [1]
+        },
+        {
+          "key": "right",
+          "label": "Right interval length",
+          "values": [1]
+        },
+        {
+          "key": "power",
+          "label": "Power numerator",
+          "values": [1, 2, 3]
+        },
+        {
+          "key": "powerDenominator",
+          "label": "Power denominator",
+          "values": [1]
+        },
+        {
+          "key": "rate",
+          "label": "Exponential rate",
+          "values": [1]
+        },
+        {
+          "key": "degree",
+          "label": "Polynomial degree",
+          "values": [1]
+        },
+        {
+          "key": "scale",
+          "label": "Scale",
+          "values": [1]
+        },
+        {
+          "key": "numeratorConstant",
+          "label": "Numerator constant",
+          "values": [1]
+        },
+        {
+          "key": "denominatorConstant",
+          "label": "Denominator constant",
+          "values": [1, 2, 4]
+        },
+        {
+          "key": "mode",
+          "label": "Structure",
+          "values": [""]
+        }
+      ],
+      "validTuples": 27
+    },
+    {
+      "id": "improperLimitComparison",
+      "label": "Limit Comparison",
+      "bindings": [
+        {
+          "activityKey": "guided.improperLimitComparison.v2",
+          "profile": "advanced"
+        }
+      ],
+      "fields": [
+        {
+          "key": "k",
+          "label": "Coefficient numerator",
+          "values": [1, 2, 3]
+        },
+        {
+          "key": "denominator",
+          "label": "Coefficient denominator",
+          "values": [1]
+        },
+        {
+          "key": "shift",
+          "label": "Shift / finite endpoint",
+          "values": [0]
+        },
+        {
+          "key": "width",
+          "label": "Left interval length",
+          "values": [1]
+        },
+        {
+          "key": "right",
+          "label": "Right interval length",
+          "values": [1]
+        },
+        {
+          "key": "power",
+          "label": "Power numerator",
+          "values": [0, 1, 2, 3]
+        },
+        {
+          "key": "powerDenominator",
+          "label": "Power denominator",
+          "values": [1]
+        },
+        {
+          "key": "rate",
+          "label": "Exponential rate",
+          "values": [1]
+        },
+        {
+          "key": "degree",
+          "label": "Polynomial degree",
+          "values": [1, 2]
+        },
+        {
+          "key": "scale",
+          "label": "Scale",
+          "values": [1, 2]
+        },
+        {
+          "key": "numeratorConstant",
+          "label": "Numerator constant",
+          "values": [1, 2]
+        },
+        {
+          "key": "denominatorConstant",
+          "label": "Denominator constant",
+          "values": [1, 3]
+        },
+        {
+          "key": "mode",
+          "label": "Structure",
+          "values": [""]
+        }
+      ],
+      "validTuples": 192
+    }
+  ],
+  "activities": [
+    {
+      "key": "guided.power-rule.v2",
+      "label": "Power rule",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "beginner",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "guided.u-substitution.v2",
+      "label": "U-substitution",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "beginner",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        },
+        {
+          "profile": "intermediate",
+          "editableStructures": [
+            "polynomial-u-sub.standard",
+            "polynomial-u-sub.different_coeff"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "guided.basic-trig.v2",
+      "label": "Basic trigonometric integration",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "beginner",
+          "editableStructures": [
+            "basic-trig.sin",
+            "basic-trig.cos",
+            "basic-trig.sec2",
+            "basic-trig.csc2"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "guided.definite.v2",
+      "label": "Definite integration",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "beginner",
+          "editableStructures": [
+            "proper-definite.monomial",
+            "proper-definite.linear",
+            "proper-definite.quadratic",
+            "proper-definite.constant"
+          ]
+        },
+        {
+          "profile": "intermediate",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "guided.motion.v2",
+      "label": "Motion",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "beginner",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "guided.accumulation.v2",
+      "label": "Accumulation",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "beginner",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "guided.mixed.v2",
+      "label": "Mixed integration techniques",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "beginner",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        },
+        {
+          "profile": "intermediate",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "guided.log-u-substitution.v2",
+      "label": "Logarithmic substitution",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "intermediate",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "guided.trig-identity.v2",
+      "label": "Trigonometric identities",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "intermediate",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "guided.partial-fractions.v2",
+      "label": "Partial fractions",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "intermediate",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "guided.trig-substitution.v2",
+      "label": "Trigonometric substitution",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "intermediate",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "guided.hyperbolic.v2",
+      "label": "Hyperbolic integration",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "intermediate",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "guided.graphical.v2",
+      "label": "Graphical calculus",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "advanced",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "guided.by-parts.v2",
+      "label": "Integration by parts",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "advanced",
+          "editableStructures": ["by-parts.exp.formula", "by-parts.exp.di"]
+        }
+      ]
+    },
+    {
+      "key": "guided.inverse-trig-by-parts.v2",
+      "label": "Inverse-trigonometric integration by parts",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "advanced",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "guided.inverse-trig-substitution.v2",
+      "label": "Inverse-trigonometric substitution",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "advanced",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "guided.hyperbolic-by-parts.v2",
+      "label": "Hyperbolic integration by parts",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "advanced",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "guided.integral-properties.v2",
+      "label": "Integral properties",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "beginner",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        },
+        {
+          "profile": "intermediate",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        },
+        {
+          "profile": "advanced",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "guided.average-value.v2",
+      "label": "Average value",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "beginner",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        },
+        {
+          "profile": "intermediate",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "guided.geometric-area.v2",
+      "label": "Geometric area",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "beginner",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        },
+        {
+          "profile": "intermediate",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "guided.area-between-curves.v2",
+      "label": "Area between curves",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "intermediate",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        },
+        {
+          "profile": "advanced",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "guided.piecewise-definite.v2",
+      "label": "Piecewise definite integrals",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "intermediate",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        },
+        {
+          "profile": "advanced",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "guided.solid-volume.v2",
+      "label": "Volume of revolution",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "intermediate",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        },
+        {
+          "profile": "advanced",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "guided.riemann-limit.v2",
+      "label": "Riemann sums",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "intermediate",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        },
+        {
+          "profile": "advanced",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "guided.improperInfinitePower.v2",
+      "label": "Infinite-bound power integrals",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "intermediate",
+          "editableStructures": ["improperInfinitePower"]
+        }
+      ]
+    },
+    {
+      "key": "guided.improperEndpoint.v2",
+      "label": "Endpoint singularities",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "intermediate",
+          "editableStructures": ["improperEndpoint"]
+        }
+      ]
+    },
+    {
+      "key": "guided.improperExponential.v2",
+      "label": "Exponential tails",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "intermediate",
+          "editableStructures": ["improperExponential"]
+        }
+      ]
+    },
+    {
+      "key": "guided.improperInterior.v2",
+      "label": "Interior singularities",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "advanced",
+          "editableStructures": ["improperInterior"]
+        }
+      ]
+    },
+    {
+      "key": "guided.improperDoubleInfinite.v2",
+      "label": "Doubly infinite intervals",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "advanced",
+          "editableStructures": ["improperDoubleInfinite"]
+        }
+      ]
+    },
+    {
+      "key": "guided.improperByParts.v2",
+      "label": "Improper integration by parts",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "advanced",
+          "editableStructures": ["improperByParts"]
+        }
+      ]
+    },
+    {
+      "key": "guided.improperDirectComparison.v2",
+      "label": "Direct comparison",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "advanced",
+          "editableStructures": ["improperDirectComparison"]
+        }
+      ]
+    },
+    {
+      "key": "guided.improperLimitComparison.v2",
+      "label": "Limit comparison",
+      "mode": "guided",
+      "profiles": [
+        {
+          "profile": "advanced",
+          "editableStructures": ["improperLimitComparison"]
+        }
+      ]
+    },
+    {
+      "key": "freeplay.hyperbolic-problem.v2",
+      "label": "Hyperbolic integration",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.u-sub.v2",
+      "label": "U-substitution",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [
+            "polynomial-u-sub.standard",
+            "polynomial-u-sub.different_coeff"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "freeplay.log-u-sub.v2",
+      "label": "Logarithmic substitution",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.trig-identity.v2",
+      "label": "Trigonometric identities",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.partial-fractions.v2",
+      "label": "Partial fractions",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.cubic-one-plus-x3.v2",
+      "label": "Cubic rational functions",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.inverse-trig.v2",
+      "label": "Inverse-trigonometric forms",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.by-parts.v2",
+      "label": "Integration by parts",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": ["by-parts.exp.formula", "by-parts.exp.di"]
+        }
+      ]
+    },
+    {
+      "key": "freeplay.exponential-u-sub-power-ratio.v2",
+      "label": "Exponential power ratios",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.product-to-sum-trig.v2",
+      "label": "Products of trigonometric functions",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.inverse-trig-by-parts.v2",
+      "label": "Inverse-trigonometric integration by parts",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.arctan-log-trig.v2",
+      "label": "Trigonometric logarithms and arctangents",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.arctan-over-x-squared.v2",
+      "label": "Arctangent rational forms",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.x-squared-exp-arcsin.v2",
+      "label": "Exponential arcsine forms",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.x-squared-exp-arccos.v2",
+      "label": "Exponential arccosine forms",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.power-log.v2",
+      "label": "Powers and logarithms",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.polynomial-log.v2",
+      "label": "Polynomial logarithms",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.trig-simplification.v2",
+      "label": "Trigonometric simplification",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.exponential-u-sub.v2",
+      "label": "Exponential substitution",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.exponential-u-sub-exp-sqrt.v2",
+      "label": "Exponential square-root substitution",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.exponential-u-sub-reciprocal.v2",
+      "label": "Reciprocal exponential substitution",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.exponential-u-sub-quad-radical.v2",
+      "label": "Quadratic exponential radicals",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.trig-logarithmic.v2",
+      "label": "Trigonometric logarithmic forms",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.sec-csc-squared.v2",
+      "label": "Secant and cosecant powers",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.trig-cos-double-angle.v2",
+      "label": "Double-angle integration",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.trig-sqrt.v2",
+      "label": "Trigonometric square roots",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.log-sqrt-fraction.v2",
+      "label": "Logarithms of radical quotients",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.log-power-expansion.v2",
+      "label": "Logarithms of powers",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.log-radical-sum.v2",
+      "label": "Logarithmic radical sums",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.sqrt-polynomial.v2",
+      "label": "Polynomial square roots",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.x-squared-radical.v2",
+      "label": "Quadratic radicals",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.semicircle-integral.v2",
+      "label": "Semicircle integrals",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.improper-rational.v2",
+      "label": "Improper rational functions",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.rational-sqrt-ratio.v2",
+      "label": "Rational radical ratios",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.linear-radical-ratio.v2",
+      "label": "Linear radical ratios",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.absolute-value.v2",
+      "label": "Absolute-value integration",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    },
+    {
+      "key": "freeplay.trig-rational-identity.v2",
+      "label": "Trigonometric rational identities",
+      "mode": "freeplay",
+      "profiles": [
+        {
+          "profile": "auto",
+          "editableStructures": [],
+          "exclusion": "Outside the frozen Milestone 2 parameter inventory; existing generation, regeneration and basic preview remain available."
+        }
+      ]
+    }
+  ]
+}
