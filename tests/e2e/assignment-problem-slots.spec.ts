@@ -222,7 +222,7 @@ test('Pro teacher can preview and safely customize deterministic problem slots',
       });
       return;
     }
-    if (path.endsWith('/rpc/prepare_assignment_problem_slots')) {
+    if (path.endsWith('/rpc/prepare_assignment_authoring_slots')) {
       await route.fulfill({ status: 200, headers, json: materialize() });
       return;
     }

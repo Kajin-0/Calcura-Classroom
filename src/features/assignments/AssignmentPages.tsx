@@ -1,3 +1,4 @@
+import { SaveAssignmentTemplate } from './AssignmentTemplates';
 import { LoadingState } from '../../components/LoadingState';
 import {
   useCallback,
@@ -1043,6 +1044,12 @@ function AssignmentBuilder({
         </p>
       )}
 
+      {canCustomizeProblems && items.length > 0 && (
+        <SaveAssignmentTemplate
+          assignmentId={assignment.id}
+          title={assignment.title}
+        />
+      )}
       <form
         className="assignment-form assignment-metadata-form"
         onSubmit={(event) => void saveMetadata(event)}
@@ -1408,6 +1415,20 @@ function AssignmentBuilder({
                         if (previewOnly) setProblemEditorItemId(null);
                       }}
                       item={item}
+                      allowAnswerKey={canCustomizeProblems}
+                      onItemConfigured={() =>
+                        setItems((current) =>
+                          current.map((row) =>
+                            row.id === item.id
+                              ? {
+                                  ...row,
+                                  generation_revision: 'm2.2',
+                                  required_client_contract: 3,
+                                }
+                              : row,
+                          ),
+                        )
+                      }
                       previewOnly={
                         previewOnly || !editable || !canCustomizeProblems
                       }

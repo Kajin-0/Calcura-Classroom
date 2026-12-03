@@ -1,8 +1,15 @@
+import { AssignmentParameterEditor } from './AssignmentParameterEditor';
+import { authorizeAnswerKey } from './assignmentAuthoringService';
+import {
+  assignmentParameterCatalog,
+  type AssignmentConfiguration,
+} from '../../contracts/assignmentParameters';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useReorderMotion } from '../../lib/ui/useReorderMotion';
 import {
   resolveCalcuraPreviewTarget,
   isCompatibleCalcuraPreviewReady,
+  isCompatibleAuthoringPreviewReady,
 } from './calcuraPreviewTarget';
 import type { AssignmentItemSummary } from './assignmentService';
 import {
@@ -14,7 +21,8 @@ import {
 } from './assignmentProblemSlotService';
 
 interface PreviewIntent {
-  version: 2;
+  version: 2 | 3;
+  view?: 'student' | 'answer-key';
   type: 'calcura-classroom-problem-preview-request';
   requestId: string;
   problemOrdinal: number;
@@ -38,6 +46,7 @@ interface PreviewIntent {
       regeneration_seed: string | null;
       locked: boolean;
       slot_spec_version: 1;
+      configuration?: AssignmentConfiguration | null;
     }>;
   };
 }
@@ -58,13 +67,34 @@ export function AssignmentProblemSlotEditor({
   onSlotsChange,
   previewOnly = false,
   onPreviewClose,
+  allowAnswerKey = false,
+  onItemConfigured,
 }: {
   item: AssignmentItemSummary;
   slots: AssignmentProblemSlot[];
   onSlotsChange: (slots: AssignmentProblemSlot[]) => void;
   previewOnly?: boolean;
   onPreviewClose?: () => void;
+  allowAnswerKey?: boolean;
+  onItemConfigured?: () => void;
 }) {
+  const [editingParameters, setEditingParameters] = useState(false);
+  const parameterButtonRef = useRef<HTMLButtonElement | null>(null);
+  const wasEditingParameters = useRef(false);
+  useEffect(() => {
+    if (!editingParameters && wasEditingParameters.current)
+      parameterButtonRef.current?.focus({ preventScroll: true });
+    wasEditingParameters.current = editingParameters;
+  }, [editingParameters]);
+  const [previewConfiguration, setPreviewConfiguration] =
+    useState<AssignmentConfiguration | null>(null);
+  const [view, setView] = useState<'student' | 'answer-key'>('student');
+  const protocolVersion: 2 | 3 =
+    item.generation_revision === 'm2.2' ||
+    previewConfiguration ||
+    view === 'answer-key'
+      ? 3
+      : 2;
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [dialogOpen, setDialogOpen] = useState(previewOnly);
@@ -92,7 +122,7 @@ export function AssignmentProblemSlotEditor({
   const [confirmBulk, setConfirmBulk] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [feedbackIsError, setFeedbackIsError] = useState(false);
-  const sortedSlots = useMemo(
+  const sortedSlots = useMemo<AssignmentProblemSlot[]>(
     () =>
       [
         ...(slots.length
@@ -127,7 +157,8 @@ export function AssignmentProblemSlotEditor({
   const previewIntent = useMemo<PreviewIntent | null>(() => {
     if (!selectedSlot) return null;
     return {
-      version: 2,
+      version: protocolVersion,
+      ...(protocolVersion === 3 ? { view } : {}),
       type: 'calcura-classroom-problem-preview-request',
       requestId: previewRequestId(),
       problemOrdinal: selectedSlot.position + 1,
@@ -142,8 +173,12 @@ export function AssignmentProblemSlotEditor({
         variant_policy: item.variant_policy,
         generation_seed: item.generation_seed,
         practice_mode: item.practice_mode,
-        generation_revision: item.generation_revision,
-        required_client_contract: item.required_client_contract,
+        generation_revision: previewConfiguration
+          ? 'm2.2'
+          : item.generation_revision,
+        required_client_contract: previewConfiguration
+          ? 3
+          : item.required_client_contract,
         problem_slots: slots.length
           ? sortedSlots.map((slot) => ({
               id: slot.id,
@@ -152,11 +187,25 @@ export function AssignmentProblemSlotEditor({
               regeneration_seed: slot.regeneration_seed,
               locked: slot.locked,
               slot_spec_version: 1,
+              ...(slot.configuration
+                ? { configuration: slot.configuration }
+                : {}),
+              ...(previewConfiguration && slot.id === selectedSlot.id
+                ? { configuration: previewConfiguration }
+                : {}),
             }))
           : undefined,
       },
     };
-  }, [item, selectedSlot, sortedSlots, slots.length]);
+  }, [
+    item,
+    selectedSlot,
+    sortedSlots,
+    slots.length,
+    protocolVersion,
+    view,
+    previewConfiguration,
+  ]);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent<unknown>) => {
@@ -165,12 +214,16 @@ export function AssignmentProblemSlotEditor({
         event.origin !== origin ||
         event.source !== iframeRef.current?.contentWindow ||
         !isRecord(event.data) ||
-        event.data.version !== 2 ||
+        event.data.version !== protocolVersion ||
         typeof event.data.type !== 'string'
       ) {
         return;
       }
-      if (isCompatibleCalcuraPreviewReady(event.data)) {
+      if (
+        protocolVersion === 3
+          ? isCompatibleAuthoringPreviewReady(event.data)
+          : isCompatibleCalcuraPreviewReady(event.data)
+      ) {
         previewReadyRef.current = true;
         setPreviewReady(true);
         setPreviewState('rendering');
@@ -194,7 +247,7 @@ export function AssignmentProblemSlotEditor({
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [origin]);
+  }, [origin, protocolVersion]);
 
   useEffect(() => {
     if (!previewReady || !previewIntent || !origin) return;
@@ -204,7 +257,9 @@ export function AssignmentProblemSlotEditor({
 
   const updateSlot = (updated: AssignmentProblemSlot) => {
     onSlotsChange(
-      slots.map((slot) => (slot.id === updated.id ? updated : slot)),
+      slots.map((slot) =>
+        slot.id === updated.id ? { ...slot, ...updated } : slot,
+      ),
     );
   };
 
@@ -272,7 +327,10 @@ export function AssignmentProblemSlotEditor({
       return;
     }
     setPreviewState('rendering');
-    onSlotsChange(result.value);
+    const byId = new Map(slots.map((slot) => [slot.id, slot]));
+    onSlotsChange(
+      result.value.map((slot) => ({ ...byId.get(slot.id), ...slot })),
+    );
     setFeedback('Problem order updated. Generated problems stay the same.');
   };
 
@@ -297,6 +355,20 @@ export function AssignmentProblemSlotEditor({
     );
   };
 
+  const showWorkedAnswers = async () => {
+    const result = await authorizeAnswerKey(item.id);
+    if (!result.ok || !result.value) {
+      setFeedbackIsError(true);
+      setFeedback(
+        result.ok ? 'Worked answers are unavailable.' : result.error.message,
+      );
+      return;
+    }
+    setFeedbackIsError(false);
+    setView('answer-key');
+    setDialogOpen(true);
+  };
+
   return (
     <section
       className="problem-slot-editor"
@@ -319,7 +391,7 @@ export function AssignmentProblemSlotEditor({
             disabled={
               bulkPending ||
               pendingSlotId !== null ||
-              !sortedSlots.some((slot) => !slot.locked)
+              !sortedSlots.some((slot) => !slot.locked && !slot.configuration)
             }
           >
             Regenerate unlocked
@@ -334,8 +406,8 @@ export function AssignmentProblemSlotEditor({
           aria-label="Confirm bulk regeneration"
         >
           <p>
-            Regenerate every unlocked problem in this block? Locked problems
-            will stay unchanged.
+            Regenerate every unlocked problem in this block? Locked problems and
+            configured exact questions will stay unchanged.
           </p>
           <button
             className="button button-secondary"
@@ -375,6 +447,9 @@ export function AssignmentProblemSlotEditor({
                 onClick={() => {
                   setPreviewState('rendering');
                   setSelectedSlotId(slot.id);
+                  setEditingParameters(false);
+                  setPreviewConfiguration(null);
+                  setView('student');
                 }}
               >
                 <span>Problem {index + 1}</span>
@@ -391,7 +466,10 @@ export function AssignmentProblemSlotEditor({
                     className="inline-link"
                     type="button"
                     disabled={
-                      slot.locked || pendingSlotId !== null || bulkPending
+                      slot.locked ||
+                      !!slot.configuration ||
+                      pendingSlotId !== null ||
+                      bulkPending
                     }
                     onClick={() => void regenerate(slot)}
                   >
@@ -438,9 +516,68 @@ export function AssignmentProblemSlotEditor({
           aria-label="Generated problem preview"
         >
           <h4>Preview · Problem {selectedIndex + 1}</h4>
+          {!previewOnly &&
+            selectedSlot &&
+            assignmentParameterCatalog.variants.some((v) =>
+              v.bindings.some(
+                (b) =>
+                  b.activityKey === item.activity_key &&
+                  b.profile === item.difficulty_profile,
+              ),
+            ) && (
+              <button
+                type="button"
+                className="button button-secondary"
+                disabled={
+                  selectedSlot.locked || pendingSlotId !== null || bulkPending
+                }
+                ref={parameterButtonRef}
+                onClick={() => setEditingParameters(true)}
+              >
+                Edit mathematical parameters
+              </button>
+            )}
+          {editingParameters && selectedSlot && (
+            <AssignmentParameterEditor
+              key={`${selectedSlot.id}:${selectedSlot.updated_at}`}
+              item={item}
+              slot={selectedSlot}
+              onDraftChange={setPreviewConfiguration}
+              onSaved={(updated) => {
+                updateSlot(updated);
+                if (updated.configuration) onItemConfigured?.();
+                setEditingParameters(false);
+                setPreviewConfiguration(null);
+                setView('student');
+                setFeedback('Question configuration saved.');
+              }}
+              onPreview={(configuration) => {
+                setPreviewConfiguration(configuration);
+                setView('student');
+                setDialogOpen(true);
+              }}
+              onCancel={() => {
+                setEditingParameters(false);
+                setPreviewConfiguration(null);
+                setView('student');
+              }}
+            />
+          )}
+          {allowAnswerKey && (
+            <button
+              type="button"
+              className="button button-secondary"
+              disabled={editingParameters && !previewConfiguration}
+              onClick={() => void showWorkedAnswers()}
+            >
+              View worked answers
+            </button>
+          )}
           <p className="muted-copy">
             {item.generation_spec_version != null &&
-            item.variant_policy === 'same_for_all'
+            (item.variant_policy === 'same_for_all' ||
+              !!selectedSlot?.configuration ||
+              !!previewConfiguration)
               ? 'Exact preview — students receive this problem.'
               : 'Representative preview — students receive individualized variants.'}
           </p>
@@ -453,7 +590,11 @@ export function AssignmentProblemSlotEditor({
               <button
                 className="button button-secondary"
                 type="button"
-                onClick={() => setDialogOpen(true)}
+                disabled={editingParameters && !previewConfiguration}
+                onClick={() => {
+                  setView('student');
+                  setDialogOpen(true);
+                }}
               >
                 Open student view
               </button>
@@ -472,12 +613,36 @@ export function AssignmentProblemSlotEditor({
                 <header className="problem-preview-dialog-heading">
                   <div>
                     <strong>
-                      Student preview · {selectedIndex + 1}/{sortedSlots.length}
+                      {allowAnswerKey ? (
+                        <button
+                          type="button"
+                          className="inline-link"
+                          aria-label={
+                            view === 'student'
+                              ? 'Show worked answers'
+                              : 'Show student view'
+                          }
+                          disabled={editingParameters && !previewConfiguration}
+                          onClick={() => {
+                            if (view === 'student') void showWorkedAnswers();
+                            else setView('student');
+                          }}
+                        >
+                          {view === 'student'
+                            ? 'Worked answers'
+                            : 'Student view'}
+                        </button>
+                      ) : (
+                        'Student preview'
+                      )}{' '}
+                      · {selectedIndex + 1}/{sortedSlots.length}
                     </strong>
                     <br />
                     <small>
                       {item.generation_spec_version != null &&
-                      item.variant_policy === 'same_for_all'
+                      (item.variant_policy === 'same_for_all' ||
+                        !!selectedSlot?.configuration ||
+                        !!previewConfiguration)
                         ? 'Exact question'
                         : 'Representative variant'}
                     </small>
@@ -519,6 +684,7 @@ export function AssignmentProblemSlotEditor({
                 </header>
                 {dialogOpen && (
                   <iframe
+                    key={protocolVersion}
                     ref={iframeRef}
                     title={`Calcura preview for problem ${selectedIndex + 1}`}
                     src={previewUrl}
@@ -530,7 +696,7 @@ export function AssignmentProblemSlotEditor({
                       setPreviewState('connecting');
                       iframeRef.current?.contentWindow?.postMessage(
                         {
-                          version: 2,
+                          version: protocolVersion,
                           type: 'calcura-classroom-problem-preview-hello',
                         },
                         targetOrigin,

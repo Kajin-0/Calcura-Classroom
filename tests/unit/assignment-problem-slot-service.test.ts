@@ -98,7 +98,7 @@ describe('assignment problem slot service', () => {
       ok: true,
       value: slots,
     });
-    expect(rpc).toHaveBeenCalledWith('prepare_assignment_problem_slots', {
+    expect(rpc).toHaveBeenCalledWith('prepare_assignment_authoring_slots', {
       p_assignment_id: item.assignment_id,
     });
 

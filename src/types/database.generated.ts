@@ -173,6 +173,7 @@ export type Database = {
       assignment_problem_slots: {
         Row: {
           assignment_item_id: string;
+          configuration: Json | null;
           created_at: string;
           id: string;
           locked: boolean;
@@ -184,6 +185,7 @@ export type Database = {
         };
         Insert: {
           assignment_item_id: string;
+          configuration?: Json | null;
           created_at?: string;
           id?: string;
           locked?: boolean;
@@ -195,6 +197,7 @@ export type Database = {
         };
         Update: {
           assignment_item_id?: string;
+          configuration?: Json | null;
           created_at?: string;
           id?: string;
           locked?: boolean;
@@ -210,6 +213,47 @@ export type Database = {
             columns: ['assignment_item_id'];
             isOneToOne: false;
             referencedRelation: 'assignment_items';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      assignment_templates: {
+        Row: {
+          blocks: Json;
+          created_at: string;
+          id: string;
+          name: string;
+          template_spec_version: number;
+          title: string;
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          blocks: Json;
+          created_at?: string;
+          id?: string;
+          name: string;
+          template_spec_version?: number;
+          title: string;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          blocks?: Json;
+          created_at?: string;
+          id?: string;
+          name?: string;
+          template_spec_version?: number;
+          title?: string;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'assignment_templates_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
             referencedColumns: ['id'];
           },
         ];
@@ -569,8 +613,41 @@ export type Database = {
           updated_at: string;
         }[];
       };
+      authorize_assignment_answer_key: {
+        Args: { p_assignment_item_id: string };
+        Returns: boolean;
+      };
+      configure_assignment_question: {
+        Args: {
+          p_configuration: Json;
+          p_expected_updated_at: string;
+          p_slot_id: string;
+        };
+        Returns: {
+          assignment_item_id: string;
+          configuration: Json | null;
+          created_at: string;
+          id: string;
+          locked: boolean;
+          position: number;
+          regeneration_seed: string | null;
+          slot_spec_version: number;
+          source_ordinal: number;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: '*';
+          to: 'assignment_problem_slots';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       delete_assignment: {
         Args: { p_assignment_id: string };
+        Returns: undefined;
+      };
+      delete_assignment_template: {
+        Args: { p_expected_updated_at: string; p_template_id: string };
         Returns: undefined;
       };
       discard_assignment: {
@@ -636,6 +713,14 @@ export type Database = {
           workspace_id: string;
         }[];
       };
+      instantiate_assignment_template: {
+        Args: {
+          p_class_id: string;
+          p_expected_updated_at: string;
+          p_template_id: string;
+        };
+        Returns: string;
+      };
       join_class_by_code: {
         Args: { p_code: string };
         Returns: {
@@ -644,6 +729,27 @@ export type Database = {
           enrollment_status: string;
           workspace_id: string;
         }[];
+      };
+      prepare_assignment_authoring_slots: {
+        Args: { p_assignment_id: string };
+        Returns: {
+          assignment_item_id: string;
+          configuration: Json | null;
+          created_at: string;
+          id: string;
+          locked: boolean;
+          position: number;
+          regeneration_seed: string | null;
+          slot_spec_version: number;
+          source_ordinal: number;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: '*';
+          to: 'assignment_problem_slots';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
       };
       prepare_assignment_problem_slots: {
         Args: { p_assignment_id: string };
@@ -747,6 +853,14 @@ export type Database = {
         Args: { p_attempt_id: string; p_workspace_id: string };
         Returns: undefined;
       };
+      rename_assignment_template: {
+        Args: {
+          p_expected_updated_at: string;
+          p_name: string;
+          p_template_id: string;
+        };
+        Returns: undefined;
+      };
       reorder_assignment_items: {
         Args: { p_assignment_id: string; p_item_ids: string[] };
         Returns: undefined;
@@ -764,6 +878,27 @@ export type Database = {
           source_ordinal: number;
           updated_at: string;
         }[];
+      };
+      replace_configured_assignment_question: {
+        Args: { p_expected_updated_at: string; p_slot_id: string };
+        Returns: {
+          assignment_item_id: string;
+          configuration: Json | null;
+          created_at: string;
+          id: string;
+          locked: boolean;
+          position: number;
+          regeneration_seed: string | null;
+          slot_spec_version: number;
+          source_ordinal: number;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: '*';
+          to: 'assignment_problem_slots';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
       };
       replace_workspace_checkout_after_expire: {
         Args: {
@@ -792,6 +927,10 @@ export type Database = {
           reservation_state: string;
           stripe_customer_id: string;
         }[];
+      };
+      save_assignment_template: {
+        Args: { p_assignment_id: string; p_name: string };
+        Returns: string;
       };
       save_workspace_checkout_session: {
         Args: {

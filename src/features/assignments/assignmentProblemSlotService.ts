@@ -1,3 +1,7 @@
+import {
+  validateAssignmentConfiguration,
+  type AssignmentConfiguration,
+} from '../../contracts/assignmentParameters';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseClient } from '../../lib/supabase/client';
 import {
@@ -20,6 +24,7 @@ export interface AssignmentProblemSlot {
   slot_spec_version: 1;
   created_at: string;
   updated_at: string;
+  configuration?: AssignmentConfiguration | null;
 }
 
 const UUID_PATTERN =
@@ -68,6 +73,9 @@ export function parseAssignmentProblemSlots(
       slot_spec_version: 1,
       created_at: raw.created_at,
       updated_at: raw.updated_at,
+      ...(Object.hasOwn(raw, 'configuration')
+        ? { configuration: raw.configuration as AssignmentConfiguration | null }
+        : {}),
     });
   }
   return rows;
@@ -93,6 +101,15 @@ export function groupAssignmentProblemSlots(
     );
     const sourceOrdinals = new Set<number>();
     for (const [index, slot] of sorted.entries()) {
+      if (
+        slot.configuration &&
+        !validateAssignmentConfiguration(
+          item.activity_key,
+          item.difficulty_profile ?? '',
+          slot.configuration,
+        ).ok
+      )
+        return null;
       if (
         slot.position !== index ||
         slot.source_ordinal < 1 ||
@@ -147,7 +164,7 @@ export async function listAssignmentProblemSlots(
     const { data, error, count } = await resolved.value
       .from('assignment_problem_slots')
       .select(
-        'id,assignment_item_id,position,source_ordinal,regeneration_seed,locked,slot_spec_version,created_at,updated_at',
+        'id,assignment_item_id,position,source_ordinal,regeneration_seed,locked,slot_spec_version,created_at,updated_at,configuration',
         { count: 'exact' },
       )
       .in(
@@ -180,7 +197,7 @@ export async function prepareAssignmentProblemSlots(
   const resolved = clientOrFailure(client);
   if (!resolved.ok) return resolved;
   return parseRpcRows(
-    resolved.value.rpc('prepare_assignment_problem_slots', {
+    resolved.value.rpc('prepare_assignment_authoring_slots', {
       p_assignment_id: assignmentId,
     }),
   );

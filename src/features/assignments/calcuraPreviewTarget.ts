@@ -1,3 +1,4 @@
+import { assignmentAuthoringIdentity } from '../../contracts/assignmentAuthoringIdentity';
 import { assignmentCurriculumIdentity } from '../../contracts/assignmentCurriculumIdentity';
 export interface CalcuraPreviewTarget {
   appUrl: string;
@@ -60,5 +61,22 @@ export function isCompatibleCalcuraPreviewReady(value: unknown): boolean {
     data.resolverRevision === assignmentCurriculumIdentity.resolverRevision &&
     data.catalogSha256 === assignmentCurriculumIdentity.catalogSha256 &&
     data.resolverSha256 === assignmentCurriculumIdentity.resolverSha256
+  );
+}
+
+export function isCompatibleAuthoringPreviewReady(value: unknown): boolean {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const d = value as Record<string, unknown>;
+  const expected = {
+    version: 3,
+    type: 'calcura-classroom-problem-preview-ready',
+    clientContract: 3,
+    resolverRevision: assignmentAuthoringIdentity.revision,
+    resolverSha256: assignmentAuthoringIdentity.resolverSha256,
+    parameterSha256: assignmentAuthoringIdentity.parameterSha256,
+  };
+  return (
+    Object.keys(d).length === Object.keys(expected).length &&
+    Object.entries(expected).every(([k, v]) => d[k] === v)
   );
 }

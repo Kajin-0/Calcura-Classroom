@@ -1,3 +1,4 @@
+import { AssignmentTemplateLibrary } from './AssignmentTemplates';
 import { useEffect, useState } from 'react';
 import { LoadingState } from '../../components/LoadingState';
 import { Link, useNavigate } from 'react-router-dom';
@@ -223,6 +224,7 @@ export function ClassAssignmentsSection({
       className="detail-section assignments-section"
       aria-labelledby="assignments-title"
     >
+      {active && <AssignmentTemplateLibrary classId={classId} />}
       <div className="section-heading">
         <div>
           <h2 id="assignments-title">Assignments</h2>

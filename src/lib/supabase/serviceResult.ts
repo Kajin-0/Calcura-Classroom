@@ -24,6 +24,12 @@ export type ClassroomErrorCode =
   | 'checkout_expired'
   | 'subscription_exists'
   | 'billing_unavailable'
+  | 'invalid_mathematical_configuration'
+  | 'stale_question_configuration'
+  | 'configured_question_requires_explicit_replacement'
+  | 'replace_configured_questions_before_editing_block'
+  | 'invalid_template_name'
+  | 'stale_template'
   | 'unexpected';
 
 export interface ClassroomError {
@@ -71,6 +77,17 @@ const userMessages: Record<ClassroomErrorCode, string> = {
   subscription_exists:
     'This workspace already has a Stripe subscription. Use Manage billing to make changes.',
   billing_unavailable: 'Billing is temporarily unavailable. Try again shortly.',
+  invalid_mathematical_configuration:
+    'Choose a supported combination of mathematical parameters.',
+  stale_question_configuration:
+    'This question changed in another session. Reload before saving.',
+  configured_question_requires_explicit_replacement:
+    'Use Replace with generated question to discard saved parameters.',
+  replace_configured_questions_before_editing_block:
+    'Replace the configured questions before changing this block’s generation options.',
+  invalid_template_name: 'Enter a template name between 1 and 120 characters.',
+  stale_template:
+    'This template changed in another session. Reload before continuing.',
   unexpected: 'We could not complete that request. Try again.',
 };
 
@@ -90,7 +107,19 @@ export function mapClassroomError(error: unknown): ClassroomError {
   } else if (providerCode === 'PGRST116') {
     code = 'class_not_found';
   } else if (providerCode === 'P0001') {
-    if (providerMessage === 'invalid_join_code') code = 'invalid_join_code';
+    if (
+      [
+        'invalid_mathematical_configuration',
+        'stale_question_configuration',
+        'configured_question_requires_explicit_replacement',
+        'replace_configured_questions_before_editing_block',
+        'invalid_template_name',
+        'stale_template',
+      ].includes(providerMessage)
+    )
+      code = providerMessage as ClassroomErrorCode;
+    else if (providerMessage === 'invalid_join_code')
+      code = 'invalid_join_code';
     else if (providerMessage === 'class_archived') code = 'class_archived';
     else if (providerMessage === 'not_authorized') code = 'not_authorized';
     else if (providerMessage === 'assignment_requires_items')
