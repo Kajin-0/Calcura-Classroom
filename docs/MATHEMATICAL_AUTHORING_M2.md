@@ -127,7 +127,10 @@ only the local isolated backend has been used.
 - Historical full V2 seals remain historical. Protected checker/host dependencies,
   exact extraction proof and complete affected-parameter evidence establish scoped
   applicability; no new 22,800-case full campaign is claimed. The final clean-source
-  notation-v2 canary has its own identity under the external `canary-final/` receipt.
+  notation-v2 canary has its own identity under the external `canary-final-verified/` receipt.
+- An initial final-canary invocation supplied an incorrect full commit SHA and
+  failed identity preflight before grading. Its failed supervisor record is retained;
+  the corrected invocation reads the exact SHA from Git.
 - No physical Android, email/OTP, hosted database, production deployment or hosted
   CI success is claimed. Local authenticated browser tests use real local Auth
   sessions, not the email-delivery UI. Current hosted run status is delivery

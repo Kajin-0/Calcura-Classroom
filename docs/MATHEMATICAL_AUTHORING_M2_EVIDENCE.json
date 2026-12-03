@@ -89,7 +89,7 @@
     }
   ],
   "historicalEvidence": "Existing full V2 seals preserved; no new 22800-case campaign claimed. Four constructor extraction boundaries, complete parameter proofs and protected-byte evidence establish scoped applicability. Historical source-lock gates remain unchanged.",
-  "finalCanaryReceipt": "canary-final/graded/seal.json (separate exact final delivery identity; not a replacement for historical full seals)",
+  "finalCanaryReceipt": "canary-final-verified/graded/seal.json (separate exact final delivery identity; not a replacement for historical full seals)",
   "artifacts": {
     "baseline-identities.json": {
       "sha256": "97c3b62a41f0c6fe1da5003d8364382b45162a0acbc11d21910abf3f2b27e90d",
@@ -198,6 +198,10 @@
     "independent-representations-final.log": {
       "bytes": 903,
       "sha256": "3e657134d6b3f476ff0dea82b8386d71b1861a12d64af3ac38e0548b02b29791"
+    },
+    "canary-final/job.log": {
+      "sha256": "a31062559c35d51339afb71d2e8ab4dc67d606bd6f5ff1b5ab911cb97f9875dd",
+      "bytes": 896
     }
   }
 }
