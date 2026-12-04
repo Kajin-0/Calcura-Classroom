@@ -10,6 +10,7 @@ import {
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   assignmentActivities,
+  getAssignmentActivity,
   assignmentDifficultyLabels,
   isAssignmentActivityKey,
   isSupportedAssignmentDifficulty,

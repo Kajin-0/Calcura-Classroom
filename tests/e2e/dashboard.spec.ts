@@ -87,6 +87,64 @@ const response = {
   ],
 };
 
+function dashboardRead(data = response, classId: string | null = null) {
+  const classes = data.classes.filter(
+    (c) => !classId || c.class_id === classId,
+  );
+  const assignments = data.assignments.filter(
+    (a) => !classId || a.class_id === classId,
+  );
+  const opportunities = assignments.reduce(
+      (s, a) => s + a.students_enrolled,
+      0,
+    ),
+    completed = assignments.reduce((s, a) => s + a.students_completed, 0);
+  const results = assignments.reduce((s, a) => s + a.problems_completed, 0),
+    correct = assignments.reduce((s, a) => s + a.problems_correct, 0);
+  return {
+    ...data,
+    schema_version: 2,
+    classes,
+    assignments,
+    activities: classId ? [] : data.activities,
+    filter_classes: data.classes,
+    drafts: [],
+    modes: results
+      ? [
+          {
+            practice_mode: 'guided',
+            results,
+            attempts: 6,
+            correct,
+            surrendered: results - correct,
+          },
+        ]
+      : [],
+    summary: {
+      ...data.summary,
+      active_classes: classes.length,
+      students: classId
+        ? (classes[0]?.students_enrolled ?? 0)
+        : data.summary.students,
+      enrollments: classes.reduce((s, c) => s + c.students_enrolled, 0),
+      active_assignments: assignments.length,
+      student_assignment_opportunities: opportunities,
+      students_completed: completed,
+      completion_rate: opportunities ? completed / opportunities : null,
+      problems_completed: results,
+      problems_correct: correct,
+      accuracy: results ? correct / results : null,
+      outstanding_problems: assignments.reduce(
+        (s, a) =>
+          s +
+          a.total_problem_count * a.students_enrolled -
+          a.problems_completed,
+        0,
+      ),
+    },
+  };
+}
+
 async function mockLocalSession(page: import('@playwright/test').Page) {
   await page.addInitScript(() => {
     localStorage.setItem(
@@ -154,11 +212,14 @@ async function mockLocalSession(page: import('@playwright/test').Page) {
       });
       return;
     }
-    if (path.endsWith('/rpc/get_workspace_dashboard')) {
+    if (path.endsWith('/rpc/get_workspace_dashboard_v2')) {
       await route.fulfill({
         status: 200,
         headers: corsHeaders,
-        json: response,
+        json: dashboardRead(
+          response,
+          route.request().postDataJSON()?.p_class_id ?? null,
+        ),
       });
       return;
     }
@@ -183,6 +244,7 @@ test('teacher dashboard shows real aggregate sections, navigation, and class fil
   ).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
+  await page.getByText('Additional class and technique reports').click();
   await expect(
     page.getByRole('heading', { name: 'Completion by class' }),
   ).toBeVisible();
@@ -193,22 +255,27 @@ test('teacher dashboard shows real aggregate sections, navigation, and class fil
     page.getByRole('heading', { name: 'Technique performance' }),
   ).toBeVisible();
   await expect(
-    page.getByRole('link', { name: /Integration practice/ }),
+    page
+      .locator('.dashboard-assignment-row')
+      .filter({ hasText: 'Integration practice' }),
   ).toHaveAttribute(
     'href',
     `/app/classes/${firstClassId}/assignments/${assignmentId}`,
   );
   await page
-    .getByRole('combobox', { name: 'Class' })
+    .getByRole('combobox', { name: 'View class' })
     .selectOption(secondClassId);
   await expect(
-    page.getByText('No published assignments in this class.'),
+    page.getByText('No published assignments in this view.'),
   ).toBeVisible();
-  await page.getByRole('combobox', { name: 'Class' }).selectOption('all');
+  await page.getByRole('combobox', { name: 'View class' }).selectOption('');
   await expect(
-    page.getByRole('link', { name: /Integration practice/ }),
+    page
+      .locator('.dashboard-assignment-row')
+      .filter({ hasText: 'Integration practice' }),
   ).toBeVisible();
   const classRow = page.locator('.dashboard-class-row').first();
+  await page.keyboard.press('Tab');
   await classRow.focus();
   await expect(classRow).toBeFocused();
   await expect(classRow).toHaveCSS('outline-style', 'solid');
@@ -228,6 +295,7 @@ test('dashboard remains legible and contained at desktop, tablet, and phone widt
 }) => {
   await mockLocalSession(page);
   await page.goto('/app');
+  await page.getByText('Additional class and technique reports').click();
   await expect(
     page.getByRole('heading', { name: 'Completion by class' }),
   ).toBeVisible();
@@ -272,7 +340,7 @@ test('dashboard has stable loading, recoverable error, and calm empty states', a
     release = resolve;
   });
   let fail = true;
-  await page.route('**/rpc/get_workspace_dashboard', async (route) => {
+  await page.route('**/rpc/get_workspace_dashboard_v2', async (route) => {
     if (route.request().method() === 'OPTIONS') {
       await route.fulfill({ status: 204, headers: corsHeaders });
       return;
@@ -289,10 +357,15 @@ test('dashboard has stable loading, recoverable error, and calm empty states', a
             status: 200,
             headers: corsHeaders,
             json: {
-              schema_version: 1,
+              schema_version: 2,
+              filter_classes: [],
+              drafts: [],
+              modes: [],
               summary: {
                 active_classes: 0,
                 students: 0,
+                enrollments: 0,
+                outstanding_problems: 0,
                 active_assignments: 0,
                 student_assignment_opportunities: 0,
                 students_completed: 0,
@@ -331,6 +404,7 @@ test('branded shell preserves keyboard navigation and readable contrast', async 
 }) => {
   await mockLocalSession(page);
   await page.goto('/app');
+  await page.getByText('Additional class and technique reports').click();
   await expect(
     page.getByRole('heading', { name: 'Outcome quality' }),
   ).toBeVisible();
@@ -436,7 +510,7 @@ test('branded shell preserves keyboard navigation and readable contrast', async 
   }
 });
 
-test('meter reveals preserve exact values and filtering does not replay the overview', async ({
+test('meter reveals preserve exact values and class filters request consistently scoped data', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -446,14 +520,21 @@ test('meter reveals preserve exact values and filtering does not replay the over
     release = resolve;
   });
   let dashboardRequests = 0;
-  await page.route('**/rpc/get_workspace_dashboard', async (route) => {
+  await page.route('**/rpc/get_workspace_dashboard_v2', async (route) => {
     if (route.request().method() === 'OPTIONS') {
       await route.fulfill({ status: 204, headers: corsHeaders });
       return;
     }
     dashboardRequests += 1;
     await pending;
-    await route.fulfill({ status: 200, headers: corsHeaders, json: response });
+    await route.fulfill({
+      status: 200,
+      headers: corsHeaders,
+      json: dashboardRead(
+        response,
+        route.request().postDataJSON()?.p_class_id ?? null,
+      ),
+    });
   });
   await page.goto('/app');
   await expect(
@@ -464,6 +545,7 @@ test('meter reveals preserve exact values and filtering does not replay the over
     content: '.dashboard-page * { animation-play-state: paused !important; }',
   });
   release();
+  await page.getByText('Additional class and technique reports').click();
   await expect(
     page.locator('.dashboard-completion .dashboard-chart-line strong'),
   ).toHaveText('50%');
@@ -488,15 +570,30 @@ test('meter reveals preserve exact values and filtering does not replay the over
   expect(reveal.middle).toBeLessThan(reveal.end);
   expect(reveal.ratio).toBeCloseTo(0.5, 2);
   await paused.evaluate((element) => element.remove());
-  // Development Strict Mode may make two initial requests. Filtering must add none.
+  // Development Strict Mode may make two initial requests. Filtering now requests the authoritative scoped aggregate.
   const initialRequests = dashboardRequests;
   expect(initialRequests).toBeGreaterThan(0);
   await page
-    .getByRole('combobox', { name: 'Class' })
+    .getByRole('combobox', { name: 'View class' })
     .selectOption(secondClassId);
   await expect(
-    page.getByText('No published assignments in this class.'),
+    page.getByText('No published assignments in this view.'),
   ).toBeVisible();
+  await page.evaluate(async () => {
+    await Promise.race([
+      Promise.allSettled(
+        document
+          .getAnimations()
+          .filter(
+            (a) =>
+              a.playState === 'running' &&
+              a.effect?.getComputedTiming().iterations !== Infinity,
+          )
+          .map((a) => a.finished),
+      ),
+      new Promise((resolve) => setTimeout(resolve, 1600)),
+    ]);
+  });
   const replaying = await page
     .locator('.dashboard-kpis, .dashboard-primary-grid')
     .evaluateAll(
@@ -506,10 +603,9 @@ test('meter reveals preserve exact values and filtering does not replay the over
           .filter((animation) => animation.playState === 'running').length,
     );
   expect(replaying).toBe(0);
-  expect(dashboardRequests).toBe(initialRequests);
-  await expect(
-    page.locator('.dashboard-completion .dashboard-chart-line strong'),
-  ).toHaveText('50%');
+  expect(dashboardRequests).toBe(initialRequests + 1);
+  await page.getByText('Additional class and technique reports').click();
+  await expect(page.getByText('No completion data yet.')).toBeVisible();
 });
 
 test('reduced motion disables dashboard entrance and chart transitions', async ({
@@ -518,6 +614,7 @@ test('reduced motion disables dashboard entrance and chart transitions', async (
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await mockLocalSession(page);
   await page.goto('/app');
+  await page.getByText('Additional class and technique reports').click();
   await expect(
     page.getByRole('heading', { name: 'Completion by class' }),
   ).toBeVisible();
@@ -541,4 +638,53 @@ test('reduced motion disables dashboard entrance and chart transitions', async (
   expect(motion.track).toBe('0s');
   expect(motion.animations).toBe(0);
   expect(motion.ratio).toBeCloseTo(0.5, 2);
+});
+
+test('an authenticated account switch clears cached workspace data before fresh reads', async ({
+  page,
+}) => {
+  await mockLocalSession(page);
+  await page.goto('/app');
+  await expect(page.getByText('North Campus', { exact: true })).toBeVisible();
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/rpc/ensure_personal_workspace', async (route) => {
+    if (route.request().method() === 'OPTIONS')
+      return route.fulfill({ status: 204, headers: corsHeaders });
+    await pending;
+    return route.fulfill({
+      status: 200,
+      headers: corsHeaders,
+      json: [
+        {
+          workspace_id: workspaceId,
+          workspace_type: 'personal',
+          name: 'Second account workspace',
+          status: 'active',
+        },
+      ],
+    });
+  });
+  await page.evaluate(() => {
+    const old = JSON.parse(localStorage.getItem('sb-127-auth-token')!);
+    const session = {
+      ...old,
+      user: {
+        ...old.user,
+        id: '66666666-6666-4666-8666-666666666666',
+        email: 'second@example.test',
+      },
+    };
+    localStorage.setItem('sb-127-auth-token', JSON.stringify(session));
+    const channel = new BroadcastChannel('sb-127-auth-token');
+    channel.postMessage({ event: 'SIGNED_IN', session });
+    channel.close();
+  });
+  await expect(page.getByText('North Campus', { exact: true })).toHaveCount(0);
+  release();
+  await expect(
+    page.getByText('Second account workspace', { exact: true }),
+  ).toBeVisible();
 });

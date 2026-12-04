@@ -640,10 +640,9 @@
   }
   .dashboard-assignment-columns,
   .dashboard-assignment-row {
-    grid-template-columns: minmax(0, 2fr) minmax(130px, 1.2fr) 72px minmax(
-        120px,
-        1fr
-      ) 18px;
+    grid-template-columns:
+      minmax(0, 2fr) minmax(130px, 1.2fr) 72px minmax(120px, 1fr)
+      18px;
   }
   .dashboard-assignment-attempts {
     display: none;
@@ -681,10 +680,9 @@
 @container (min-width: 860px) {
   .dashboard-assignment-columns,
   .dashboard-assignment-row {
-    grid-template-columns: minmax(0, 2.6fr) minmax(150px, 1.4fr) 72px minmax(
-        120px,
-        1.2fr
-      ) 18px;
+    grid-template-columns:
+      minmax(0, 2.6fr) minmax(150px, 1.4fr) 72px minmax(120px, 1.2fr)
+      18px;
   }
   .dashboard-assignment-attempts {
     display: block;

@@ -16,5 +16,7 @@ export function RequireSession() {
     const returnTo = `${location.pathname}${location.search}${location.hash}`;
     return <Navigate to="/signin" replace state={{ from: returnTo }} />;
   }
-  return <Outlet />;
+  // Private workspace caches and pending reads belong to one Auth identity.
+  // Token refresh keeps the subtree; an account switch starts a fresh one.
+  return <Outlet key={session.user.id} />;
 }

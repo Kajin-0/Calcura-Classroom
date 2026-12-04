@@ -16,6 +16,14 @@ select ('bb500000-0000-4000-8000-'||lpad(i::text,12,'0'))::uuid,('bb400000-0000-
 insert into public.assignment_items(assignment_id,position,activity_key,problem_count)
 select id,0,'integration.basic_trig.v1',2 from public.assignments where id::text like 'bb500000-%';
 update public.assignments set status='published',published_at=now() where id::text like 'bb500000-%';
+-- Fresh rollback-only fixtures are invisible to auto-analyze. Refresh planner
+-- statistics inside this transaction before comparing both read implementations.
+analyze public.classes;
+analyze public.class_enrollments;
+analyze public.assignments;
+analyze public.assignment_items;
+analyze public.assignment_problem_results;
+analyze auth.users;
 create temporary table m3_timings(name text,ms numeric,bytes integer) on commit drop;
 do $$ declare i integer;t timestamptz;v jsonb;begin
  for i in 1..3 loop

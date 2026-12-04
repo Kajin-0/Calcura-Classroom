@@ -1,0 +1,266 @@
+{
+  "schema": "calcura.dashboard-refinement-m3/evidence/1",
+  "branches": [
+    "Kajin-0/Calcura:feat/dashboard-refinement-m3-20261204",
+    "Kajin-0/Calcura-Classroom:feat/dashboard-refinement-m3-20261204"
+  ],
+  "baselines": {
+    "student": "7876a6133681f3a7e3f3121d0ac79f989bd53907",
+    "teacher": "4fa297077a3c2d1637ee26bc2eae04dd241b7ace",
+    "siteInspectionOnly": "7e8fd0ed980b1397c75626a8feec773a0726a748"
+  },
+  "evidenceRoot": "/home/User/artifacts/Calcura/dashboard-m3-20261204.8HUo9Q",
+  "targeting": {
+    "families": 69,
+    "routes": 80,
+    "guidedFamilies": 32,
+    "freePlayFamilies": 37,
+    "assertions": 663,
+    "pairedModelsPerRoute": 2,
+    "granularity": "family",
+    "productionRngSteering": false,
+    "canonicalConstructorsUnchanged": true
+  },
+  "protectedSource": {
+    "files": 400,
+    "baseline": "7876a6133681f3a7e3f3121d0ac79f989bd53907",
+    "retainedResolvers": [
+      [
+        "public/assignment-resolvers/m1.1.js",
+        1507438,
+        "da6dc56e2d98c8fb6a825827b3e1f738723b9f708e39c6da261ce68e69d30955"
+      ],
+      [
+        "public/assignment-resolvers/m2.2.js",
+        1555320,
+        "939b5a84d9b2998aae1e8924b829efcd5088fcad4d70402c2b7e73652aaefddd"
+      ],
+      [
+        "services/classroom/assignmentParameterCatalog.json",
+        195377,
+        "a6506369036ef22eb843e05e2a0ef8a03bd57ddee76c45992842b5775d4bd9fd"
+      ]
+    ],
+    "controllerGradingRecordingSlicesUnchanged": true
+  },
+  "historicalFullCertification": {
+    "commit": "0e660bf4dc20769c1f6ab21949684d8b2ad6cb5d",
+    "gradingCases": 22800,
+    "mathfieldChecks": 912,
+    "reexecuted": false,
+    "sealSha256": "6354344fa05ac58d7d8abd2c07f0e320ee6b9dcd5e607de28b437f213e35bc33"
+  },
+  "runtimeCanary": {
+    "commit": "7a613632511a7d60bde0e88a3937ba3f22621d30",
+    "counts": {
+      "positive": 38,
+      "negative": 38,
+      "pass": 76,
+      "falseAccept": 0,
+      "falseReject": 0,
+      "checkerUncertain": 0,
+      "oracleUncertain": 0,
+      "timeout": 0,
+      "resourceLimit": 0,
+      "infrastructureFailure": 0,
+      "contractMismatch": 0,
+      "mathfieldPass": 76,
+      "mathfieldFailure": 0
+    },
+    "elapsedMs": 4003.155291000001,
+    "memory": {
+      "parentPeakRssKiB": 312852,
+      "peakConcurrentRssKiB": 1052712
+    },
+    "receipt": "/home/User/artifacts/Calcura/dashboard-m3-20261204.8HUo9Q/certification/graded"
+  },
+  "finalFrozenSourceCanary": {
+    "receipt": "/home/User/artifacts/Calcura/dashboard-m3-20261204.8HUo9Q/final-source-canary/graded",
+    "identityPolicy": "Emitted after final clean commit; independently verified. Read its identity.json, summary.json and seal.json. Historical receipt above retains original identity."
+  },
+  "verification": {
+    "teacherLocalCi": {
+      "files": 35,
+      "tests": 391,
+      "status": "passed"
+    },
+    "teacherBrowser": {
+      "tests": 7,
+      "status": "passed"
+    },
+    "studentProfileBrowser": {
+      "tests": 34,
+      "status": "passed"
+    },
+    "compiledCrossApplication": {
+      "checks": 11,
+      "status": "passed",
+      "receipt": "/home/User/artifacts/Calcura/dashboard-m3-20261204.8HUo9Q/compiled-run-K9hGAH/report.json",
+      "mobileInput": "Actual production Mathfield commands through mobile keyboard buttons for Guided grading; both targeted modes launch/reroll/resume"
+    },
+    "newDatabase": {
+      "assertions": 44,
+      "status": "passed",
+      "backend": "isolated loopback only"
+    },
+    "securityAdvisors": "No issues found (local)",
+    "legacyApplicationSuites": [
+      "active-session",
+      "classroom-assignments",
+      "classroom-results",
+      "mathfield-parity",
+      "keyboard-layout-parity",
+      "keyboard",
+      "my-calcura",
+      "progress-sync-core",
+      "indexeddb-batching",
+      "incremental-progress",
+      "guided-instruction-clarity",
+      "freeplay-generator-registry"
+    ],
+    "knownBaselineFailures": [
+      "Progress integrity quota write-count assertion: actual 5, expected 2; unchanged storage source.",
+      "Responsive layout source-string assertion expects invisible absent even in baseline."
+    ],
+    "hostedCi": "No hosted success assumed; final remote snapshot retained separately after push."
+  },
+  "migration": {
+    "owner": "Calcura-Classroom",
+    "file": "supabase/migrations/20261204025404_dashboard_refinement_m3.sql",
+    "productionApplied": false,
+    "newPersistentMetricsTables": false,
+    "newWritePaths": false,
+    "rpcs": [
+      "get_workspace_dashboard_v2",
+      "get_class_coursework",
+      "get_my_coursework_overview"
+    ],
+    "privacy": "staff coursework only; own-coursework invoker read; no instructor personal-practice joins"
+  },
+  "measurements": {
+    "generation": {
+      "baselineLatencyMs": {
+        "samples": 160,
+        "p50": 0.714202999999543,
+        "p95": 2.5355719999997746,
+        "p99": 7.801582999999482,
+        "max": 26.019779999999628
+      },
+      "latencyMs": {
+        "samples": 160,
+        "p50": 1.348695000000589,
+        "p95": 3.0467229999994743,
+        "p99": 7.357140999999501,
+        "max": 2117.6052
+      }
+    },
+    "coldImportCaveat": "Target maximum includes Node/tsx initial dynamic import, not phone UI latency.",
+    "largeReadFixture": {
+      "classes": 8,
+      "uniqueStudents": 200,
+      "enrollments": 1600,
+      "assignments": 80,
+      "opportunities": 16000,
+      "requiredProblems": 32000,
+      "samples": 3,
+      "medianMs": {
+        "baseline": 20.728,
+        "dashboard": 27.605,
+        "classCoursework": 45.511
+      },
+      "maxMs": {
+        "baseline": 33.513,
+        "dashboard": 31.263,
+        "classCoursework": 51.376
+      },
+      "classResponseBytes": 596245,
+      "fixtureAnalyzeRequired": true
+    },
+    "initialBuilds": {
+      "webMs": 31250,
+      "webPeakRssKiB": 1901768,
+      "nativeWebMs": 33680,
+      "nativeWebPeakRssKiB": 1736652
+    },
+    "sizes": {
+      "webBaseline": {
+        "commit": "7876a6133681f3a7e3f3121d0ac79f989bd53907",
+        "siteCommit": "7e8fd0ed980b1397c75626a8feec773a0726a748",
+        "bytes": 18571353,
+        "files": 136
+      },
+      "webCandidate": {
+        "bytes": 18590310,
+        "delta": 18957
+      },
+      "teacher": {
+        "baselineJsBytes": 836841,
+        "baselineCssBytes": 64003,
+        "candidate": [
+          {
+            "file": "index-B0DOmA9e.js",
+            "bytes": 847143
+          },
+          {
+            "file": "index-CbOtltFd.css",
+            "bytes": 64351
+          }
+        ]
+      },
+      "nativeBaseline": {
+        "commit": "7876a6133681f3a7e3f3121d0ac79f989bd53907",
+        "bytes": 18531321,
+        "files": 132
+      },
+      "nativeCandidate": {
+        "bytes": 18550206,
+        "delta": 18885
+      }
+    },
+    "initialFreeDiskGiB": 136,
+    "observedLowFreeDiskGiB": 133,
+    "continuousPeakDiskMeasured": false
+  },
+  "screenshots": {
+    "receipt": "/home/User/artifacts/Calcura/dashboard-m3-20261204.8HUo9Q/compiled-run-K9hGAH",
+    "surfaces": ["Teacher Free", "Teacher Pro", "student"],
+    "viewports": ["360x740", "844x390", "768x1024", "1440x900"],
+    "files": 12
+  },
+  "cleanup": {
+    "completedSyntheticCampaignsRemoved": true,
+    "workspacesRemainingInCompletedCampaign": 0,
+    "rollbackOnlyScaleFixture": true,
+    "finalAudit": "/home/User/artifacts/Calcura/dashboard-m3-20261204.8HUo9Q/cleanup-audit.json"
+  },
+  "scope": {
+    "merged": false,
+    "deployed": false,
+    "productionDatabaseChanged": false,
+    "productionReadinessChanged": false,
+    "versionChanged": false,
+    "apkBuiltOrSigned": false,
+    "milestone4Started": false
+  },
+  "limitations": [
+    "No physical Android execution.",
+    "No production authenticated smoke or deployment.",
+    "Signed-out states tested in established component host; production AuthGate policy unchanged.",
+    "Large-cohort browser rendering and physical-phone tap latency not claimed.",
+    "Known unchanged baseline assertions remain visible."
+  ],
+  "deferred": [
+    "notifications",
+    "exports",
+    "advanced skill matrices",
+    "remediation automation",
+    "new telemetry",
+    "new curriculum",
+    "billing",
+    "Milestones 4 and 5"
+  ],
+  "finalFrozenSourceBuilds": {
+    "receipt": "/home/User/artifacts/Calcura/dashboard-m3-20261204.8HUo9Q/final-build-integrity.json",
+    "policy": "Built after the final clean candidate commit. Prior measured builds retain their original source identity."
+  }
+}
