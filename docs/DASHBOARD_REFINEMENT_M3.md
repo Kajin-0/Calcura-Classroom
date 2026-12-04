@@ -26,7 +26,7 @@ The final candidate identity is the Git commit containing this document. Exact v
 | Curriculum         | broad random launch                                     | 69 family targets across 80 supported routes; persistent family selection on reroll/resume                       |
 | Synchronization    | implicit state                                          | local availability, pending work, offline, observed confirmation or recoverable failure; no fabricated timestamp |
 
-Additional class/technique charts remain available through disclosure rather than duplicating the primary overview. The [metric dictionary](DASHBOARD_METRIC_DICTIONARY.md) defines every displayed population and denominator. [The target inventory](https://github.com/Kajin-0/Calcura/blob/feat/dashboard-refinement-m3-20261204/docs/DASHBOARD_PRACTICE_TARGETS_M3.json) lists all 32 Guided and 37 Free Play families. It promises family-level targeting, never arbitrary individual-variant selection. Free Play retains native difficulty variation; emergency and non-production routes are not offered.
+Additional class/technique charts remain available through disclosure rather than duplicating the primary overview. The workspace technique chart appears only in the all-classes view; scoped class and assignment results never imply that filtered-out technique data means no work exists. The [metric dictionary](DASHBOARD_METRIC_DICTIONARY.md) defines every displayed population and denominator. [The target inventory](https://github.com/Kajin-0/Calcura/blob/feat/dashboard-refinement-m3-20261204/docs/DASHBOARD_PRACTICE_TARGETS_M3.json) lists all 32 Guided and 37 Free Play families. It promises family-level targeting, never arbitrary individual-variant selection. Free Play retains native difficulty variation; emergency and non-production routes are not offered.
 
 ## Implementation and compatibility
 
@@ -59,7 +59,7 @@ All migration development and Auth/PostgREST checks used the existing isolated l
 ## Verification
 
 - 663 targeted-routing/metric assertions: every one of the 80 routes compared at two matched seeds against the existing complete mathematical model (instance timestamps excluded); exact difficulty/mode, unknown-route rejection, target persistence, recommendation thresholds, synchronization generations, unequal-weight metrics and duplicate coursework deliveries verified.
-- Classroom local CI: 391 tests in 35 files; formatting, lint, TypeScript, billing-edge typecheck and production build pass.
+- Classroom local CI: 392 tests in 35 files; formatting, lint, TypeScript, billing-edge typecheck and production build pass.
 - Classroom browser: 6 dashboard/a11y/filter/reduced-motion cases plus 1 authenticated identity-transition case pass.
 - My Calcura browser: all 34 profile, geometry, range, local/offline, account, name, privacy, focus and navigation cases pass at the established viewport sizes.
 - Compiled actual applications with isolated local Auth/PostgREST: 11 checks pass, including correct Guided grading through mobile keys, assignment launch/reload restoration, both targeted modes reroll/resume, loaded-family offline use, real private progress isolation and instructor-visible results. Twelve screenshots cover Teacher Free, Teacher Pro and student views at 360×740, 844×390, 768×1024 and 1440×900.

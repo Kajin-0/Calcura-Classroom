@@ -81,7 +81,7 @@
   "verification": {
     "teacherLocalCi": {
       "files": 35,
-      "tests": 391,
+      "tests": 392,
       "status": "passed"
     },
     "teacherBrowser": {
@@ -122,7 +122,8 @@
       "Progress integrity quota write-count assertion: actual 5, expected 2; unchanged storage source.",
       "Responsive layout source-string assertion expects invisible absent even in baseline."
     ],
-    "hostedCi": "No hosted success assumed; final remote snapshot retained separately after push."
+    "hostedCi": "No hosted success assumed; final remote snapshot retained separately after push.",
+    "scopedTechniqueSummary": "Additional regression verifies that a scoped-out workspace technique aggregate is not described as missing class work."
   },
   "migration": {
     "owner": "Calcura-Classroom",

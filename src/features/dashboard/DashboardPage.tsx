@@ -779,7 +779,9 @@ export function DashboardPage() {
                   <ClassCompletion classes={dashboard.classes} />
                   <OutcomeQuality dashboard={dashboard} />
                 </div>
-                <ActivityPerformance activities={dashboard.activities} />
+                {!classId && (
+                  <ActivityPerformance activities={dashboard.activities} />
+                )}
               </details>
               <AssignmentPerformance
                 assignments={dashboard.assignments}

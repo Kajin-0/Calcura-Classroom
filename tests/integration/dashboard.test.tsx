@@ -114,7 +114,7 @@ const populated: DashboardRead = {
   ],
 };
 
-function renderDashboard() {
+function renderDashboard(initialEntry = '/') {
   return render(
     <WorkspaceContext.Provider
       value={{
@@ -129,7 +129,7 @@ function renderDashboard() {
         retry: vi.fn(),
       }}
     >
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[initialEntry]}>
         <DashboardPage />
       </MemoryRouter>
     </WorkspaceContext.Provider>,
@@ -296,5 +296,24 @@ describe('teacher dashboard', () => {
       await screen.findByRole('heading', { name: 'Completion by class' }),
     ).toBeVisible();
     expect(getDashboardRead).toHaveBeenCalledTimes(2);
+  });
+  it('does not describe a scoped-out workspace technique summary as missing class work', async () => {
+    vi.mocked(getDashboardRead).mockResolvedValue({
+      ok: true,
+      value: { ...populated, activities: [] },
+    });
+    renderDashboard(`/?class=${classId}`);
+    await screen.findByText('Additional class and technique reports');
+    fireEvent.click(screen.getByText('Additional class and technique reports'));
+    expect(getDashboardRead).toHaveBeenCalledWith(workspaceId, classId);
+    expect(
+      screen.queryByText('No practice blocks published yet.'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Technique performance' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Assignment performance' }),
+    ).toBeVisible();
   });
 });
