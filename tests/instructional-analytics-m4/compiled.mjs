@@ -610,20 +610,24 @@ async function finalControls() {
     p.getByRole('heading', { name: 'Student performance' }),
   ).toBeVisible();
   await p
-    .getByLabel('Student', { exact: true })
+    .getByRole('combobox', { name: /^Student/ })
     .selectOption(f.sessions.learner.user.id);
   await expect(p).toHaveURL(
     new RegExp('student=' + f.sessions.learner.user.id),
   );
   await expect(p.getByText(/Guided · 1 students/)).toBeVisible();
-  await p.getByLabel('Class', { exact: true }).selectOption(f.classes[1].id);
+  await p
+    .getByRole('combobox', { name: /^Class/ })
+    .selectOption(f.classes[1].id);
   await expect
     .poll(() => new URL(p.url()).searchParams.has('student'))
     .toBe(false);
   await expect
     .poll(() => new URL(p.url()).searchParams.has('assignment'))
     .toBe(false);
-  await p.getByLabel('Class', { exact: true }).selectOption(f.classes[0].id);
+  await p
+    .getByRole('combobox', { name: /^Class/ })
+    .selectOption(f.classes[0].id);
   await p
     .getByText('Polynomial substitution · 0 matched students', { exact: true })
     .click();
