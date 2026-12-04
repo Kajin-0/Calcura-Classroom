@@ -55,7 +55,7 @@ Power rule and basic trig have no matching independent assignment constructor.
 Other PF variants and Guided-only families are excluded. Full metadata and exclusion
 reasons are in the synchronized `instructionalAnalyticsCatalog.json` projection.
 
-Only the same students with at least five eligible observations in **each** mode
+Eligible observations must match the declared activity, source profile and taxonomy. Legacy V1 contexts are not silently treated as proven modern correspondences. Only the same students with at least five eligible observations in **each** mode
 enter the qualified cohort. A student with no counterpart observations is unmatched;
 one with both modes but fewer than five in either is insufficient. Counts and
 correct/surrendered totals are pooled _within the qualified cohort_ for context.

@@ -45,7 +45,7 @@ historical evidence. Ordinary old-client results remain valid without diagnostic
 Calcura owns `instructionalAnalyticsCatalog.json`; its synchronized Classroom and
 database projections are verified by `scripts/sync-instructional-analytics.cjs --check`.
 The initial common-role mapping contains 154 revision-2 improper instructional
-positions, derived over all 869 tuples. Alignment includes family, variant, generator,
+positions, derived over all 869 tuples. Alignment includes trusted taxonomy, family, variant, source difficulty, generator,
 variation, flow revision, ordinal, role and contract. Other steps retain result-local
 ordinal identity and are not represented as a common instructional role. Labels
 come from this catalog, never student text. Legacy missing evidence is reported.

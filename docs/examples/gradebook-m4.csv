@@ -1,0 +1,5 @@
+student_name,student_reference,class_name,assignment_title,required_problems,completed_problems,correct,surrendered,completion_percent,terminal_correctness_percent,due_at,result_status,guided_step_submissions,freeplay_answer_submissions
+"'=Ada, ""α""Learner","320de2b1-6527-4359-b2c2-114c17d98c6e","M4 Calculus","'=SUM(1,2), ""Unicode α""
+coursework","21","17","16","1","80.95","94.12","NULL","partial","19","0"
+"Noor","5c48a027-cfc8-4aed-95f5-4f261c754062","M4 Calculus","'=SUM(1,2), ""Unicode α""
+coursework","21","0","0","0","0.00","NULL","NULL","no_recorded_results","0","0"

@@ -1,0 +1,350 @@
+{
+  "schemaVersion": 1,
+  "status": "verified-candidate",
+  "productionChanges": false,
+  "branch": "feat/instructional-analytics-m4-20261204",
+  "baselines": {
+    "Calcura": "f1aeafab72fa713e079d9d9ae8f40619b12e37cc",
+    "Classroom": "f436397fd65ba90e33f6efee0ffb0c2c66335b11",
+    "Site": "5e1a42f7b057f5649d321ea1ff7364ba0b7c4c55"
+  },
+  "runtimeCommits": {
+    "Calcura": "81e4d91856481da10c2802b2d0e6aa15187c8275",
+    "Classroom": "3d98c64e5c1e516edb05d3a22268c364c0bc1b6f"
+  },
+  "externalEvidence": "/home/User/artifacts/Calcura/instructional-analytics-m4-20261204.VYJyie",
+  "capabilities": [
+    "skill matrix",
+    "matched modes",
+    "assigned Guided step diagnostics",
+    "editable remediation drafts",
+    "authorized gradebook CSV"
+  ],
+  "catalog": {
+    "sha256": "e9803505e0f52e579a49075a4a9e531a5e495802d6573b1b5bd528bbff6b5023",
+    "skills": 251,
+    "alignedInstructionalPositions": 154,
+    "correspondences": [
+      {
+        "id": "polynomial-substitution",
+        "label": "Polynomial substitution",
+        "granularity": "family",
+        "guidedActivity": "guided.u-substitution.v2",
+        "guidedProfile": "intermediate",
+        "freeplayActivity": "freeplay.u-sub.v2",
+        "freeplayProfile": "auto",
+        "guidedSkills": ["uSub.standard"],
+        "freeplaySkills": ["uSub.standard"],
+        "guidedDifficulty": "Intermediate",
+        "freeplayDifficulty": "Intermediate",
+        "structure": "Shared generateUSub constructor and finite variant grid; result taxonomy does not identify internal variants. Family comparison only."
+      },
+      {
+        "id": "integration-by-parts",
+        "label": "Integration by parts",
+        "granularity": "family",
+        "guidedActivity": "guided.by-parts.v2",
+        "guidedProfile": "advanced",
+        "freeplayActivity": "freeplay.by-parts.v2",
+        "freeplayProfile": "auto",
+        "guidedSkills": ["byParts.standard"],
+        "freeplaySkills": ["byParts.standard"],
+        "guidedDifficulty": "Advanced",
+        "freeplayDifficulty": "Advanced",
+        "structure": "Shared generateByParts constructor, including exponential and trigonometric products. No exact question or variant matching."
+      },
+      {
+        "id": "distinct-linear-fractions",
+        "label": "Distinct linear partial fractions",
+        "granularity": "skill",
+        "guidedActivity": "guided.partial-fractions.v2",
+        "guidedProfile": "intermediate",
+        "freeplayActivity": "freeplay.partial-fractions.v2",
+        "freeplayProfile": "auto",
+        "guidedSkills": ["partialFractions.distinctLinear"],
+        "freeplaySkills": ["partialFractions.distinctLinear"],
+        "guidedDifficulty": "Intermediate",
+        "freeplayDifficulty": "Intermediate",
+        "structure": "Two distinct monic linear factors and linear numerator; only recorded distinctLinear skill enters the comparison. The Free Play family draft can also generate other variants, so draft is comparable-family practice."
+      }
+    ],
+    "exclusions": [
+      {
+        "family": "Power rule",
+        "reason": "No independent power-rule Free Play assignment generator is registered."
+      },
+      {
+        "family": "Basic trigonometric integration",
+        "reason": "No matching elementary Free Play generator; trig identities are a different structure."
+      },
+      {
+        "family": "Other partial fractions",
+        "reason": "Repeated/quadratic/affine or constant-numerator variants are not proven interchangeable with Guided distinctLinear."
+      },
+      {
+        "family": "Guided-only concepts and improper integrals",
+        "reason": "No independent Free Play counterpart."
+      }
+    ]
+  },
+  "dependencies": {
+    "studentLock": "509fa0c125384fcae3683c32ab622a920042ca1b57fb9b3fbd201c67ff9d94cf",
+    "teacherLock": "8f2429aa40d5d17f97e721ed270b6d68b6c3ca1fa2ceca44d4f574b02598ec16",
+    "studentEnvironment": {
+      "node": "v22.22.2",
+      "nodeBinarySha256": "81925c0995b5c1427b5d538e6a90ca2fdc4daffb786b09af749beaf7369d4e90",
+      "platform": "linux",
+      "arch": "x64",
+      "installedLockSha256": "82fc6eb9e6bf25b9a768af3996efd4d8a07512071e44e50f0be8f414349bcbbd",
+      "installedContents": {
+        "files": 18255,
+        "sha256": "b697ac2c0f7b7a8c5bd82249bddbfcde57cf841b4194724f7e8e93c0a70d2709"
+      }
+    }
+  },
+  "protectedSource": {
+    "passed": true,
+    "baseline": "f1aeafab72fa713e079d9d9ae8f40619b12e37cc",
+    "inventorySource": "7876a6133681f3a7e3f3121d0ac79f989bd53907",
+    "protectedFiles": 400,
+    "unchangedFiles": 398,
+    "diagnosticOnlyExceptions": [
+      "services/activeSession.ts",
+      "services/classroom/assignmentResults.ts"
+    ],
+    "graderAndPersonalRecordingSlicesIdentical": true,
+    "completionMathAndAttemptSemanticsIdentical": true,
+    "resolvers": [
+      [
+        "m1.1.js",
+        1507438,
+        "da6dc56e2d98c8fb6a825827b3e1f738723b9f708e39c6da261ce68e69d30955"
+      ],
+      [
+        "m2.2.js",
+        1555320,
+        "939b5a84d9b2998aae1e8924b829efcd5088fcad4d70402c2b7e73652aaefddd"
+      ]
+    ],
+    "certificationApplicability": "Grading dependency bytes, policies, constructors, keyboard, portable checker and lockfiles unchanged. Historical full seal remains at 0e660bf4dc20769c1f6ab21949684d8b2ad6cb5d; fresh final-source canary required."
+  },
+  "certification": {
+    "fresh": {
+      "commit": "81e4d91856481da10c2802b2d0e6aa15187c8275",
+      "counts": {
+        "positive": 38,
+        "negative": 38,
+        "pass": 76,
+        "falseAccept": 0,
+        "falseReject": 0,
+        "checkerUncertain": 0,
+        "oracleUncertain": 0,
+        "timeout": 0,
+        "resourceLimit": 0,
+        "infrastructureFailure": 0,
+        "contractMismatch": 0,
+        "mathfieldPass": 76,
+        "mathfieldFailure": 0
+      },
+      "status": "passed"
+    },
+    "historicalFull": {
+      "commit": "0e660bf4dc20769c1f6ab21949684d8b2ad6cb5d",
+      "gradingCases": 22800,
+      "mathfieldCases": 912,
+      "sealVerified": true,
+      "reexecuted": false
+    },
+    "fullCertificationApplicability": "No grading, policy, generator, input or dependency bytes changed; two named diagnostic transport/session exceptions and isolated controller capture."
+  },
+  "verification": {
+    "teacherUnitIntegration": {
+      "passed": 397,
+      "failed": 0,
+      "finalFocusedMetricTests": 5
+    },
+    "existingTeacherBrowser": {
+      "passed": 19,
+      "failed": 0
+    },
+    "localDatabase": {
+      "integratedAssertions": 688,
+      "finalFocusedContractAssertions": 30,
+      "additionalMetricAssertions": 16,
+      "authDataApiChecks": 63,
+      "securityAdvisors": "No issues found"
+    },
+    "parameterEvidence": {
+      "models": 869,
+      "assertions": 14267,
+      "mathematicalSpaceChanged": false
+    },
+    "correspondenceModels": 192,
+    "compiled": {
+      "integratedCheckpoints": 9,
+      "lifecycleCheckpoints": 6,
+      "finalControlCheckpoints": 3,
+      "uiGeneratedAssignedTerminals": 6,
+      "uiGeneratedGuidedTerminals": 5,
+      "uiGeneratedFreePlayTerminals": 1,
+      "personalCompletionCreatesNoClassroomEvidence": true,
+      "syntheticBenchmarkResultsAreNotUiCompletions": true,
+      "viewports": [
+        [360, 740],
+        [844, 390],
+        [768, 1024],
+        [1440, 900]
+      ],
+      "mobileConstructions": 32
+    },
+    "progress": {
+      "incrementalAssertions": 72,
+      "indexedDbChromiumAssertions": 17,
+      "integrityQuotaAssertion": "KNOWN BASELINE FAILURE: actual 5 writes, expected 2 at tests/progress-integrity-regression.cjs:342; unchanged test/progress/dependency sources and matching M3 receipt"
+    },
+    "mathfieldSerialization": {
+      "passed": 128,
+      "failed": 0
+    },
+    "outbox": {
+      "passed": 10,
+      "legacyDelivery": true,
+      "blockedDiagnosticsRetained": true
+    }
+  },
+  "migration": {
+    "owner": "Calcura-Classroom",
+    "path": "supabase/migrations/20261204190408_instructional_analytics_m4.sql",
+    "sha256": "c2f359c4f88a74ec66d8a6fc50b1617e06e1d8c057b77e0f0edb25f7e63fd436",
+    "productionApplied": false,
+    "localVerified": true,
+    "noNewMathematicalRuntime": true
+  },
+  "builds": {
+    "passed": true,
+    "artifacts": {
+      "web": {
+        "files": 137,
+        "bytes": 18593992,
+        "gzipJsCss": 2544563,
+        "source": "81e4d91856481da10c2802b2d0e6aa15187c8275",
+        "retainedRuntimesValid": true
+      },
+      "nativeWeb": {
+        "files": 133,
+        "bytes": 18553888,
+        "gzipJsCss": 2531116,
+        "source": "81e4d91856481da10c2802b2d0e6aa15187c8275",
+        "retainedRuntimesValid": true
+      },
+      "classroom": {
+        "files": 13,
+        "bytes": 1249061,
+        "gzipJsCss": 230314
+      },
+      "baselineClassroom": {
+        "files": 13,
+        "bytes": 1142011,
+        "gzipJsCss": 215855
+      },
+      "classroomDelta": 107050
+    },
+    "parameterSha256": "a6506369036ef22eb843e05e2a0ef8a03bd57ddee76c45992842b5775d4bd9fd",
+    "productionNotModified": true
+  },
+  "performance": {
+    "summary": {
+      "baseline terminal delivery": {
+        "samples": 10,
+        "p50": 4.370898000000125,
+        "p95": 7.828342999999677,
+        "max": 7.828342999999677,
+        "bytes": 438
+      },
+      "terminal + diagnostic delivery": {
+        "samples": 10,
+        "p50": 4.885580000000118,
+        "p95": 9.465158999999858,
+        "max": 9.465158999999858,
+        "bytes": 705
+      },
+      "small gradebook export (2 enrollees)": {
+        "samples": 5,
+        "p50": 5.268291000000318,
+        "p95": 9.935361999999714,
+        "max": 9.935361999999714,
+        "bytes": 557
+      },
+      "200 learner / 4000 results RPC": {
+        "samples": 5,
+        "p50": 509.3737509999992,
+        "p95": 541.8209769999994,
+        "max": 541.8209769999994,
+        "bytes": 2720144
+      },
+      "200-learner matrix initial render": {
+        "samples": 1,
+        "p50": 921.8511060000019,
+        "p95": 921.8511060000019,
+        "max": 921.8511060000019,
+        "bytes": null
+      }
+    },
+    "payloads": [
+      {
+        "case": "guided",
+        "bytes": 781,
+        "steps": 5,
+        "availability": "complete"
+      },
+      {
+        "case": "final-step surrender",
+        "bytes": 781,
+        "steps": 5,
+        "availability": "complete"
+      },
+      {
+        "case": "aligned authored improper roles",
+        "bytes": 673,
+        "steps": 4,
+        "availability": "complete"
+      }
+    ],
+    "resources": {
+      "verified-production-web": {
+        "maxRssKiB": 1889004,
+        "elapsed": "0:27.15"
+      },
+      "verified-native-web": {
+        "maxRssKiB": 1604908,
+        "elapsed": "0:25.56"
+      }
+    },
+    "uiMobileConstructions": 32,
+    "limitations": "Small local transport sample; 200-learner render uses synthetic seeded outcomes, not 4000 UI completions."
+  },
+  "cleanup": {
+    "syntheticAccountsRemaining": 0,
+    "diagnosticRowsRemaining": 0,
+    "productionUntouched": true
+  },
+  "limitations": [
+    "Physical Android not executed",
+    "Authenticated compiled tests use the isolated backend and existing loopback CSP build configuration; production-target builds separately verified",
+    "Only 200-learner / 4000-result larger fixture; no production capacity guarantee",
+    "Client-reported educational evidence, not cryptographic exam verification",
+    "Legacy/unaligned histories remain unavailable or result-specific",
+    "Historical student source-lock, room-night and exact-proof-inconclusive gates remain unresolved baseline limitations",
+    "Hosted final CI status recorded in external final receipts after pushing"
+  ],
+  "deferred": [
+    "Predictive mastery/risk/AI diagnostics",
+    "Raw answers or personal-practice instructor data",
+    "Subgroups and automatic publication",
+    "New curriculum or runtime",
+    "PDF/LMS exports",
+    "Billing changes",
+    "Milestone 5"
+  ],
+  "recommendation": "GO for orchestration review; no production release performed"
+}
