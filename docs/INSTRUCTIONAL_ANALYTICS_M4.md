@@ -57,7 +57,7 @@ describes delivered behavior. Teacher Free basic operations remain available.
 
 Frozen student runtime: `81e4d91856481da10c2802b2d0e6aa15187c8275`.
 Frozen Classroom application: `3d98c64e5c1e516edb05d3a22268c364c0bc1b6f`;
-subsequent commits contain tests and documentation only. Final branch heads and
+subsequent commits contain tests, documentation and an erased generated-type projection correction (all application build bytes identical). Final branch heads and
 hosted CI receipts are recorded in the external final evidence index.
 
 - Fresh final-source V2 canary: 76 grading + 76 Mathfield passes, zero false accepts,
@@ -171,3 +171,7 @@ certification remains attached to its original source; a clean final-source
 
 Predictive models, raw-answer analysis, subgroups, automatic publication, new math,
 new telemetry, PDF/LMS exports and Milestone 5 are excluded.
+
+## Hosted type projection correction
+
+Initial hosted run 47433781619 passed foundation, browser and all 704 database assertions, then caught unused student-owned table/RPC types copied from the shared local fixture. The corrected file is the exact clean-Classroom generated output (Git blob `c38804c65b3c0a2bea724ed4509df8f03768b9b3`). TypeScript and production build pass; all 13 application artifact hashes remain identical. No schema, authorization, analytics or mathematical behavior changed. The initial failed gate is preserved; final hosted status is recorded in external closure receipts.

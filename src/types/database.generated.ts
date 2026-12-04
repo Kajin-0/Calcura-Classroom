@@ -401,114 +401,6 @@ export type Database = {
           },
         ];
       };
-      communication_preferences: {
-        Row: {
-          classroom_updates: boolean;
-          classroom_updates_opted_in_at: string | null;
-          consent_version: number;
-          created_at: string;
-          product_updates: boolean;
-          product_updates_opted_in_at: string | null;
-          prompt_completed: boolean;
-          updated_at: string;
-          user_id: string;
-        };
-        Insert: {
-          classroom_updates?: boolean;
-          classroom_updates_opted_in_at?: string | null;
-          consent_version?: number;
-          created_at?: string;
-          product_updates?: boolean;
-          product_updates_opted_in_at?: string | null;
-          prompt_completed?: boolean;
-          updated_at?: string;
-          user_id: string;
-        };
-        Update: {
-          classroom_updates?: boolean;
-          classroom_updates_opted_in_at?: string | null;
-          consent_version?: number;
-          created_at?: string;
-          product_updates?: boolean;
-          product_updates_opted_in_at?: string | null;
-          prompt_completed?: boolean;
-          updated_at?: string;
-          user_id?: string;
-        };
-        Relationships: [];
-      };
-      practice_attempts: {
-        Row: {
-          attempt_id: string;
-          attempts: number;
-          client_timestamp_ms: number;
-          created_at: string;
-          family: string;
-          grade_points: number | null;
-          mode: string;
-          outcome: string;
-          problem_id: string | null;
-          schema_version: number;
-          selected_difficulty: string;
-          skill_id: string;
-          source_difficulty: string;
-          surrenders: number;
-          sync_sequence: number;
-          technique: string;
-          tier: number;
-          time_seconds: number;
-          title: string;
-          user_id: string;
-          variant: string;
-        };
-        Insert: {
-          attempt_id: string;
-          attempts: number;
-          client_timestamp_ms: number;
-          created_at?: string;
-          family: string;
-          grade_points?: number | null;
-          mode: string;
-          outcome: string;
-          problem_id?: string | null;
-          schema_version?: number;
-          selected_difficulty: string;
-          skill_id: string;
-          source_difficulty: string;
-          surrenders: number;
-          sync_sequence: number;
-          technique: string;
-          tier: number;
-          time_seconds: number;
-          title: string;
-          user_id: string;
-          variant: string;
-        };
-        Update: {
-          attempt_id?: string;
-          attempts?: number;
-          client_timestamp_ms?: number;
-          created_at?: string;
-          family?: string;
-          grade_points?: number | null;
-          mode?: string;
-          outcome?: string;
-          problem_id?: string | null;
-          schema_version?: number;
-          selected_difficulty?: string;
-          skill_id?: string;
-          source_difficulty?: string;
-          surrenders?: number;
-          sync_sequence?: number;
-          technique?: string;
-          tier?: number;
-          time_seconds?: number;
-          title?: string;
-          user_id?: string;
-          variant?: string;
-        };
-        Relationships: [];
-      };
       stripe_webhook_events: {
         Row: {
           event_type: string;
@@ -953,10 +845,6 @@ export type Database = {
           title: string;
           updated_at: string;
         }[];
-      };
-      read_progress_sync_page: {
-        Args: { p_after?: string; p_limit?: number };
-        Returns: Json;
       };
       record_assignment_problem_result: {
         Args: {

@@ -346,5 +346,23 @@
     "Billing changes",
     "Milestone 5"
   ],
-  "recommendation": "GO for orchestration review; no production release performed"
+  "recommendation": "GO for orchestration review; no production release performed",
+  "generatedTypeCorrection": {
+    "initialHostedRun": 47433781619,
+    "initialJob": 145393620102,
+    "hostedDatabaseAssertionsPassed": 704,
+    "initialTypeProjectionGate": "failed",
+    "cause": "Shared local student fixture included student-owned tables and RPC absent from Classroom clean migration set",
+    "correctedBlob": "c38804c65b3c0a2bea724ed4509df8f03768b9b3",
+    "correctionSource": "Exact generated file from hosted clean-migration type output, verified by Git blob identity",
+    "removedUnusedTypes": [
+      "communication_preferences",
+      "practice_attempts",
+      "read_progress_sync_page"
+    ],
+    "databaseSchemaChanged": false,
+    "applicationArtifactsByteIdentical": true,
+    "applicationArtifactCount": 13,
+    "finalHostedRun": "pending external receipt"
+  }
 }
