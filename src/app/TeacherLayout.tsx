@@ -46,6 +46,10 @@ export function TeacherLayout() {
             <BookIcon />
             <span>Classes</span>
           </NavLink>
+          <NavLink to="/app/analytics">
+            <DashboardIcon />
+            <span>Analytics</span>
+          </NavLink>
           <NavLink to="/app/billing">
             <CardIcon />
             <span>Billing</span>

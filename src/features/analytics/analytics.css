@@ -1,0 +1,82 @@
+.analytics-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.analytics-filters label {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 12rem;
+}
+.analytics-filters input,
+.analytics-filters select {
+  max-width: 100%;
+  min-width: 0;
+}
+.analytics-table-scroll {
+  overflow: auto;
+  max-width: 100%;
+  border: 1px solid var(--border-color, #d4d4d4);
+  border-radius: 0.6rem;
+}
+.analytics-table-scroll table {
+  border-collapse: collapse;
+  min-width: 40rem;
+  width: 100%;
+  font-size: 0.88rem;
+}
+.analytics-table-scroll th,
+.analytics-table-scroll td {
+  padding: 0.8rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border-color, #ddd);
+}
+.analytics-table-scroll caption {
+  text-align: left;
+  padding: 0.8rem;
+}
+.analytics-cell {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: grid;
+  gap: 0.25rem;
+  min-width: 8rem;
+}
+.analytics-cell span {
+  display: block;
+  font-size: 0.8rem;
+}
+.instructional-analytics details {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--border-color, #ddd);
+}
+.instructional-analytics summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.analytics-remediation form {
+  display: grid;
+  gap: 1rem;
+}
+.analytics-remediation label {
+  display: grid;
+  gap: 0.4rem;
+}
+.analytics-remediation fieldset {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+}
+.instructional-analytics .form-actions {
+  flex-wrap: wrap;
+}
+.instructional-analytics > p {
+  max-width: 70ch;
+}

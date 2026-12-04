@@ -10,6 +10,7 @@ import { AssignmentBuilderPage } from '../features/assignments/AssignmentPages';
 import { NewAssignmentPage } from '../features/assignments/NewAssignmentPage';
 import { BillingPage } from '../features/billing/BillingPage';
 import { TeacherLayout } from './TeacherLayout';
+import { InstructionalAnalyticsPage } from '../features/analytics/InstructionalAnalyticsPage';
 
 export function AppRoutes() {
   return (
@@ -21,6 +22,7 @@ export function AppRoutes() {
         <Route element={<WorkspaceProvider />}>
           <Route path="/app" element={<TeacherLayout />}>
             <Route index element={<DashboardPage />} />
+            <Route path="analytics" element={<InstructionalAnalyticsPage />} />
             <Route path="billing" element={<BillingPage />} />
             <Route path="classes" element={<ClassListPage />} />
             <Route

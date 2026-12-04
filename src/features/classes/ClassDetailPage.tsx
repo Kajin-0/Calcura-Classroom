@@ -263,6 +263,12 @@ function ClassDetailContent({ classId }: { classId: string }) {
           ) : (
             <>
               <h1 id="class-title">{classItem.name}</h1>
+              <Link
+                className="inline-link"
+                to={`/app/analytics?class=${classId}`}
+              >
+                Instructional analytics
+              </Link>
               <p className="class-status-copy">
                 <span
                   className={`status-indicator ${classItem.status === 'active' ? 'is-active' : 'is-archived'}`}

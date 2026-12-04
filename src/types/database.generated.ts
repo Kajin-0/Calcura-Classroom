@@ -217,6 +217,32 @@ export type Database = {
           },
         ];
       };
+      assignment_result_diagnostics: {
+        Row: {
+          availability: string;
+          evidence: Json | null;
+          result_id: string;
+        };
+        Insert: {
+          availability: string;
+          evidence?: Json | null;
+          result_id: string;
+        };
+        Update: {
+          availability?: string;
+          evidence?: Json | null;
+          result_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'assignment_result_diagnostics_result_id_fkey';
+            columns: ['result_id'];
+            isOneToOne: true;
+            referencedRelation: 'assignment_problem_results';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       assignment_templates: {
         Row: {
           blocks: Json;
@@ -374,6 +400,114 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      communication_preferences: {
+        Row: {
+          classroom_updates: boolean;
+          classroom_updates_opted_in_at: string | null;
+          consent_version: number;
+          created_at: string;
+          product_updates: boolean;
+          product_updates_opted_in_at: string | null;
+          prompt_completed: boolean;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          classroom_updates?: boolean;
+          classroom_updates_opted_in_at?: string | null;
+          consent_version?: number;
+          created_at?: string;
+          product_updates?: boolean;
+          product_updates_opted_in_at?: string | null;
+          prompt_completed?: boolean;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          classroom_updates?: boolean;
+          classroom_updates_opted_in_at?: string | null;
+          consent_version?: number;
+          created_at?: string;
+          product_updates?: boolean;
+          product_updates_opted_in_at?: string | null;
+          prompt_completed?: boolean;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      practice_attempts: {
+        Row: {
+          attempt_id: string;
+          attempts: number;
+          client_timestamp_ms: number;
+          created_at: string;
+          family: string;
+          grade_points: number | null;
+          mode: string;
+          outcome: string;
+          problem_id: string | null;
+          schema_version: number;
+          selected_difficulty: string;
+          skill_id: string;
+          source_difficulty: string;
+          surrenders: number;
+          sync_sequence: number;
+          technique: string;
+          tier: number;
+          time_seconds: number;
+          title: string;
+          user_id: string;
+          variant: string;
+        };
+        Insert: {
+          attempt_id: string;
+          attempts: number;
+          client_timestamp_ms: number;
+          created_at?: string;
+          family: string;
+          grade_points?: number | null;
+          mode: string;
+          outcome: string;
+          problem_id?: string | null;
+          schema_version?: number;
+          selected_difficulty: string;
+          skill_id: string;
+          source_difficulty: string;
+          surrenders: number;
+          sync_sequence: number;
+          technique: string;
+          tier: number;
+          time_seconds: number;
+          title: string;
+          user_id: string;
+          variant: string;
+        };
+        Update: {
+          attempt_id?: string;
+          attempts?: number;
+          client_timestamp_ms?: number;
+          created_at?: string;
+          family?: string;
+          grade_points?: number | null;
+          mode?: string;
+          outcome?: string;
+          problem_id?: string | null;
+          schema_version?: number;
+          selected_difficulty?: string;
+          skill_id?: string;
+          source_difficulty?: string;
+          surrenders?: number;
+          sync_sequence?: number;
+          technique?: string;
+          tier?: number;
+          time_seconds?: number;
+          title?: string;
+          user_id?: string;
+          variant?: string;
+        };
+        Relationships: [];
       };
       stripe_webhook_events: {
         Row: {
@@ -642,6 +776,15 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      create_remediation_draft: {
+        Args: {
+          p_blocks: Json;
+          p_class_id: string;
+          p_due_at?: string;
+          p_title: string;
+        };
+        Returns: string;
+      };
       delete_assignment: {
         Args: { p_assignment_id: string };
         Returns: undefined;
@@ -667,6 +810,10 @@ export type Database = {
           workspace_type: string;
         }[];
       };
+      export_assignment_gradebook: {
+        Args: { p_assignment_ids: string[]; p_class_id: string };
+        Returns: string;
+      };
       get_assignment_analytics: {
         Args: { p_assignment_id: string };
         Returns: Json;
@@ -688,6 +835,16 @@ export type Database = {
       };
       get_class_coursework: { Args: { p_class_id: string }; Returns: Json };
       get_class_join_code: { Args: { p_class_id: string }; Returns: string };
+      get_instructional_analytics: {
+        Args: {
+          p_assignment_id?: string;
+          p_class_id?: string;
+          p_end?: string;
+          p_start?: string;
+          p_workspace_id: string;
+        };
+        Returns: Json;
+      };
       get_my_coursework_overview: { Args: never; Returns: Json };
       get_workspace_billing_summary: {
         Args: { p_workspace_id: string };
@@ -797,6 +954,10 @@ export type Database = {
           updated_at: string;
         }[];
       };
+      read_progress_sync_page: {
+        Args: { p_after?: string; p_limit?: number };
+        Returns: Json;
+      };
       record_assignment_problem_result: {
         Args: {
           p_assignment_item_id: string;
@@ -810,6 +971,28 @@ export type Database = {
           p_schema_version?: number;
           p_skill_id: string;
           p_source_difficulty: string;
+          p_surrenders: number;
+          p_technique: string;
+          p_tier: number;
+          p_time_seconds: number;
+          p_variant: string;
+        };
+        Returns: string;
+      };
+      record_assignment_problem_result_v2: {
+        Args: {
+          p_assignment_item_id: string;
+          p_attempts: number;
+          p_client_result_id: string;
+          p_client_timestamp_ms: number;
+          p_family: string;
+          p_grade_points: number;
+          p_outcome: string;
+          p_problem_ordinal: number;
+          p_schema_version?: number;
+          p_skill_id: string;
+          p_source_difficulty: string;
+          p_step_evidence?: Json;
           p_surrenders: number;
           p_technique: string;
           p_tier: number;

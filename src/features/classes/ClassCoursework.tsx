@@ -89,6 +89,12 @@ export function ClassCourseworkPanel({
     return (
       <section className="detail-section" aria-label="Student coursework">
         <h1>{student.name}</h1>
+        <Link
+          className="inline-link"
+          to={`/app/analytics?class=${classId}&student=${studentId}`}
+        >
+          Assigned-work diagnostics
+        </Link>
         <p className="muted-copy">
           Assigned coursework in this class only. Personal practice is private.
         </p>

@@ -39,21 +39,35 @@ and mutation testing uses the isolated local backend, never hosted production.
 
 ## Before / intended after
 
-| Capability | Before | Intended candidate |
-|---|---|---|
-| Basic outcomes and completion | Available to Free | Preserved |
-| Student-skill matrix | Absent | Pro, observed evidence and explicit samples |
-| Matched modes | Absent | Proven correspondence, equal-student comparison |
-| Guided step outcomes | Aggregate only | Optional minimal assigned-work evidence |
-| Remediation | Manual ordinary authoring | Explicit review → editable class draft |
-| CSV | Capability reserved | Bounded authorized sanitized gradebook |
+| Capability                    | Before                    | Intended candidate                              |
+| ----------------------------- | ------------------------- | ----------------------------------------------- |
+| Basic outcomes and completion | Available to Free         | Preserved                                       |
+| Student-skill matrix          | Absent                    | Pro, observed evidence and explicit samples     |
+| Matched modes                 | Absent                    | Proven correspondence, equal-student comparison |
+| Guided step outcomes          | Aggregate only            | Optional minimal assigned-work evidence         |
+| Remediation                   | Manual ordinary authoring | Explicit review → editable class draft          |
+| CSV                           | Capability reserved       | Bounded authorized sanitized gradebook          |
 
 ## Verification ledger
 
-Not yet executed for this candidate. Historical certification remains attached to
-its original source; current-source 76 grading / 76 Mathfield canary is required.
-Final evidence, source exceptions, unresolved limitations and recommendation will
-be recorded here at meaningful checkpoints.
+Checkpoint 1: 869 parameter-model evidence checks (14,267 assertions), existing
+assignment-result and active-session regressions pass. Classroom 397 tests pass.
+The first local database campaign passed 63 checks with synthetic cleanup, covering
+malformed optional evidence, first-result immutability, legacy recording, capability
+and tenant refusal, CSV escaping, draft-only remediation and downgrade behavior.
+These are local fixtures, not production or genuine UI completions.
+
+The 400-file guard reports 398 identical files. Intentional diagnostic-only
+exceptions are `services/activeSession.ts` and `services/classroom/assignmentResults.ts`.
+The hook's grading, personal recording and completion attempt/grade slices remain
+byte-identical after removing only diagnostic capture/transport metadata.
+Both retained resolvers and parameter catalog match their approved seals.
+
+Compiled UI verification is in progress; two initial harness selector failures are
+preserved (duplicate Preview buttons and the existing Publish assignment label).
+No application defect or fix is attributed to those failures. Historical full
+certification remains attached to its original source; a clean final-source
+76 grading / 76 Mathfield canary remains required before candidate delivery.
 
 ## Deferred
 

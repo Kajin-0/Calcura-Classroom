@@ -1,5 +1,8 @@
 # Dashboard metric dictionary (Milestone 3)
 
+Milestone 4 adds the separately scoped [advanced assigned-work metric dictionary](INSTRUCTIONAL_ANALYTICS_METRICS_M4.md).
+The basic metrics below retain their established meanings.
+
 Shared definitions for student and teacher dashboards. No new telemetry or stored metrics.
 
 ## Classroom
