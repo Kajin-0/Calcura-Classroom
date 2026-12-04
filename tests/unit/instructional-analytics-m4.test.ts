@@ -114,6 +114,16 @@ describe('M4 observed evidence semantics', () => {
     expect(result.review).toBe(true);
     expect(
       matchedComparison(
+        rows.map((r) => ({
+          ...r,
+          activity_key: 'integration.u_substitution.v1',
+        })),
+        [id(1), id(2)],
+        'polynomial-substitution',
+      ).matched,
+    ).toHaveLength(0);
+    expect(
+      matchedComparison(
         rows.map((r) => ({ ...r, source_difficulty: 'Advanced' })),
         [id(1)],
         'polynomial-substitution',
@@ -126,6 +136,9 @@ describe('M4 observed evidence semantics', () => {
       ...row(1),
       family: spec.family,
       variant: spec.variant,
+      skill_id: `${spec.family}.${spec.variant}`,
+      technique: 'fundamentals',
+      source_difficulty: spec.sourceDifficulty,
       evidence_availability: 'complete',
       step_evidence: {
         schemaVersion: 1,
@@ -186,6 +199,14 @@ describe('M4 observed evidence semantics', () => {
     expect(unknown.unmapped).toBe(1);
     expect(unknown.groups[0]?.id).toContain('problem/');
     expect(unknown.groups[0]?.review).toBe(false);
+    expect(
+      diagnosticGroups([{ ...base, skill_id: 'invalid.taxonomy' }]).groups[0]
+        ?.id,
+    ).toContain('problem/');
+    expect(
+      diagnosticGroups([{ ...base, source_difficulty: 'Unsupported' }])
+        .groups[0]?.id,
+    ).toContain('problem/');
   });
   it('rejects invalid server envelopes and foreign result scopes', () => {
     const v = {

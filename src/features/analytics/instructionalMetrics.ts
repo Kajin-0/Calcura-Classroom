@@ -116,8 +116,12 @@ export function matchedComparison(
       trustedSkill(r) &&
       (r.mode === 'guided'
         ? spec.guidedSkills.includes(r.skill_id) &&
+          r.activity_key === spec.guidedActivity &&
+          r.difficulty_profile === spec.guidedProfile &&
           r.source_difficulty === spec.guidedDifficulty
         : spec.freeplaySkills.includes(r.skill_id) &&
+          r.activity_key === spec.freeplayActivity &&
+          r.difficulty_profile === spec.freeplayProfile &&
           r.source_difficulty === spec.freeplayDifficulty),
   );
   let unmatched = 0,
@@ -209,17 +213,20 @@ export function diagnosticGroups(rows: ObservedResult[]) {
     }
     complete++;
     for (const step of e.steps) {
-      const spec = catalog.roles.find(
-        (s) =>
-          s.family === r.family &&
-          s.variant === r.variant &&
-          s.generatorId === e.generatorId &&
-          s.variationId === e.variationId &&
-          s.flowRevision === e.flowRevision &&
-          s.role === step.role &&
-          s.ordinal === step.ordinal &&
-          s.contract === step.contract,
-      );
+      const spec = trustedSkill(r)
+        ? catalog.roles.find(
+            (s) =>
+              s.family === r.family &&
+              s.variant === r.variant &&
+              s.sourceDifficulty === r.source_difficulty &&
+              s.generatorId === e.generatorId &&
+              s.variationId === e.variationId &&
+              s.flowRevision === e.flowRevision &&
+              s.role === step.role &&
+              s.ordinal === step.ordinal &&
+              s.contract === step.contract,
+          )
+        : undefined;
       const id = spec?.id ?? `problem/${r.id}/${step.ordinal}`;
       if (!spec) unmapped++;
       const bucket = groups.get(id) ?? {
