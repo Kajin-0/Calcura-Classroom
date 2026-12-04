@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { RequireSession } from '../features/auth/RequireSession';
 import { SignInPage } from '../features/auth/SignInPage';
 import { WorkspaceProvider } from '../features/workspaces/WorkspaceProvider';
+import { ClassStudentPage } from '../features/classes/ClassCoursework';
 import { ClassDetailPage } from '../features/classes/ClassDetailPage';
 import { ClassListPage } from '../features/classes/ClassListPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
@@ -29,6 +30,10 @@ export function AppRoutes() {
             <Route
               path="classes/:classId/assignments/:assignmentId"
               element={<AssignmentBuilderPage />}
+            />
+            <Route
+              path="classes/:classId/students/:studentId"
+              element={<ClassStudentPage />}
             />
             <Route path="classes/:classId" element={<ClassDetailPage />} />
           </Route>

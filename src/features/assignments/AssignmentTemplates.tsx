@@ -193,7 +193,10 @@ export function AssignmentTemplateLibrary({ classId }: { classId: string }) {
   }, [enabled, workspace, revision]);
   if (!enabled) return null;
   return (
-    <section aria-label="Workspace assignment templates">
+    <section
+      id="assignment-templates"
+      aria-label="Workspace assignment templates"
+    >
       <h3 ref={headingRef} tabIndex={-1}>
         Assignment templates
       </h3>

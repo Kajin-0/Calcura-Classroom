@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertIcon,
   BookIcon,
@@ -12,18 +12,25 @@ import {
 import { CreateClassForm } from '../classes/CreateClassForm';
 import { useWorkspace } from '../workspaces/useWorkspace';
 import {
-  getWorkspaceDashboard,
   type DashboardActivity,
   type DashboardAssignment,
   type DashboardClass,
   type WorkspaceDashboard,
 } from './dashboardService';
+import {
+  getDashboardRead,
+  courseworkState,
+  type DashboardRead,
+} from './dashboardReadService';
+import { formatDueAt } from '../assignments/assignmentFormatters';
+import { useWorkspaceEntitlement } from '../workspaces/entitlements/useWorkspaceEntitlement';
 import './dashboard.css';
 
 interface LoadState {
   workspaceId: string;
+  classId: string | null;
   revision: number;
-  dashboard: WorkspaceDashboard | null;
+  dashboard: DashboardRead | null;
   error: boolean;
 }
 
@@ -31,8 +38,6 @@ const countLabel = (count: number, singular: string, plural = `${singular}s`) =>
   `${count.toLocaleString()} ${count === 1 ? singular : plural}`;
 const percent = (ratio: number | null) =>
   ratio === null ? '—' : `${Math.round(ratio * 100)}%`;
-const attempts = (value: number | null) =>
-  value === null ? '—' : value.toFixed(1);
 const shortDate = (value: string | null) =>
   value
     ? new Intl.DateTimeFormat(undefined, {
@@ -339,7 +344,6 @@ function ActivityPerformance({
               <RateTrack rate={item.accuracy} tone="positive" />
               <span className="dashboard-chart-caption">
                 {countLabel(item.problemsCompleted, 'result')} ·{' '}
-                {attempts(item.averageAttempts)} avg attempts ·{' '}
                 {item.surrenders} surrendered
               </span>
             </li>
@@ -357,18 +361,12 @@ function AssignmentPerformance({
   assignments: DashboardAssignment[];
   classes: DashboardClass[];
 }) {
-  const [classFilter, setClassFilter] = useState('all');
   const [visibleCount, setVisibleCount] = useState(8);
   const classNames = useMemo(
     () => new Map(classes.map((item) => [item.classId, item.name])),
     [classes],
   );
-  const selectedClass = classes.some((item) => item.classId === classFilter)
-    ? classFilter
-    : 'all';
-  const filtered = assignments.filter(
-    (item) => selectedClass === 'all' || item.classId === selectedClass,
-  );
+  const filtered = assignments;
   const shown = filtered.slice(0, visibleCount);
 
   return (
@@ -381,31 +379,12 @@ function AssignmentPerformance({
           <p className="dashboard-overline">Published work</p>
           <h2 id="assignment-performance-title">Assignment performance</h2>
         </div>
-        {classes.length > 1 && (
-          <label className="dashboard-filter">
-            <span>Class</span>
-            <select
-              value={selectedClass}
-              onChange={(event) => {
-                setClassFilter(event.target.value);
-                setVisibleCount(8);
-              }}
-            >
-              <option value="all">All classes</option>
-              {classes.map((item) => (
-                <option key={item.classId} value={item.classId}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
       </div>
       {filtered.length === 0 ? (
         <div className="dashboard-panel-empty compact">
           <p>
             No published assignments
-            {selectedClass === 'all' ? ' yet.' : ' in this class.'}
+            {' in this view.'}
           </p>
           <span>Open a class to create and publish an assignment.</span>
         </div>
@@ -418,8 +397,8 @@ function AssignmentPerformance({
             <span>Assignment</span>
             <span>Completion</span>
             <span>Accuracy</span>
-            <span>Attempts</span>
-            <span>Due</span>
+
+            <span>Due (local time)</span>
           </div>
           <ul className="dashboard-assignment-list">
             {shown.map((item) => (
@@ -448,13 +427,9 @@ function AssignmentPerformance({
                     <small>Accuracy</small>
                     <strong>{percent(item.accuracy)}</strong>
                   </span>
-                  <span className="dashboard-assignment-cell dashboard-assignment-attempts">
-                    <small>Avg attempts</small>
-                    <strong>{attempts(item.averageAttempts)}</strong>
-                  </span>
                   <span className="dashboard-assignment-cell">
                     <small>Due</small>
-                    <strong>{shortDate(item.dueAt)}</strong>
+                    <strong>{formatDueAt(item.dueAt)}</strong>
                   </span>
                   <ChevronRightIcon
                     className="dashboard-row-chevron"
@@ -482,10 +457,14 @@ function AssignmentPerformance({
 export function DashboardPage() {
   const { workspace } = useWorkspace();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const classId = searchParams.get('class');
+  const { entitlement } = useWorkspaceEntitlement();
   const workspaceId = workspace?.id ?? null;
   const [revision, setRevision] = useState(0);
   const [loadState, setLoadState] = useState<LoadState>({
     workspaceId: '',
+    classId: null,
     revision: -1,
     dashboard: null,
     error: false,
@@ -498,10 +477,11 @@ export function DashboardPage() {
   useEffect(() => {
     if (!workspaceId) return;
     let current = true;
-    void getWorkspaceDashboard(workspaceId).then((result) => {
+    void getDashboardRead(workspaceId, classId).then((result) => {
       if (!current) return;
       setLoadState({
         workspaceId,
+        classId,
         revision,
         dashboard: result.ok ? result.value : null,
         error: !result.ok,
@@ -510,10 +490,12 @@ export function DashboardPage() {
     return () => {
       current = false;
     };
-  }, [workspaceId, revision]);
+  }, [workspaceId, classId, revision]);
 
   const current =
-    workspaceId === loadState.workspaceId && revision === loadState.revision;
+    workspaceId === loadState.workspaceId &&
+    classId === loadState.classId &&
+    revision === loadState.revision;
   const loading = Boolean(workspaceId) && !current;
   const dashboard = current ? loadState.dashboard : null;
   const summary = dashboard?.summary;
@@ -566,10 +548,36 @@ export function DashboardPage() {
             >
               Retry
             </button>
+            {classId && (
+              <button
+                type="button"
+                className="button button-quiet"
+                onClick={() => setSearchParams({})}
+              >
+                View all classes
+              </button>
+            )}
           </div>
         </div>
       ) : (
         <div className="dashboard-loaded">
+          <label className="dashboard-filter">
+            View class
+            <select
+              aria-label="View class"
+              value={classId ?? ''}
+              onChange={(e) =>
+                setSearchParams(e.target.value ? { class: e.target.value } : {})
+              }
+            >
+              <option value="">All classes</option>
+              {dashboard.filterClasses.map((c) => (
+                <option key={c.classId} value={c.classId}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
           <dl className="dashboard-kpis" aria-label="Workspace summary">
             <div className="dashboard-kpi">
               <dt>
@@ -590,7 +598,7 @@ export function DashboardPage() {
                 <span className="dashboard-kpi-icon" aria-hidden="true">
                   <UsersIcon size={18} />
                 </span>
-                Students
+                Unique students
               </dt>
               <dd>
                 <strong className="dashboard-kpi-value">
@@ -635,6 +643,110 @@ export function DashboardPage() {
               </dd>
             </div>
           </dl>
+          <section
+            className="dashboard-panel"
+            aria-labelledby="attention-title"
+          >
+            <h2 id="attention-title">Needs attention</h2>
+            <p className="muted-copy">
+              Due dates use {Intl.DateTimeFormat().resolvedOptions().timeZone}.
+              No recorded results does not mean work has not begun.
+            </p>
+            <ul className="dashboard-attention-list">
+              {dashboard.assignments
+                .filter((a) => a.studentsCompleted < a.studentsEnrolled)
+                .sort(
+                  (a, b) =>
+                    (a.dueAt ? Date.parse(a.dueAt) : Infinity) -
+                    (b.dueAt ? Date.parse(b.dueAt) : Infinity),
+                )
+                .map((a) => (
+                  <li key={a.assignmentId}>
+                    <Link
+                      to={`/app/classes/${a.classId}/assignments/${a.assignmentId}?fromClass=${a.classId}`}
+                    >
+                      <strong>{a.title}</strong>
+                    </Link>
+                    <span>
+                      {courseworkState(
+                        a.problemsCompleted,
+                        a.totalProblemCount * a.studentsEnrolled,
+                        a.dueAt,
+                      )}{' '}
+                      · {a.studentsEnrolled - a.studentsCompleted} incomplete
+                      student assignments · {formatDueAt(a.dueAt)}
+                    </span>
+                  </li>
+                ))}
+              {dashboard.drafts.map((a) => (
+                <li key={a.assignmentId}>
+                  <Link
+                    to={`/app/classes/${a.classId}/assignments/${a.assignmentId}`}
+                  >
+                    <strong>{a.title}</strong>
+                  </Link>
+                  <span>Draft · Awaiting publication</span>
+                </li>
+              ))}
+            </ul>
+            {dashboard.drafts.length === 0 &&
+              dashboard.assignments.every(
+                (a) => a.studentsCompleted === a.studentsEnrolled,
+              ) && <p>No outstanding coursework or drafts.</p>}
+          </section>
+          <p className="muted-copy">
+            {dashboard.enrollments} active enrollments ·{' '}
+            {dashboard.outstandingProblems} outstanding assigned problems
+          </p>
+          <section
+            className="dashboard-panel"
+            aria-label="Results by practice mode"
+          >
+            <h2>Terminal outcomes</h2>
+            {dashboard.modes.length === 0 ? (
+              <p>No recorded results yet.</p>
+            ) : (
+              dashboard.modes.map((m) => (
+                <p key={m.mode}>
+                  <strong>
+                    {m.mode === 'guided' ? 'Guided' : 'Free Play'}
+                  </strong>{' '}
+                  · {m.correct} correct + {m.surrendered} surrendered /{' '}
+                  {m.results} terminal results ·{' '}
+                  {(m.attempts / m.results).toFixed(1)}{' '}
+                  {m.mode === 'guided'
+                    ? 'step submissions'
+                    : 'whole-answer submissions'}{' '}
+                  per terminal result
+                </p>
+              ))
+            )}
+          </section>
+          {entitlement?.capabilities.includes(
+            'advanced_assignment_editing',
+          ) && (
+            <section
+              className="dashboard-panel"
+              aria-label="Pro authoring shortcuts"
+            >
+              <h2>Prepare your next lesson</h2>
+              <p>
+                Open a class to use templates, or a draft to configure
+                questions, arrange problems and inspect worked answers.
+              </p>
+              <div className="form-actions">
+                {dashboard.classes.map((c) => (
+                  <Link
+                    key={c.classId}
+                    className="button button-secondary"
+                    to={`/app/classes/${c.classId}#assignment-templates`}
+                  >
+                    {c.name} templates &amp; assignments
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
           {summary.activeClasses === 0 ? (
             <div className="dashboard-first-class">
               <span className="dashboard-state-icon" aria-hidden="true">
@@ -660,14 +772,15 @@ export function DashboardPage() {
             </div>
           ) : (
             <>
-              <div className="dashboard-primary-grid">
-                <ClassCompletion classes={dashboard.classes} />
-                <OutcomeQuality dashboard={dashboard} />
-              </div>
-              <div className="dashboard-secondary-grid">
-                <ClassOverview classes={dashboard.classes} />
+              <ClassOverview classes={dashboard.classes} />
+              <details className="dashboard-panel">
+                <summary>Additional class and technique reports</summary>
+                <div className="dashboard-primary-grid">
+                  <ClassCompletion classes={dashboard.classes} />
+                  <OutcomeQuality dashboard={dashboard} />
+                </div>
                 <ActivityPerformance activities={dashboard.activities} />
-              </div>
+              </details>
               <AssignmentPerformance
                 assignments={dashboard.assignments}
                 classes={dashboard.classes}

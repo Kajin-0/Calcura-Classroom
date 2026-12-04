@@ -2,19 +2,34 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DashboardPage } from '../../src/features/dashboard/DashboardPage';
-import { getWorkspaceDashboard } from '../../src/features/dashboard/dashboardService';
+import { getDashboardRead } from '../../src/features/dashboard/dashboardReadService';
 import { WorkspaceContext } from '../../src/features/workspaces/WorkspaceContext';
-import type { WorkspaceDashboard } from '../../src/features/dashboard/dashboardService';
+import type { DashboardRead } from '../../src/features/dashboard/dashboardReadService';
+vi.mock(
+  '../../src/features/workspaces/entitlements/useWorkspaceEntitlement',
+  () => ({ useWorkspaceEntitlement: () => ({ entitlement: null }) }),
+);
 
-vi.mock('../../src/features/dashboard/dashboardService', () => ({
-  getWorkspaceDashboard: vi.fn(),
-}));
+vi.mock(
+  '../../src/features/dashboard/dashboardReadService',
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import('../../src/features/dashboard/dashboardReadService')
+    >()),
+    getDashboardRead: vi.fn(),
+  }),
+);
 
 const workspaceId = '11111111-1111-4111-8111-111111111111';
 const classId = '22222222-2222-4222-8222-222222222222';
 const assignmentId = '33333333-3333-4333-8333-333333333333';
 
-const empty: WorkspaceDashboard = {
+const empty: DashboardRead = {
+  enrollments: 0,
+  outstandingProblems: 0,
+  drafts: [],
+  modes: [],
+  filterClasses: [],
   summary: {
     activeClasses: 0,
     students: 0,
@@ -30,7 +45,14 @@ const empty: WorkspaceDashboard = {
   assignments: [],
   activities: [],
 };
-const populated: WorkspaceDashboard = {
+const populated: DashboardRead = {
+  enrollments: 2,
+  outstandingProblems: 1,
+  drafts: [],
+  modes: [
+    { mode: 'guided', results: 3, attempts: 6, correct: 2, surrendered: 1 },
+  ],
+  filterClasses: [{ classId, name: 'Calculus I' }],
   summary: {
     activeClasses: 1,
     students: 2,
@@ -115,19 +137,21 @@ function renderDashboard() {
 }
 
 describe('teacher dashboard', () => {
-  beforeEach(() => vi.resetAllMocks());
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
 
   it('holds structure while the single dashboard request loads', async () => {
-    vi.mocked(getWorkspaceDashboard).mockReturnValue(new Promise(() => {}));
+    vi.mocked(getDashboardRead).mockReturnValue(new Promise(() => {}));
     renderDashboard();
     expect(
       await screen.findByRole('status', { name: 'Loading dashboard' }),
     ).toBeVisible();
-    expect(getWorkspaceDashboard).toHaveBeenCalledExactlyOnceWith(workspaceId);
+    expect(getDashboardRead).toHaveBeenCalledExactlyOnceWith(workspaceId, null);
   });
 
   it('gives a useful empty state without claiming zero accuracy', async () => {
-    vi.mocked(getWorkspaceDashboard).mockResolvedValue({
+    vi.mocked(getDashboardRead).mockResolvedValue({
       ok: true,
       value: empty,
     });
@@ -142,11 +166,13 @@ describe('teacher dashboard', () => {
   });
 
   it('renders real completion, outcome, class, activity, and assignment sections', async () => {
-    vi.mocked(getWorkspaceDashboard).mockResolvedValue({
+    vi.mocked(getDashboardRead).mockResolvedValue({
       ok: true,
       value: populated,
     });
     renderDashboard();
+    await screen.findByText('Additional class and technique reports');
+    fireEvent.click(screen.getByText('Additional class and technique reports'));
     expect(
       await screen.findByRole('heading', { name: 'Completion by class' }),
     ).toBeVisible();
@@ -167,7 +193,9 @@ describe('teacher dashboard', () => {
     ).toBeVisible();
     expect(screen.getByText('Basic trigonometric integration')).toBeVisible();
     expect(
-      screen.getByRole('link', { name: /Integration practice/ }),
+      screen
+        .getAllByRole('link', { name: /Integration practice/ })
+        .find((a) => a.getAttribute('class') === 'dashboard-assignment-row')!,
     ).toHaveAttribute(
       'href',
       `/app/classes/${classId}/assignments/${assignmentId}`,
@@ -179,7 +207,7 @@ describe('teacher dashboard', () => {
   });
 
   it('distinguishes published work without student results', async () => {
-    vi.mocked(getWorkspaceDashboard).mockResolvedValue({
+    vi.mocked(getDashboardRead).mockResolvedValue({
       ok: true,
       value: {
         ...populated,
@@ -208,13 +236,16 @@ describe('teacher dashboard', () => {
       },
     });
     renderDashboard();
+    await screen.findByText('Additional class and technique reports');
+    fireEvent.click(screen.getByText('Additional class and technique reports'));
     expect(await screen.findByText('No completed problems yet.')).toBeVisible();
   });
 
   it('guides a teacher with classes but no published assignments', async () => {
-    vi.mocked(getWorkspaceDashboard).mockResolvedValue({
+    vi.mocked(getDashboardRead).mockResolvedValue({
       ok: true,
       value: {
+        ...empty,
         summary: {
           ...empty.summary,
           activeClasses: 1,
@@ -238,13 +269,17 @@ describe('teacher dashboard', () => {
       },
     });
     renderDashboard();
+    await screen.findByText('Additional class and technique reports');
+    fireEvent.click(screen.getByText('Additional class and technique reports'));
     expect(await screen.findByText('No completion data yet.')).toBeVisible();
-    expect(screen.getByText('No published assignments yet.')).toBeVisible();
+    expect(
+      screen.getByText(/No published assignments.*in this view/),
+    ).toBeVisible();
     expect(screen.getByText('No practice blocks published yet.')).toBeVisible();
   });
 
   it('shows a recoverable error with a working retry', async () => {
-    vi.mocked(getWorkspaceDashboard)
+    vi.mocked(getDashboardRead)
       .mockResolvedValueOnce({
         ok: false,
         error: { code: 'unexpected', message: 'Failed' },
@@ -255,9 +290,11 @@ describe('teacher dashboard', () => {
       await screen.findByRole('heading', { name: 'Dashboard unavailable' }),
     ).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await screen.findByText('Additional class and technique reports');
+    fireEvent.click(screen.getByText('Additional class and technique reports'));
     expect(
       await screen.findByRole('heading', { name: 'Completion by class' }),
     ).toBeVisible();
-    expect(getWorkspaceDashboard).toHaveBeenCalledTimes(2);
+    expect(getDashboardRead).toHaveBeenCalledTimes(2);
   });
 });

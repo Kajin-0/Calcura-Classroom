@@ -212,7 +212,7 @@ function statusLabel(status: AssignmentStudentAnalytics['status']) {
     ? 'Completed'
     : status === 'in_progress'
       ? 'In progress'
-      : 'Not started';
+      : 'No recorded results';
 }
 
 function AnalyticsSummary({ analytics }: { analytics: AssignmentAnalytics }) {
@@ -235,7 +235,7 @@ function AnalyticsSummary({ analytics }: { analytics: AssignmentAnalytics }) {
           <dd>{summary.studentsEnrolled}</dd>
         </div>
         <div>
-          <dt>Started</dt>
+          <dt>With recorded results</dt>
           <dd>
             {summary.studentsStarted} / {summary.studentsEnrolled}
           </dd>
@@ -258,10 +258,6 @@ function AnalyticsSummary({ analytics }: { analytics: AssignmentAnalytics }) {
           <dd>{accuracy}</dd>
         </div>
         <div>
-          <dt>Avg attempts</dt>
-          <dd>{formatAnalyticsAverage(summary.averageAttempts)}</dd>
-        </div>
-        <div>
           <dt>Avg time</dt>
           <dd>{formatAnalyticsTime(summary.averageTimeSeconds)}</dd>
         </div>
@@ -276,10 +272,10 @@ function AnalyticsSummary({ analytics }: { analytics: AssignmentAnalytics }) {
         </div>
       </dl>
       <p className="muted-copy assignment-analytics-definition">
-        Started means a terminal result is recorded; unfinished or abandoned
-        work is not tracked. Accuracy uses completed results only. Surrendered
-        slots count as complete, not correct. Attempts and time are reported by
-        Calcura.
+        Recorded participation means a terminal result exists; unfinished or
+        abandoned work is not tracked. Accuracy uses completed results only.
+        Surrendered slots count as complete, not correct. Attempts and time are
+        reported by Calcura.
       </p>
     </>
   );
@@ -390,7 +386,7 @@ function AssignmentAnalyticsSection({
                       <th scope="col">Practice block</th>
                       <th scope="col">Completed slots</th>
                       <th scope="col">Accuracy</th>
-                      <th scope="col">Avg attempts</th>
+                      <th scope="col">Mean submissions</th>
                       <th scope="col">Avg time</th>
                       <th scope="col">Surrenders</th>
                     </tr>
@@ -401,7 +397,11 @@ function AssignmentAnalyticsSection({
                         <th scope="row">
                           <span>{activity.activityLabel}</span>
                           <small>
-                            {activity.problemCount} assigned problems
+                            {getAssignmentActivity(activity.activityKey)
+                              ?.practiceMode === 'freeplay'
+                              ? 'Free Play'
+                              : 'Guided'}{' '}
+                            · {activity.problemCount} assigned problems
                           </small>
                         </th>
                         <td>
@@ -449,7 +449,7 @@ function AssignmentAnalyticsSection({
                             <th scope="col">Assignment position</th>
                             <th scope="col">Completed</th>
                             <th scope="col">Accuracy</th>
-                            <th scope="col">Avg attempts</th>
+                            <th scope="col">Mean submissions</th>
                             <th scope="col">Avg time</th>
                             <th scope="col">Surrenders</th>
                           </tr>
@@ -513,7 +513,6 @@ function AssignmentAnalyticsSection({
                       <th scope="col">Student</th>
                       <th scope="col">Progress</th>
                       <th scope="col">Accuracy</th>
-                      <th scope="col">Avg attempts</th>
                       <th scope="col">Avg time</th>
                       <th scope="col">Surrenders</th>
                       <th scope="col">Status</th>
@@ -521,7 +520,10 @@ function AssignmentAnalyticsSection({
                   </thead>
                   <tbody>
                     {analytics.students.map((student) => (
-                      <tr key={student.studentUserId}>
+                      <tr
+                        key={student.studentUserId}
+                        id={`student-${student.studentUserId}`}
+                      >
                         <th scope="row">{student.email || 'Student'}</th>
                         <td>
                           {student.completedProblemCount} /{' '}
@@ -551,9 +553,6 @@ function AssignmentAnalyticsSection({
                           {student.accuracy === null
                             ? '—'
                             : `${formatAnalyticsPercent(student.accuracy)} (${student.problemsCorrect}/${student.completedProblemCount})`}
-                        </td>
-                        <td>
-                          {formatAnalyticsAverage(student.averageAttempts)}
                         </td>
                         <td>
                           {formatAnalyticsTime(student.averageTimeSeconds)}

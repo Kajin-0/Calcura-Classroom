@@ -8,6 +8,7 @@ import {
 import { Link, useParams } from 'react-router-dom';
 import { LoadingState } from '../../components/LoadingState';
 import { useWorkspace } from '../workspaces/useWorkspace';
+import { ClassCourseworkPanel } from './ClassCoursework';
 import { ClassAssignmentsSection } from '../assignments/ClassAssignmentsSection';
 import { formatJoinCode } from './classFormatters';
 import {
@@ -102,7 +103,10 @@ function RenameClassForm({
 
 export function ClassDetailPage() {
   const { classId = '' } = useParams();
-  return <ClassDetailContent key={classId} classId={classId} />;
+  const { workspace } = useWorkspace();
+  return (
+    <ClassDetailContent key={`${workspace?.id}/${classId}`} classId={classId} />
+  );
 }
 
 function ClassDetailContent({ classId }: { classId: string }) {
@@ -242,8 +246,8 @@ function ClassDetailContent({ classId }: { classId: string }) {
       className="workspace-content class-detail-page"
       aria-labelledby="class-title"
     >
-      <Link className="back-link" to="/app/classes">
-        ← Classes
+      <Link className="back-link" to={`/app?class=${classId}`}>
+        ← Dashboard
       </Link>
       <div className="detail-heading">
         <div>
@@ -363,6 +367,8 @@ function ClassDetailContent({ classId }: { classId: string }) {
             </div>
           </div>
         </section>
+
+        <ClassCourseworkPanel classId={classItem.id} />
 
         <ClassAssignmentsSection
           classId={classItem.id}

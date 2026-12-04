@@ -1035,7 +1035,7 @@ describe('teacher assignment workflow', () => {
       await within(section).findByText('student-a@example.test'),
     ).toBeVisible();
     expect(within(section).getByText('0 / 5')).toBeVisible();
-    expect(within(section).getByText('Not started')).toBeVisible();
+    expect(within(section).getByText('No recorded results')).toBeVisible();
     expect(within(section).getByText('2 / 5')).toBeVisible();
     expect(within(section).getByText('In progress')).toBeVisible();
     expect(within(section).getAllByText('Completed')).toHaveLength(3);
