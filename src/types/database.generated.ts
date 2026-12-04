@@ -686,7 +686,9 @@ export type Database = {
           total_problem_count: number;
         }[];
       };
+      get_class_coursework: { Args: { p_class_id: string }; Returns: Json };
       get_class_join_code: { Args: { p_class_id: string }; Returns: string };
+      get_my_coursework_overview: { Args: never; Returns: Json };
       get_workspace_billing_summary: {
         Args: { p_workspace_id: string };
         Returns: {
@@ -697,14 +699,12 @@ export type Database = {
           subscription_status: string;
         }[];
       };
-      get_workspace_dashboard_v2: {
-        Args: { p_workspace_id: string; p_class_id?: string | null };
-        Returns: Json;
-      };
-      get_my_coursework_overview: { Args: never; Returns: Json };
-      get_class_coursework: { Args: { p_class_id: string }; Returns: Json };
       get_workspace_dashboard: {
         Args: { p_workspace_id: string };
+        Returns: Json;
+      };
+      get_workspace_dashboard_v2: {
+        Args: { p_class_id?: string; p_workspace_id: string };
         Returns: Json;
       };
       get_workspace_entitlement: {

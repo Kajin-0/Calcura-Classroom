@@ -263,5 +263,19 @@
   "finalFrozenSourceBuilds": {
     "receipt": "/home/User/artifacts/Calcura/dashboard-m3-20261204.8HUo9Q/final-build-integrity.json",
     "policy": "Built after the final clean candidate commit. Prior measured builds retain their original source identity."
+  },
+  "hostedFinalization": {
+    "initialCommit": "170f23dafdd8052fbe979845de5443cddf1f3dc1",
+    "runId": 47278680300,
+    "foundation": "passed",
+    "databaseAssertions": "passed",
+    "generatedTypeDrift": "corrected to exact generated projection",
+    "legacyAssignmentBuilderMock": "corrected to V2 read shape",
+    "finalStatus": "Read final hosted snapshot in external evidence directory; no hosted success inferred from local tests."
+  },
+  "completeClassroomBrowser": {
+    "cases": 19,
+    "passed": 19,
+    "log": "teacher-all-browser.log"
   }
 }

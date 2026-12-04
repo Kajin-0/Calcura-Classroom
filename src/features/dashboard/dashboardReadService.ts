@@ -136,7 +136,7 @@ export async function getDashboardRead(
   try {
     const { data, error } = await client.rpc('get_workspace_dashboard_v2', {
       p_workspace_id: workspaceId,
-      p_class_id: classId,
+      p_class_id: classId ?? undefined,
     });
     if (error) return { ok: false, error: mapClassroomError(error) };
     const value = parseDashboardRead(data);

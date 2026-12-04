@@ -125,15 +125,17 @@ test('teacher creates a draft, adds a practice block, and publishes it', async (
       return;
     }
 
-    if (path.endsWith('/rpc/get_workspace_dashboard')) {
+    if (path.endsWith('/rpc/get_workspace_dashboard_v2')) {
       await route.fulfill({
         status: 200,
         headers: corsHeaders,
         json: {
-          schema_version: 1,
+          schema_version: 2,
           summary: {
             active_classes: 1,
             students: 0,
+            enrollments: 0,
+            outstanding_problems: 0,
             active_assignments: 0,
             student_assignment_opportunities: 0,
             students_completed: 0,
@@ -157,6 +159,9 @@ test('teacher creates a draft, adds a practice block, and publishes it', async (
               last_activity_at: null,
             },
           ],
+          filter_classes: [{ class_id: classItem.id, name: classItem.name }],
+          modes: [],
+          drafts: [],
           assignments: [],
           activities: [],
         },
@@ -528,7 +533,9 @@ test('teacher creates a draft, adds a practice block, and publishes it', async (
 
   await page.goto('/app');
   await expect(page.getByText('Plan · Teacher Free')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Dashboard', exact: true }),
+  ).toBeVisible();
   await page.getByRole('link', { name: 'Classes', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Classes', exact: true }),
