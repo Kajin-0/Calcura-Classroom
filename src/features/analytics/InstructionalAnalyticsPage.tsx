@@ -46,7 +46,12 @@ function remediationActivity(family: string) {
 }
 export function InstructionalAnalyticsPage() {
   const { workspace } = useWorkspace(),
-    { entitlement, loading: entitlementLoading } = useWorkspaceEntitlement();
+    {
+      entitlement,
+      loading: entitlementLoading,
+      error: entitlementError,
+      retry: retryEntitlement,
+    } = useWorkspaceEntitlement();
   const [params, setParams] = useSearchParams(),
     classId = params.get('class') || '',
     assignmentId = params.get('assignment') || '',
@@ -188,6 +193,31 @@ export function InstructionalAnalyticsPage() {
     return (
       <section className="workspace-content">
         <p role="status">Checking workspace access…</p>
+      </section>
+    );
+  if (entitlementError || !entitlement)
+    return (
+      <section className="workspace-content">
+        <h1>Instructional analytics</h1>
+        <div className="recoverable-state" role="alert">
+          <p>
+            Workspace plan could not be verified.{' '}
+            {entitlementError?.message ??
+              'Check your connection and try again.'}
+          </p>
+          <div className="form-actions">
+            <button
+              className="button button-secondary"
+              type="button"
+              onClick={retryEntitlement}
+            >
+              Retry
+            </button>
+            <Link className="button button-quiet" to="/app">
+              Back to dashboard
+            </Link>
+          </div>
+        </div>
       </section>
     );
   if (!canRead)

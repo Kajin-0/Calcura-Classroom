@@ -50,6 +50,10 @@ export function BillingPage() {
   const [refreshVersion, setRefreshVersion] = useState(0);
   const [checkoutNoticeDismissed, setCheckoutNoticeDismissed] = useState(false);
 
+  useEffect(() => {
+    document.title = 'Billing · Calcura Classroom';
+  }, []);
+
   const refreshSummary = useCallback(() => {
     setRefreshVersion((value) => value + 1);
   }, []);
@@ -148,7 +152,7 @@ export function BillingPage() {
     refreshSummary();
   };
 
-  if (entitlementLoading || !entitlement) {
+  if (entitlementLoading) {
     return (
       <section
         className="workspace-content billing-page"
@@ -156,9 +160,28 @@ export function BillingPage() {
         role="status"
       >
         <h1>Billing</h1>
-        <p className="muted-copy">
-          {entitlementError?.message ?? 'Loading workspace plan…'}
-        </p>
+        <LoadingState label="Loading workspace plan…" />
+      </section>
+    );
+  }
+
+  if (entitlementError || !entitlement) {
+    return (
+      <section className="workspace-content billing-page">
+        <h1>Billing</h1>
+        <div className="recoverable-state" role="alert">
+          <p className="muted-copy">
+            {entitlementError?.message ??
+              'Workspace plan is currently unavailable. Try again.'}
+          </p>
+          <button
+            className="button button-secondary"
+            type="button"
+            onClick={retry}
+          >
+            Retry
+          </button>
+        </div>
       </section>
     );
   }

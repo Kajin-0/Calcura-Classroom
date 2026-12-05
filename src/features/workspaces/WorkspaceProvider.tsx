@@ -10,6 +10,7 @@ import {
   type WorkspaceSummary,
 } from './workspaceService';
 import { WorkspaceContext } from './WorkspaceContext';
+import { useWorkspaceEntitlementLoader } from './entitlements/useWorkspaceEntitlement';
 
 function requestPersonalWorkspace(): Promise<ServiceResult<WorkspaceSummary>> {
   return ensurePersonalWorkspace().catch((error: unknown) => ({
@@ -67,9 +68,14 @@ export function WorkspaceProvider() {
     };
   }, []);
 
+  const entitlement = useWorkspaceEntitlementLoader(
+    workspace?.id ?? null,
+    loading,
+  );
+
   const value = useMemo(
-    () => ({ workspace, loading, error, retry: () => load(true) }),
-    [workspace, loading, error, load],
+    () => ({ workspace, loading, error, retry: () => load(true), entitlement }),
+    [workspace, loading, error, load, entitlement],
   );
 
   return (

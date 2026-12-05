@@ -813,14 +813,21 @@ select[aria-invalid='true'] {
   margin: 0 0 6px;
   font-size: 0.9375rem;
 }
-.billing-price-option p {
+.billing-price-option p:not(.muted-copy) {
   margin: 0;
   font-size: 1.5rem;
   font-weight: 650;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
-.billing-price-option p span {
+.billing-price-option p.muted-copy {
+  margin: 6px 0 0;
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.45;
+}
+.billing-price-option p:not(.muted-copy) span {
   color: var(--color-muted);
   font-size: 0.8125rem;
   font-weight: 500;
