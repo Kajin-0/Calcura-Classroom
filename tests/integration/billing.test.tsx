@@ -112,9 +112,9 @@ describe('workspace billing page', () => {
       await screen.findByRole('heading', { name: 'Teacher Free' }),
     ).toBeVisible();
     expect(screen.getByText('$19')).toBeVisible();
-    expect(screen.getByText('/ month')).toBeVisible();
+    expect(screen.getByText('USD / month')).toBeVisible();
     expect(screen.getByText('$149')).toBeVisible();
-    expect(screen.getByText('/ year')).toBeVisible();
+    expect(screen.getByText('USD / year')).toBeVisible();
     expect(
       screen.getByRole('button', { name: 'Upgrade monthly' }),
     ).toBeVisible();
@@ -179,14 +179,33 @@ describe('workspace billing page', () => {
       '/app/billing?checkout=success&session_id=not-authority',
     );
     expect(await screen.findByRole('status')).toHaveTextContent(
-      /Payment received/i,
+      /awaiting confirmation from Stripe/i,
     );
+    expect(screen.queryByText(/Payment received/i)).not.toBeInTheDocument();
     expect(
       await screen.findByRole('heading', { name: 'Teacher Free' }),
     ).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Check plan status' }));
     expect(reconcileWorkspaceBilling).toHaveBeenCalledWith(workspaceId);
     await waitFor(() => expect(retry).toHaveBeenCalled());
+  });
+
+  it('confirms only the authoritative active Stripe plan after a return', async () => {
+    renderBilling(
+      { ...free, plan: 'pro', source: 'stripe' },
+      {
+        ...summary(true),
+        billingInterval: 'annual',
+        subscriptionStatus: 'active',
+        currentPeriodEnd: '2027-12-05T12:00:00Z',
+      },
+      '/app/billing?checkout=success',
+    );
+    expect(
+      await screen.findByText('Pro is active for this workspace.'),
+    ).toBeVisible();
+    expect(screen.queryByText(/Payment received/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/\$149 USD \/ year/)).toBeVisible();
   });
 
   it('opens the customer portal through a server-created URL', async () => {

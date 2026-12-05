@@ -180,8 +180,9 @@ export function BillingPage() {
       {showCheckoutNotice && (
         <div className="notice billing-notice" role="status">
           <span>
-            Payment received. Stripe is confirming the workspace plan; access
-            changes only after confirmation.
+            {isStripePro && summary?.subscriptionStatus === 'active'
+              ? 'Pro is active for this workspace.'
+              : 'Checkout returned. Your plan is awaiting confirmation from Stripe; access changes only after server confirmation.'}
           </span>
           <button
             className="button button-quiet"
@@ -196,7 +197,7 @@ export function BillingPage() {
           <button
             className="button button-quiet"
             type="button"
-            aria-label="Dismiss payment notice"
+            aria-label="Dismiss checkout notice"
             onClick={() => setCheckoutNoticeDismissed(true)}
           >
             Dismiss
@@ -253,8 +254,8 @@ export function BillingPage() {
             {isStripePro && summary?.billingInterval && (
               <p className="muted-copy">
                 {summary.billingInterval === 'monthly'
-                  ? '$19 monthly'
-                  : '$149 annually'}
+                  ? '$19 USD / month · Billed monthly'
+                  : '$149 USD / year · Billed annually'}
                 {periodEnd &&
                   !summary.cancelAtPeriodEnd &&
                   ` · Current period ends ${periodEnd}`}
@@ -294,7 +295,7 @@ export function BillingPage() {
                 <div>
                   <h3>Pro monthly</h3>
                   <p>
-                    $19 <span>/ month</span>
+                    $19 <span>USD / month</span>
                   </p>
                 </div>
                 {canUpgrade && (
@@ -314,7 +315,10 @@ export function BillingPage() {
                 <div>
                   <h3>Pro annual</h3>
                   <p>
-                    $149 <span>/ year</span>
+                    $149 <span>USD / year</span>
+                  </p>
+                  <p className="muted-copy">
+                    Save $79 a year (34.65%) versus 12 monthly payments.
                   </p>
                 </div>
                 {canUpgrade && (

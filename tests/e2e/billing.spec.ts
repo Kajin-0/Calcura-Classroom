@@ -368,3 +368,25 @@ test('Free teacher follows replacement Checkout URLs when changing monthly and a
   }
   expect(requestedIntervals).toEqual(['monthly', 'annual', 'monthly']);
 });
+
+test('a Checkout return is pending confirmation, never evidence of payment', async ({
+  page,
+}) => {
+  await mockTeacher(page);
+  await page.goto('/app/billing?checkout=success&session_id=not-authority');
+  await expect(
+    page.getByText(/awaiting confirmation from Stripe/),
+  ).toBeVisible();
+  await expect(page.getByText(/Payment received/)).toHaveCount(0);
+  await expect(
+    page.getByRole('heading', { name: 'Teacher Free' }),
+  ).toBeVisible();
+  await expect(page.getByText(/Save \$79 a year \(34\.65%\)/)).toBeVisible();
+  await page.getByRole('button', { name: 'Dismiss checkout notice' }).click();
+  await expect(page.getByText(/awaiting confirmation from Stripe/)).toHaveCount(
+    0,
+  );
+  await expect(
+    page.getByRole('heading', { name: 'Teacher Free' }),
+  ).toBeVisible();
+});
