@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "scope": "Only optional diagnostic outbox retention and remediation NULL/shape validation",
+  "approvedCandidates": {
+    "Calcura": "b93928089c12f7f91503e0151d6aa1eed246f0db",
+    "Classroom": "3e604affeb1c2e2f01f4901b1bc4eba12c5bf2de"
+  },
+  "externalEvidence": "/home/User/artifacts/Calcura/m4-final-correction-20261205.9IvIzC",
+  "finalIdentityReceipt": "FINAL_CANDIDATE.json",
+  "finalEvidenceIndex": "evidence-index.json",
+  "originalReproductions": {
+    "outboxCapacity": {
+      "acknowledgedDiagnostics": 1000,
+      "newEducationalEnqueue": "failed"
+    },
+    "malformedOptionalRestore": {
+      "validEducationalRecord": true,
+      "restoredCount": 0
+    },
+    "sqlNullRpc": {
+      "accepted": true,
+      "persistedDrafts": 1,
+      "syntheticCleanup": true
+    }
+  },
+  "correctedBehavior": {
+    "educationalQueueLimit": 1000,
+    "evictUndeliveredResults": false,
+    "removalRequiresAuthoritativeAcknowledgement": true,
+    "diagnosticIdsPerAccount": 32,
+    "maxPersistentReceiptBytes": 5000,
+    "memoryOnlyAccountLimit": 32,
+    "fullDiagnosticPayloadRetainedAfterAcknowledgement": false,
+    "firstResultImmutable": true,
+    "oldV1CompatibleEnvelope": true,
+    "malformedOptionalEvidenceCannotInvalidateEducationalResult": true
+  },
+  "focusedVerification": {
+    "outboxCorrectionAssertions": 1190,
+    "repeatedUnavailableAcknowledgements": 1100,
+    "existingOutboxAssertions": 10,
+    "existingResultRegression": "passed",
+    "activeSessions": "passed",
+    "authenticatedLocalRemediationChecks": 54,
+    "invalidPersistedDrafts": 0,
+    "pgTapAssertions": 49,
+    "diagnosticModels": 869,
+    "diagnosticAssertions": 14267,
+    "studentTypeScript": "passed",
+    "classroomTypeScript": "passed",
+    "classroomLint": "passed"
+  },
+  "migration": {
+    "owner": "Calcura-Classroom",
+    "path": "supabase/migrations/20261204190408_instructional_analytics_m4.sql",
+    "previousSha256": "c2f359c4f88a74ec66d8a6fc50b1617e06e1d8c057b77e0f0edb25f7e63fd436",
+    "correctedSha256": "a10ec205910bb4ca396806b9ea0a818dcbb4a7c9068e029eb47d78e04f9ac0c2",
+    "productionApplied": false,
+    "signatureUnchanged": true,
+    "generatedTypeBlob": "c38804c65b3c0a2bea724ed4509df8f03768b9b3"
+  },
+  "protected": {
+    "m1_1": "da6dc56e2d98c8fb6a825827b3e1f738723b9f708e39c6da261ce68e69d30955",
+    "m2_2": "939b5a84d9b2998aae1e8924b829efcd5088fcad4d70402c2b7e73652aaefddd",
+    "parameterCatalog": "a6506369036ef22eb843e05e2a0ef8a03bd57ddee76c45992842b5775d4bd9fd",
+    "analyticsCatalog": "e9803505e0f52e579a49075a4a9e531a5e495802d6573b1b5bd528bbff6b5023",
+    "constructorsGradingKeyboardAndLockfilesUnchanged": true
+  },
+  "certification": {
+    "historicalFullCommit": "0e660bf4dc20769c1f6ab21949684d8b2ad6cb5d",
+    "fullReexecuted": false,
+    "currentSourceCanary": "Exact source and 76 grading / 76 Mathfield results are in the final external receipt; historical seals are not relabeled."
+  },
+  "productionChanges": false,
+  "limitations": [
+    "Persistent diagnostic status cannot survive restart while storage writes are impossible; explicit bounded memory-only status is used.",
+    "Storage deletion refusal leaves accepted legacy physical keys until cleanup is permitted; they are excluded from delivery capacity.",
+    "No repeated full compiled workflow campaign; original successful M4 evidence remains scoped to its recorded source.",
+    "Physical Android and authenticated production execution are not performed.",
+    "Historical baseline failures remain recorded separately."
+  ],
+  "recommendation": "Final GO/NO-GO and hosted CI are determined in the final external receipt after frozen-source verification."
+}

@@ -180,12 +180,18 @@ begin
  select c.workspace_id into w from public.classes c where c.id=p_class_id and c.status='active';
  if (select auth.uid()) is null or not classroom_private.can_create_assignment_for_class(p_class_id)
  or not public.workspace_has_capability(w,'advanced_assignment_editing') then raise exception using errcode='42501',message='capability_required'; end if;
- if p_title is null or length(btrim(p_title)) not between 1 and 160 or jsonb_typeof(p_blocks)<>'array'
+ -- SQL NULL and JSON null are both invalid. Guard type before array operations:
+ -- SQL three-valued comparisons must never fall through to draft insertion.
+ if p_blocks is null or jsonb_typeof(p_blocks) is distinct from 'array' then
+ raise exception using errcode='22023',message='invalid_remediation_draft'; end if;
+ if p_title is null or length(btrim(p_title)) not between 1 and 160
  or jsonb_array_length(p_blocks) not between 1 and 2 or (p_due_at is not null and not isfinite(p_due_at)) then
  raise exception using errcode='22023',message='invalid_remediation_draft'; end if;
  insert into public.assignments(class_id,title,due_at) values(p_class_id,btrim(p_title),p_due_at) returning id into aid;
  for b in select value from jsonb_array_elements(p_blocks) loop
-  if jsonb_typeof(b)<>'object' or (b-array['activity','mode','profile','count'])<>'{}'::jsonb
+  if b is null or jsonb_typeof(b) is distinct from 'object' then
+  raise exception using errcode='22023',message='invalid_remediation_draft'; end if;
+  if (b-array['activity','mode','profile','count'])<>'{}'::jsonb
   or not(b ?& array['activity','mode','profile','count']) or jsonb_typeof(b->'count')<>'number' or (b->>'count')!~'^[0-9]{1,2}$'
   or (b->>'count')::int not between 1 and 20
   or not coalesce(classroom_private.supports_assignment_v2(b->>'activity',b->>'mode',b->>'profile'),false)

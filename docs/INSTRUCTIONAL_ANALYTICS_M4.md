@@ -1,5 +1,10 @@
 # Milestone 4 implementation checkpoint
 
+Final correction: [result-delivery and remediation NULL validation](M4_RESULT_DELIVERY_CORRECTION.md)
+supersedes the original blocked-diagnostic retention behavior below. Original
+verification snapshots remain historical; final correction receipts have separate
+source identities in the external evidence index.
+
 Status: verified release candidate; orchestration review and coordinated production
 release remain separate. No merge, deployment, hosted migration, version or runtime
 readiness change was performed.
