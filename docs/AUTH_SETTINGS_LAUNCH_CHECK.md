@@ -34,3 +34,7 @@ Owner Dashboard checklist, project verified before any action:
 Record a dated, non-secret configuration summary and advisor recheck after any
 approved narrow change. The OTP/session/security regressions remain the authority
 for current frontend behavior, not proof of unobserved dashboard settings.
+
+## Read-only recheck — 2026-12-05
+
+The established operator credential now permits Management API read-only inspection. Email/signup remain enabled; confirmation required; actual six-digit code template, 3600-second expiry, SMTP configured, 60-second send cooldown and 30-email/hour limit were observed. CAPTCHA and leaked-password protection are disabled. Site URL is still `http://localhost:3000` and the redirect allowlist is empty. Current typed-code sign-in does not request a redirect, so this alone is not evidence that the working code flow fails; it is a concrete owner configuration review item before relying on email links/callback flows. No Auth setting was changed, no SMTP secret value was exported, and no public recipient inbox was read. The connected email sender has no receiving-enabled domain; actual public six-digit email receipt remains unverified. Local Mailpit receipt is a separate local-only test, not proof of production delivery. The earlier observation that no Management credential was available belongs to the October checkpoint.

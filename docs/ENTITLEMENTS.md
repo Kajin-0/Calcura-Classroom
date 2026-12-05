@@ -1,6 +1,6 @@
 # Workspace entitlements
 
-Phase 8 introduces the authorization contract, not billing. Calcura remains free; current Teacher Free workspaces retain class creation, assignment authoring/lifecycle, enrollment flows, basic progress, and Phase-6 basic analytics.
+The existing Phase 8 authorization contract remains authoritative; billing and Milestone 1–4 features are now deployed. Calcura remains free; current Teacher Free workspaces retain class creation, assignment authoring/lifecycle, enrollment flows, basic progress, and Phase-6 basic analytics.
 
 ## Resolution
 
@@ -12,7 +12,7 @@ Architectural plan IDs are:
 teacher_free → pro → team → school → institution
 ```
 
-`classroom_private.capabilities_for_plan` is the centralized ordered registry. Each capability has a minimum plan rank, so higher plans inherit lower-tier capability sets without repeating them. The current registry gives Teacher Free the basic Classroom, assignment, and analytics capabilities. Higher-tier entries establish names for future product work only; they do not implement analytics expansion, exports, team membership, school administration, or institutional integrations.
+`classroom_private.capabilities_for_plan` is the centralized ordered registry. Each capability has a minimum plan rank, so higher plans inherit lower-tier capability sets without repeating them. The current registry gives Teacher Free the basic Classroom, assignment, and analytics capabilities. Pro currently includes server-enforced advanced_assignment_editing (supported mathematical authoring, configured questions, templates and keys), advanced_analytics (skill matrices, mode comparisons and eligible Guided diagnostics), and result_export (gradebook CSV). Team, School and institution plan names remain architectural placeholders, not self-service offerings; their organizational features are not implemented.
 
 ## Authority and client role
 
@@ -20,7 +20,7 @@ teacher_free → pro → team → school → institution
 
 Authenticated and anonymous browser clients cannot mutate entitlement rows. `service_role` is reserved for trusted server-side Stripe reconciliation and controlled fixtures; it must never enter Vite environment variables or browser bundles. `source` distinguishes manual, Stripe, or institutional grant provenance, but does not change authorization. Prices and Stripe customer/subscription records remain in the workspace billing boundary, not in the entitlement resolver.
 
-The client entitlement service validates the RPC response and exposes loading/error state. `WorkspacePlanLabel` is display-only. `CapabilityGate` is a reusable presentation pattern, not a security boundary. Any future operation restricted by plan must verify its capability in the database/RPC that performs the operation. Do not gate an existing Teacher Free operation merely to demonstrate this architecture.
+The client entitlement service validates the RPC response and exposes loading/error state. `WorkspacePlanLabel` is display-only. `CapabilityGate` is a reusable presentation pattern, not a security boundary. Every current or future operation restricted by plan must verify its capability in the database/RPC that performs the operation. Do not gate an existing Teacher Free operation merely to demonstrate this architecture.
 
 ## Phase 9 Stripe Pro billing
 

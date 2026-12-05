@@ -1,0 +1,639 @@
+{
+  "milestone": 5,
+  "stage": "release candidate only",
+  "baselines": {
+    "Calcura": {
+      "commit": "7a290ed560d925ecd058f62b13e434f45080bce9",
+      "lockSha256": "509fa0c125384fcae3683c32ab622a920042ca1b57fb9b3fbd201c67ff9d94cf"
+    },
+    "Calcura-Classroom": {
+      "commit": "e0f50e8379af7ff66d09605b11522e921f59d6fa",
+      "lockSha256": "8f2429aa40d5d17f97e721ed270b6d68b6c3ca1fa2ceca44d4f574b02598ec16"
+    },
+    "Calcura-Site": {
+      "commit": "4c8ff81245d78b72819d4c496447baf9e16bd0d9",
+      "lockSha256": "9ee2e0c4e69bb5ba61ec3f894e695e5f3711095a33ac8137b3970144c92c9420"
+    }
+  },
+  "engineeringRecommendation": "GO for reviewed candidate; final source gates in external receipts",
+  "livePaymentRecommendation": "NO-GO pending external live-account and public-email gates",
+  "studentSourceChanged": false,
+  "productionDeployed": false,
+  "productionConfigurationChanged": false,
+  "realCharges": 0,
+  "newPricingResources": 0,
+  "outreachSent": false,
+  "codeCommit": "76950ef31ee7eb6d9780eb9a8a069569f469c05d",
+  "siteCandidate": "ad1e9c44a534c58795577a241af7141a4317c769",
+  "externalEvidenceDirectory": "/home/User/artifacts/Calcura/commercial-readiness-m5-20261205.0lgo2vbo",
+  "productionBilling": {
+    "productionMode": "live",
+    "productionAppOriginMatches": true,
+    "configurationChanged": false,
+    "localConfiguredTestKey": true,
+    "localKeyMatchesProduction": false,
+    "prices": [
+      {
+        "interval": "monthly",
+        "httpStatus": 200,
+        "active": true,
+        "livemode": false,
+        "unitAmount": 1900,
+        "currency": "usd",
+        "recurring": {
+          "interval": "month",
+          "interval_count": 1,
+          "meter": null,
+          "trial_period_days": null,
+          "usage_type": "licensed"
+        },
+        "productActive": true,
+        "productLivemode": false,
+        "productId": "prod_VL6Y62V6gEHQBC",
+        "configuredPriceMatchesProductionDigest": false
+      },
+      {
+        "interval": "annual",
+        "httpStatus": 200,
+        "active": true,
+        "livemode": false,
+        "unitAmount": 14900,
+        "currency": "usd",
+        "recurring": {
+          "interval": "year",
+          "interval_count": 1,
+          "meter": null,
+          "trial_period_days": null,
+          "usage_type": "licensed"
+        },
+        "productActive": true,
+        "productLivemode": false,
+        "productId": "prod_VL6Y62V6gEHQBC",
+        "configuredPriceMatchesProductionDigest": false
+      }
+    ]
+  },
+  "productionAuth": {
+    "readOnly": true,
+    "settings": {
+      "site_url": "http://localhost:3000",
+      "uri_allow_list": "",
+      "disable_signup": false,
+      "external_email_enabled": true,
+      "mailer_autoconfirm": false,
+      "mailer_otp_exp": 3600,
+      "mailer_otp_length": 6,
+      "smtp_max_frequency": 60,
+      "rate_limit_email_sent": 30,
+      "security_captcha_enabled": false,
+      "password_min_length": 6,
+      "password_required_characters": null,
+      "password_hibp_enabled": false
+    },
+    "smtpConfigured": true,
+    "smtpPasswordPresent": true,
+    "emailCodeTemplateContainsToken": true,
+    "genuineMailboxesRead": false,
+    "settingsChanged": false
+  },
+  "productionCors": [
+    {
+      "function": "billing-summary",
+      "origin": "https://classroom.calcura.study",
+      "status": 204,
+      "allowOrigin": "https://classroom.calcura.study"
+    },
+    {
+      "function": "billing-checkout",
+      "origin": "https://classroom.calcura.study",
+      "status": 204,
+      "allowOrigin": "https://classroom.calcura.study"
+    },
+    {
+      "function": "billing-portal",
+      "origin": "https://classroom.calcura.study",
+      "status": 204,
+      "allowOrigin": "https://classroom.calcura.study"
+    },
+    {
+      "function": "billing-reconcile",
+      "origin": "https://classroom.calcura.study",
+      "status": 204,
+      "allowOrigin": "https://classroom.calcura.study"
+    },
+    {
+      "function": "billing-summary",
+      "origin": "https://untrusted.example.test",
+      "status": 403,
+      "allowOrigin": null
+    },
+    {
+      "function": "billing-checkout",
+      "origin": "https://untrusted.example.test",
+      "status": 403,
+      "allowOrigin": null
+    },
+    {
+      "function": "billing-portal",
+      "origin": "https://untrusted.example.test",
+      "status": 403,
+      "allowOrigin": null
+    },
+    {
+      "function": "billing-reconcile",
+      "origin": "https://untrusted.example.test",
+      "status": 403,
+      "allowOrigin": null
+    }
+  ],
+  "deployedFunctionsMatch": {
+    "files": 38,
+    "matches": 38
+  },
+  "testStripeSandbox": {
+    "status": "Verified",
+    "canonicalHostedCheckout": {
+      "status": "complete",
+      "paymentStatus": "paid",
+      "subscriptionCreated": true,
+      "liveMode": false
+    },
+    "subscriptionEventReplayAndPortal": {
+      "testMode": true,
+      "productionMutation": false,
+      "checks": [
+        "Actual annual hosted Checkout is paid and its canonical subscription is active",
+        "Actual Checkout-completed event is replayed through the signature-verified canonical path; externally created overlapping API test subscription is not treated as ordinary Checkout behavior",
+        "Missed actual Checkout webhook is recovered through canonical Edge reconciliation; annual Stripe Pro and authoritative advanced reads unlock",
+        "Actual candidate Billing confirms server-owned Pro, opens Stripe Portal and returns to the trusted billing page"
+      ],
+      "passed": true
+    },
+    "cancellation": {
+      "testMode": true,
+      "actualHostedCancellation": true,
+      "freePlanPreserved": true
+    },
+    "clockAndLifecycleChecks": [
+      {
+        "name": "monthly actual test Checkout via owner",
+        "status": "passed"
+      },
+      {
+        "name": "annual actual test Checkout via manager",
+        "status": "passed"
+      },
+      {
+        "name": "interval replacement expires original unpaid Checkout",
+        "status": "passed"
+      },
+      {
+        "name": "educator actual Edge Checkout denial",
+        "status": "passed"
+      },
+      {
+        "name": "foreign actual Edge Checkout denial",
+        "status": "passed"
+      },
+      {
+        "name": "Return URL grants no entitlement",
+        "status": "passed"
+      },
+      {
+        "name": "Actual local webhook rejects invalid signature",
+        "status": "passed"
+      },
+      {
+        "name": "Actual test deployment rejects live-mode event",
+        "status": "passed"
+      },
+      {
+        "name": "Actual local webhook rejects invalid signature",
+        "status": "passed"
+      },
+      {
+        "name": "Actual test deployment rejects live-mode event",
+        "status": "passed"
+      },
+      {
+        "name": "Actual Stripe test monthly subscription/invoice succeeds",
+        "status": "passed",
+        "source": "Stripe API, not hosted Checkout completion"
+      },
+      {
+        "name": "Withheld actual Stripe event leaves confirmation pending",
+        "status": "passed"
+      },
+      {
+        "name": "Actual Stripe-created event replay through signed handler grants reconciled Pro",
+        "status": "passed",
+        "delivery": "controlled replay with isolated test signing secret; not external destination delivery"
+      },
+      {
+        "name": "Canonical Stripe subscription unlocks all shared Pro capability groups",
+        "status": "passed",
+        "capabilities": [
+          "basic_classroom",
+          "basic_assignments",
+          "basic_analytics",
+          "advanced_analytics",
+          "result_export",
+          "larger_class_limits",
+          "advanced_assignment_editing"
+        ]
+      },
+      {
+        "name": "Duplicate actual event is immutably deduplicated",
+        "status": "passed"
+      },
+      {
+        "name": "Actual scheduled cancellation retains reconciled paid-period access",
+        "status": "passed"
+      },
+      {
+        "name": "Out-of-order actual invoice event retrieves current cancellation state",
+        "status": "passed"
+      },
+      {
+        "name": "Actual test Customer Portal session is created with trusted return",
+        "status": "passed"
+      },
+      {
+        "name": "educator actual billing-portal denial",
+        "status": "passed"
+      },
+      {
+        "name": "educator actual billing-reconcile denial",
+        "status": "passed"
+      },
+      {
+        "name": "foreign actual billing-portal denial",
+        "status": "passed"
+      },
+      {
+        "name": "foreign actual billing-reconcile denial",
+        "status": "passed"
+      },
+      {
+        "name": "Actual Stripe Portal billing management UI loads",
+        "status": "passed"
+      },
+      {
+        "name": "Actual monthly/annual Checkout price pages rendered",
+        "status": "passed",
+        "checkoutPurchaseCompletion": "not yet verified; frame inventory retained privately"
+      },
+      {
+        "name": "Actual Stripe test clock renews a monthly subscription with a new paid invoice",
+        "status": "passed"
+      },
+      {
+        "name": "Actual test-clock scheduled cancellation ends at paid-period boundary",
+        "status": "passed",
+        "clockIsNotLocalDatabaseWallTime": true
+      },
+      {
+        "name": "Actual failed annual test payment leaves subscription incomplete",
+        "status": "passed"
+      }
+    ],
+    "deliveryBoundary": "Actual Stripe objects and test clocks; signed controlled local event delivery, not a live registered webhook test",
+    "legacyFixtureLimitations": [
+      "Unsupported-price boundary, exact DB paid-period expiry and non-renewing seven-day past-due grace use focused local policy/SQL fixtures.",
+      "Clock future time is not local database wall time."
+    ]
+  },
+  "onboarding": {
+    "status": "Verified locally only",
+    "publicReceiptStatus": "Blocked",
+    "localEmailReceipt": true,
+    "adminSessionShortcut": false,
+    "continuousTiming": {
+      "publicEmailReceipt": false,
+      "localSmtpReceipt": true,
+      "adminSessionShortcut": false,
+      "checks": [
+        "Actual local email OTP creates a Teacher Free workspace; not public SMTP proof",
+        "Continuous local real-email-code to mixed-assignment publication with complete preview"
+      ],
+      "steps": [
+        {
+          "label": "Marketing Create free teacher account CTA",
+          "elapsedMs": 203
+        },
+        {
+          "label": "Enter authorized local test email",
+          "elapsedMs": 11
+        },
+        {
+          "label": "Request actual local email OTP",
+          "elapsedMs": 130
+        },
+        {
+          "label": "Verify actual captured six-digit email code",
+          "elapsedMs": 45
+        },
+        {
+          "label": "Open Classes",
+          "elapsedMs": 41
+        },
+        {
+          "label": "New class",
+          "elapsedMs": 319
+        },
+        {
+          "label": "Name class",
+          "elapsedMs": 8
+        },
+        {
+          "label": "Create class",
+          "elapsedMs": 241
+        }
+      ],
+      "requestWaits": [
+        {
+          "path": "/auth/v1/otp",
+          "durationMs": 201.434
+        },
+        {
+          "path": "/auth/v1/verify",
+          "durationMs": 32.546
+        },
+        {
+          "path": "/rest/v1/rpc/ensure_personal_workspace",
+          "durationMs": 37.863
+        },
+        {
+          "path": "/rest/v1/rpc/get_workspace_dashboard_v2",
+          "durationMs": 27.728
+        },
+        {
+          "path": "/rest/v1/rpc/get_workspace_entitlement",
+          "durationMs": 32.397999999999996
+        },
+        {
+          "path": "/rest/v1/rpc/get_workspace_entitlement",
+          "durationMs": 34.304
+        },
+        {
+          "path": "/rest/v1/classes",
+          "durationMs": 8.096
+        },
+        {
+          "path": "/rest/v1/classes",
+          "durationMs": 13.074
+        },
+        {
+          "path": "/rest/v1/classes",
+          "durationMs": 8.693999999999999
+        },
+        {
+          "path": "/rest/v1/rpc/get_class_join_code",
+          "durationMs": 14.131
+        },
+        {
+          "path": "/rest/v1/classes",
+          "durationMs": 12.036
+        },
+        {
+          "path": "/rest/v1/rpc/get_workspace_entitlement",
+          "durationMs": 14.389
+        },
+        {
+          "path": "/rest/v1/assignments",
+          "durationMs": 14.492
+        },
+        {
+          "path": "/rest/v1/rpc/get_class_coursework",
+          "durationMs": 14.975
+        },
+        {
+          "path": "/rest/v1/classes",
+          "durationMs": 8.628
+        },
+        {
+          "path": "/rest/v1/assignments",
+          "durationMs": 13.922
+        },
+        {
+          "path": "/rest/v1/classes",
+          "durationMs": 7.652
+        },
+        {
+          "path": "/rest/v1/assignments",
+          "durationMs": 8.661999999999999
+        },
+        {
+          "path": "/rest/v1/assignment_items",
+          "durationMs": 9.368
+        },
+        {
+          "path": "/rest/v1/rpc/get_workspace_entitlement",
+          "durationMs": 8.158000000000001
+        },
+        {
+          "path": "/rest/v1/assignment_items",
+          "durationMs": 10.719
+        },
+        {
+          "path": "/rest/v1/assignment_items",
+          "durationMs": 15.25
+        },
+        {
+          "path": "/rest/v1/assignment_problem_slots",
+          "durationMs": 10.684
+        },
+        {
+          "path": "/rest/v1/assignment_items",
+          "durationMs": 16.391
+        },
+        {
+          "path": "/rest/v1/assignment_items",
+          "durationMs": 14.181
+        },
+        {
+          "path": "/rest/v1/assignment_problem_slots",
+          "durationMs": 10.473
+        },
+        {
+          "path": "/rest/v1/rpc/publish_assignment",
+          "durationMs": 18.527
+        },
+        {
+          "path": "/rest/v1/assignment_problem_slots",
+          "durationMs": 10.755
+        },
+        {
+          "path": "/rest/v1/rpc/get_assignment_analytics",
+          "durationMs": 12.699
+        }
+      ],
+      "errors": [],
+      "verificationToClassMs": 882,
+      "classCreatedAt": 1796481883162,
+      "verificationToPublicationMs": 3347,
+      "classToPublicationMs": 2465,
+      "continuousLocalJourney": true,
+      "publicProductionJourney": false,
+      "fiveMinuteLocalTargetMet": true,
+      "requiredDecisionInventory": [
+        "account email",
+        "class name",
+        "assignment title",
+        "Guided activity",
+        "Guided count",
+        "Free Play mode",
+        "Free Play activity",
+        "Free Play count",
+        "publish confirmation"
+      ],
+      "urlTransitionsBeforePublication": 6,
+      "observedApiWaitSumMs": 642.2289999999999,
+      "timingCaveat": "Automated local journey, not a human/customer guarantee; request durations can overlap and are not subtracted as additive critical-path time."
+    },
+    "actualStudentGameplay": {
+      "summary": {
+        "accuracy": 0,
+        "surrenders": 2,
+        "surrender_rate": 1,
+        "completion_rate": 1,
+        "average_attempts": 3,
+        "problems_correct": 0,
+        "students_started": 1,
+        "students_enrolled": 1,
+        "problems_completed": 2,
+        "students_completed": 1,
+        "average_time_seconds": 1.5,
+        "total_assigned_problem_slots": 2
+      },
+      "outcomes": "Two actual mobile UI surrenders, no seeded terminal results",
+      "studentJoinToLaunchMs": 1369
+    },
+    "measurementLimit": "Automation after locally received OTP verification; no human or public production time guarantee"
+  },
+  "support": {
+    "authorizedSyntheticSupportCheck": true,
+    "outreach": false,
+    "messagesAttempted": 1,
+    "actualInboxReceiptVerified": false,
+    "httpStatus": 200,
+    "accepted": true,
+    "visibleStatus": "Message sent. We'll get back to you soon."
+  },
+  "marketing": {
+    "compiled": true,
+    "layouts": [
+      {
+        "width": 360,
+        "height": 740,
+        "noOverflow": true,
+        "imageLegibleViaFullSizeLink": true,
+        "keyboardFocus": true,
+        "disclosureKeyboard": true
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "noOverflow": true,
+        "imageLegibleViaFullSizeLink": true,
+        "keyboardFocus": true,
+        "disclosureKeyboard": true
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "noOverflow": true,
+        "imageLegibleViaFullSizeLink": true,
+        "keyboardFocus": true,
+        "disclosureKeyboard": true
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "noOverflow": true,
+        "imageLegibleViaFullSizeLink": true,
+        "keyboardFocus": true,
+        "disclosureKeyboard": true
+      }
+    ],
+    "errors": [],
+    "actualCustomerData": false,
+    "passed": true
+  },
+  "protectedArtifacts": {
+    "studentSource": "7a290ed560d925ecd058f62b13e434f45080bce9",
+    "instructionalCatalog": {
+      "lfBytes": 115718,
+      "lfSha256": "e9803505e0f52e579a49075a4a9e531a5e495802d6573b1b5bd528bbff6b5023",
+      "crlfBytes": 119546,
+      "crlfSha256": "8cf6e8b8c85256ab28ce339a830c2a56588c17b9d475f4ef9a1517403e305935"
+    },
+    "artifacts": [
+      {
+        "name": "m1.1",
+        "bytes": 1507438,
+        "sha256": "da6dc56e2d98c8fb6a825827b3e1f738723b9f708e39c6da261ce68e69d30955"
+      },
+      {
+        "name": "m2.2",
+        "bytes": 1555320,
+        "sha256": "939b5a84d9b2998aae1e8924b829efcd5088fcad4d70402c2b7e73652aaefddd"
+      }
+    ],
+    "parameterCatalog": {
+      "path": "services/classroom/assignmentParameterCatalog.json",
+      "bytes": 195377,
+      "sha256": "a6506369036ef22eb843e05e2a0ef8a03bd57ddee76c45992842b5775d4bd9fd"
+    }
+  },
+  "verification": {
+    "focusedUnitIntegrationTestCases": 143,
+    "focusedPgTapAssertions": 74,
+    "compiledBillingAuthBrowserCases": 11,
+    "siteRenderedAndBuilt": "Passed; exact logs retained",
+    "studentCertification": "Unchanged released student source and dependencies; M4 evidence reused. No new canary or full campaign.",
+    "hostedCi": "Final commit receipts retained externally; do not infer success before run completes"
+  },
+  "limitations": [
+    "Controlled public receiving mailbox unavailable; no genuine user inbox read.",
+    "Live Stripe credentials/account access unavailable; actual live Product/Prices, event subscription/signing association, Portal and merchant readiness unverified.",
+    "Test account reports charge/payout/business setup incomplete; not proven identical to production live account.",
+    "Support transport accepted one synthetic message; recipient inbox receipt/deletion unverified.",
+    "No physical Android device connected; no in-place upgrade smoke.",
+    "No retained prior-build session for update prompt. Managed Auth/PITR limitations preserved."
+  ],
+  "cleanup": {
+    "productionMutation": false,
+    "testStripeOnly": true,
+    "subscriptionsCanceled": 3,
+    "clocksDeleted": 1,
+    "customersDeletedOrClockCascaded": 3,
+    "localUsersDeleted": 8,
+    "localDiagnosticCascadeVerified": true,
+    "baselineCounts": {
+      "auth.users": 10,
+      "public.workspaces": 7,
+      "public.classes": 6,
+      "public.assignment_problem_results": 8
+    },
+    "passed": true,
+    "localOwnedEventReceiptsRemoved": 6,
+    "originalLocalRowsAndIdentitiesPreserved": true,
+    "localSyntheticAccountsRemaining": 0,
+    "localRuntimeReadinessRestoredDisabled": true,
+    "localCapturedMessagesRemoved": 4,
+    "retentionLimitations": [
+      "Stripe test invoices/events/payment artifacts follow provider retention; owned subscriptions are canceled and owned customers/clocks deleted.",
+      "The single authorized Formspree test submission was accepted; its provider-inbox receipt and deletion cannot be verified without support-inbox access."
+    ]
+  },
+  "deferred": [
+    "New curriculum/authoring coverage",
+    "Institutional or LMS features",
+    "Automated outreach/tracking",
+    "New plans, trials or discounts",
+    "Unrelated build/SSR refactor",
+    "Minor pre-existing Guided-only helper wording within Free Play generation options"
+  ],
+  "mandatoryStop": "No merge/deploy, production mutation, student build/version/APK, or subsequent feature milestone."
+}

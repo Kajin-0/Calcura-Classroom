@@ -1,10 +1,14 @@
-# Classroom production deployment preparation
+# Classroom production deployment and readiness
 
-This document is a preparation checklist, not authorization to deploy. Phase
-10.6 does not apply migrations, deploy Edge Functions, configure Stripe, set DNS,
-change Supabase Auth, or enable Classroom in production.
+## Current status — 2026-12-05
 
-## Intended public topology
+Classroom is deployed at https://classroom.calcura.study from approved M4 source `e0f50e8379af7ff66d09605b11522e921f59d6fa` (deployment `8310151680`, hosted run `47526163200`). Calcura 1.0.127 / code 117 is enabled at https://calcura.study/app/; assignment client contract 3, m1.1 and m2.2 are active. Hosted M4 migration is `20261205012646`. The production closure evidence retains exact identities; these are observations, not permission to redeploy.
+
+All five billing Edge Functions are deployed and match reviewed source. Read-only secret-digest comparison establishes production `STRIPE_MODE=live` and the exact Classroom `APP_ORIGIN`. This does **not** establish live Product/Price validity, webhook subscription/signing association, Portal configuration or merchant charge readiness. The separate [commercial readiness report](COMMERCIAL_READINESS_M5.md) and [operator checklist](COMMERCIAL_OPERATIONS_M5.md) govern those remaining checks. Never switch modes or make a live charge from this document.
+
+The following detailed topology/configuration/migration notes originated in Phase 10.6. Statements that a host, migration, student feature or preview is merely planned refer to that historical preparation checkpoint. Current deployed status above and the dated production closure receipts supersede them. Do not replay either repository's complete migration directory. Any future production change requires its own reviewed scope, actual history reconciliation and recovery preconditions.
+
+## Public topology
 
 | Surface                                         | Intended URL                       | Owner                                       |
 | ----------------------------------------------- | ---------------------------------- | ------------------------------------------- |
@@ -13,9 +17,7 @@ change Supabase Auth, or enable Classroom in production.
 | Teacher application                             | `https://classroom.calcura.study`  | Calcura-Classroom frontend                  |
 | Calcura embedded application / preview provider | `https://calcura.study/app/`       | Calcura web artifact served by Calcura-Site |
 
-The marketing page and teacher application are separate deployments. The
-repository contains no verified production hosting or DNS configuration for
-`classroom.calcura.study`; the host must be established and tested separately.
+The marketing page and teacher application are separate deployments. The Classroom host and DNS are deployed and verified through the reviewed Pages workflow; retain exact tested artifact identity for future releases.
 
 ## Deployment variables
 
@@ -147,7 +149,7 @@ inspected or changed.
 
 ## Supabase Auth configuration to prepare
 
-Remote Auth configuration was not inspected or changed. Before activation,
+The original Phase 10.6 Auth checklist follows. No Auth mutation is authorized here. For current read-only observations see the commercial evidence; when an authorized change is required,
 confirm the shared project has email OTP delivery configured and configure:
 
 ```text

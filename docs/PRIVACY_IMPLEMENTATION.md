@@ -53,3 +53,7 @@ and a restricted completion note. Procedures:
 The operator tools are server-only, read-only, exact-identity confirmed, allowlist
 exported, bounded and fail-closed. They do not implement a public privacy portal,
 Stripe mutation or automatic Auth deletion. A clean preflight is not authorization.
+
+## Milestone 4 assigned Guided evidence — current deployed scope
+
+Compatible terminal assigned Guided results can attach schema 1 step evidence: bounded ordinals, trusted authored role/contract identifiers where aligned, counted submissions, correct/surrendered disposition and generated-model provenance. This is not raw-answer analysis or general step telemetry. Personal practice, previews, abandoned drafts, raw LaTeX, keystrokes, scratchwork, clipboard data, device identifiers and detailed timelines are excluded. Legacy/resumed work can honestly lack evidence. Result-attached diagnostic rows cascade on result deletion; archival alone does not delete them. Advanced views enforce workspace membership plus Pro capability; the learner's completion never requires payment. See ASSIGNMENT_STEP_EVIDENCE_M4.md and the Site privacy candidate. No new collection is added by Milestone 5.
