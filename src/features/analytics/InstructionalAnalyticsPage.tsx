@@ -15,6 +15,8 @@ import {
   instructionalCatalog,
   matchedComparison,
   matrixBuckets,
+  parseAnalyticsDateParam,
+  remediationActivity,
   summarize,
   trustedSkill,
   type AnalyticsData,
@@ -27,23 +29,10 @@ import './analytics.css';
 
 const pct = (v: number | null) =>
   v === null ? '—' : `${(100 * v).toFixed(1)}%`;
+const pluralize = (count: number, singular: string, plural = `${singular}s`) =>
+  `${count} ${count === 1 ? singular : plural}`;
 const isoDay = (offset = 0) =>
   new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
-function remediationActivity(family: string) {
-  const corresponding = instructionalCatalog.correspondences.find((c) =>
-    c.guidedSkills.some((s) => s.startsWith(family + '.')),
-  );
-  if (corresponding) return corresponding.guidedActivity;
-  if (family.startsWith('improper')) return `guided.${family}.v2`;
-  const legacy: Record<string, string> = {
-    power_rule_polynomials: 'guided.power-rule.v2',
-    rewrite_power_rule: 'guided.power-rule.v2',
-    basicTrig: 'guided.basic-trig.v2',
-    logUSub: 'guided.log-u-substitution.v2',
-    definiteIntegral: 'guided.definite.v2',
-  };
-  return legacy[family] ?? null;
-}
 export function InstructionalAnalyticsPage() {
   const { workspace } = useWorkspace(),
     {
@@ -56,8 +45,18 @@ export function InstructionalAnalyticsPage() {
     classId = params.get('class') || '',
     assignmentId = params.get('assignment') || '',
     studentId = params.get('student') || '';
-  const start = params.get('start') || isoDay(-90),
-    end = params.get('end') || isoDay(1);
+  const startParam = parseAnalyticsDateParam(params.get('start'), isoDay(-90));
+  const endParam = parseAnalyticsDateParam(params.get('end'), isoDay(1));
+  const start = startParam.value;
+  const end = endParam.value;
+  const hasInvalidDateParam = startParam.invalid || endParam.invalid;
+  const [assignmentCatalogCache, setAssignmentCatalogCache] = useState<{
+    scopeKey: string;
+    assignments: AnalyticsData['assignments'];
+  }>({ scopeKey: '', assignments: [] });
+  useEffect(() => {
+    document.title = 'Instructional analytics · Calcura Classroom';
+  }, []);
   const [mode, setMode] = useState<Mode>('guided'),
     [group, setGroup] = useState<Grouping>('family'),
     [search, setSearch] = useState(''),
@@ -83,6 +82,7 @@ export function InstructionalAnalyticsPage() {
     );
   const identity = `${workspace?.id}/${classId}/${assignmentId}/${start}/${end}/${revision}/${canRead}`;
   const current = useRef(identity);
+  const scopeKey = `${workspace?.id ?? ''}:${classId || 'all'}`;
   useEffect(() => {
     current.current = identity;
     let active = true;
@@ -92,11 +92,18 @@ export function InstructionalAnalyticsPage() {
         workspaceId: workspace.id,
         classId: classId || null,
         assignmentId: assignmentId || null,
-        start: new Date(start).toISOString(),
-        end: new Date(end).toISOString(),
+        start: `${start}T00:00:00.000Z`,
+        end: `${end}T00:00:00.000Z`,
       }))()
       .then((data) => {
-        if (active) setState({ identity, data, error: '', errorReason: null });
+        if (!active) return;
+        setState({ identity, data, error: '', errorReason: null });
+        if (!assignmentId) {
+          setAssignmentCatalogCache({
+            scopeKey,
+            assignments: data.assignments,
+          });
+        }
       })
       .catch((e: unknown) => {
         if (active)
@@ -112,8 +119,25 @@ export function InstructionalAnalyticsPage() {
       active = false;
       if (current.current === identity) current.current = '';
     };
-  }, [workspace, canRead, classId, assignmentId, start, end, identity]);
+  }, [
+    workspace,
+    canRead,
+    classId,
+    assignmentId,
+    start,
+    end,
+    identity,
+    scopeKey,
+  ]);
   const data = state.identity === identity ? state.data : null;
+  const assignmentOptions = useMemo(() => {
+    const byId = new Map<string, AnalyticsData['assignments'][number]>();
+    if (assignmentCatalogCache.scopeKey === scopeKey) {
+      for (const a of assignmentCatalogCache.assignments) byId.set(a.id, a);
+    }
+    for (const a of data?.assignments ?? []) byId.set(a.id, a);
+    return [...byId.values()];
+  }, [assignmentCatalogCache, scopeKey, data]);
   const rows = useMemo(
     () =>
       data?.results.filter((r) => !studentId || r.student_id === studentId) ??
@@ -161,17 +185,32 @@ export function InstructionalAnalyticsPage() {
     }
     setParams(next);
   };
+  const exportClassId =
+    classId ||
+    (assignmentId
+      ? (assignmentOptions.find((a) => a.id === assignmentId)?.class_id ?? '')
+      : '');
+  const exportAssignmentIds = useMemo(() => {
+    if (!data) return [];
+    if (assignmentId) {
+      return exportClassId ? [assignmentId] : [];
+    }
+    if (!exportClassId) return [];
+    return data.assignments
+      .filter((a) => a.class_id === exportClassId)
+      .map((a) => a.id);
+  }, [data, assignmentId, exportClassId]);
+  const canRunExport =
+    Boolean(exportClassId) &&
+    exportAssignmentIds.length >= 1 &&
+    exportAssignmentIds.length <= 20;
+
   const runExport = async () => {
-    if (!data || !classId) return;
+    if (!data || !canRunExport) return;
     const request = identity;
     setExportState('Preparing export…');
     try {
-      const ids = assignmentId
-        ? [assignmentId]
-        : data.assignments
-            .filter((a) => a.class_id === classId)
-            .map((a) => a.id);
-      const csv = await exportGradebook(classId, ids);
+      const csv = await exportGradebook(exportClassId, exportAssignmentIds);
       if (current.current !== request) return;
       const url = URL.createObjectURL(
           new Blob([csv], { type: 'text/csv;charset=utf-8' }),
@@ -266,7 +305,7 @@ export function InstructionalAnalyticsPage() {
             onChange={(e) => setFilter('assignment', e.target.value)}
           >
             <option value="">All published and archived assignments</option>
-            {data?.assignments.map((a) => (
+            {assignmentOptions.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.title}
               </option>
@@ -306,6 +345,12 @@ export function InstructionalAnalyticsPage() {
           />
         </label>
       </div>
+      {hasInvalidDateParam && (
+        <p className="muted-copy" role="status">
+          Invalid date filter in URL; showing default date range ({start} to{' '}
+          {end}).
+        </p>
+      )}
       {state.identity !== identity ? (
         <p role="status">Loading assigned evidence…</p>
       ) : state.error ? (
@@ -405,7 +450,8 @@ export function InstructionalAnalyticsPage() {
               <table>
                 <caption>
                   {mode === 'guided' ? 'Guided' : 'Free Play'} ·{' '}
-                  {students.length} students · {columns.length} observed groups
+                  {pluralize(students.length, 'student')} ·{' '}
+                  {pluralize(columns.length, 'observed group')}
                 </caption>
                 <thead>
                   <tr>
@@ -509,18 +555,26 @@ export function InstructionalAnalyticsPage() {
               {summarize(selected).review &&
                 canDraft &&
                 selected[0] &&
-                remediationActivity(selected[0].family) && (
-                  <button
-                    className="button button-primary"
-                    onClick={() =>
-                      setDraft({
-                        activity: remediationActivity(selected[0]!.family)!,
-                      })
-                    }
-                  >
-                    Review follow-up draft
-                  </button>
-                )}
+                (() => {
+                  const mapped = remediationActivity(
+                    selected[0].family,
+                    selected[0].mode,
+                  );
+                  return mapped ? (
+                    <button
+                      className="button button-primary"
+                      onClick={() => setDraft({ activity: mapped })}
+                    >
+                      Review follow-up draft
+                    </button>
+                  ) : (
+                    <p className="muted-copy">
+                      No direct remediation activity is mapped for{' '}
+                      {familyLabel(selected[0].family)} in the current
+                      curriculum catalog.
+                    </p>
+                  );
+                })()}
               <ul>
                 {selected.slice(0, 100).map((r) => (
                   <li key={r.id}>
@@ -568,7 +622,7 @@ export function InstructionalAnalyticsPage() {
               return (
                 <details key={c.id}>
                   <summary>
-                    {c.label} · {m.matched.length} matched students
+                    {c.label} · {pluralize(m.matched.length, 'matched student')}
                   </summary>
                   <p>
                     {c.granularity === 'family'
@@ -635,13 +689,13 @@ export function InstructionalAnalyticsPage() {
               <table>
                 <thead>
                   <tr>
-                    <th>Instructional role</th>
-                    <th>Observed</th>
-                    <th>First submission correct</th>
-                    <th>Multiple submissions correct</th>
-                    <th>Surrendered</th>
-                    <th>Mean submissions</th>
-                    <th>Review</th>
+                    <th scope="col">Instructional role</th>
+                    <th scope="col">Observed</th>
+                    <th scope="col">First submission correct</th>
+                    <th scope="col">Multiple submissions correct</th>
+                    <th scope="col">Surrendered</th>
+                    <th scope="col">Mean submissions</th>
+                    <th scope="col">Review</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -679,18 +733,24 @@ export function InstructionalAnalyticsPage() {
                           </button>
                           {g.review &&
                             canDraft &&
-                            remediationActivity(g.family) && (
-                              <button
-                                className="text-button"
-                                onClick={() =>
-                                  setDraft({
-                                    activity: remediationActivity(g.family)!,
-                                  })
-                                }
-                              >
-                                Review family follow-up
-                              </button>
-                            )}
+                            (() => {
+                              const mapped = remediationActivity(
+                                g.family,
+                                'guided',
+                              );
+                              return mapped ? (
+                                <button
+                                  className="text-button"
+                                  onClick={() => setDraft({ activity: mapped })}
+                                >
+                                  Review family follow-up
+                                </button>
+                              ) : (
+                                <span className="muted-copy">
+                                  No direct Guided follow-up mapped
+                                </span>
+                              );
+                            })()}
                         </td>
                       </tr>
                     ))}
@@ -705,7 +765,9 @@ export function InstructionalAnalyticsPage() {
               >
                 Previous diagnostic roles
               </button>
-              <span>{diagnostics.groups.length} observed role groups</span>
+              <span>
+                {pluralize(diagnostics.groups.length, 'observed role group')}
+              </span>
               <button
                 className="button button-quiet"
                 disabled={
@@ -747,11 +809,27 @@ export function InstructionalAnalyticsPage() {
               </p>
               <button
                 className="button button-quiet"
-                disabled={!classId || exportState === 'Preparing export…'}
+                disabled={!canRunExport || exportState === 'Preparing export…'}
                 onClick={() => void runExport()}
               >
                 Export gradebook CSV
               </button>
+              {!canRunExport &&
+                exportClassId &&
+                exportAssignmentIds.length > 20 && (
+                  <p className="muted-copy">
+                    Select a single assignment to export (this class has more
+                    than 20 assignments).
+                  </p>
+                )}
+              {!canRunExport &&
+                exportClassId &&
+                exportAssignmentIds.length === 0 && (
+                  <p className="muted-copy">
+                    No published or archived assignments are available to export
+                    in this class.
+                  </p>
+                )}
               {exportState && <p role="status">{exportState}</p>}
             </section>
           )}

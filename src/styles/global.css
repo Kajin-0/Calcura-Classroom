@@ -260,7 +260,9 @@ select[aria-invalid='true'] {
     .practice-block-fields,
     .parameter-editor-fields,
     .assignment-generation-fields,
-    .dashboard-filter
+    .dashboard-filter,
+    .analytics-filters,
+    .analytics-remediation
   )
   :is(input, select) {
   width: 100%;
@@ -281,7 +283,9 @@ select[aria-invalid='true'] {
     .practice-block-fields,
     .parameter-editor-fields,
     .assignment-generation-fields,
-    .dashboard-filter
+    .dashboard-filter,
+    .analytics-filters,
+    .analytics-remediation
   )
   :is(input, select):hover:not(:disabled) {
   border-color: var(--color-border-strong);
@@ -294,7 +298,9 @@ select[aria-invalid='true'] {
     .practice-block-fields,
     .parameter-editor-fields,
     .assignment-generation-fields,
-    .dashboard-filter
+    .dashboard-filter,
+    .analytics-filters,
+    .analytics-remediation
   )
   :is(input, select):focus-visible {
   border-color: var(--color-accent);
@@ -2107,7 +2113,9 @@ select[aria-invalid='true'] {
       .practice-block-fields,
       .parameter-editor-fields,
       .assignment-generation-fields,
-      .dashboard-filter
+      .dashboard-filter,
+      .analytics-filters,
+      .analytics-remediation
     )
     :is(input, select) {
     min-height: 44px;
