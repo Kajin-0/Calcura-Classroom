@@ -1196,10 +1196,10 @@ describe('teacher assignment workflow', () => {
     await waitFor(() =>
       expect(duplicateAssignment).toHaveBeenCalledWith(draft.id),
     );
+    await waitFor(() => expect(getAssignmentById).toHaveBeenCalledWith(copyId));
     expect(
       await screen.findByRole('heading', { name: 'Assignment status' }),
     ).toBeVisible();
-    await waitFor(() => expect(getAssignmentById).toHaveBeenCalledWith(copyId));
   });
 
   it('prevents duplicate double submission while the lifecycle RPC is pending', async () => {

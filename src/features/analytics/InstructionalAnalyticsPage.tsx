@@ -3,9 +3,11 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useWorkspace } from '../workspaces/useWorkspace';
 import { useWorkspaceEntitlement } from '../workspaces/entitlements/useWorkspaceEntitlement';
 import {
+  AnalyticsRequestError,
   getInstructionalAnalytics,
   exportGradebook,
   resultLink,
+  type AnalyticsErrorReason,
 } from './instructionalAnalyticsService';
 import {
   diagnosticGroups,
@@ -66,7 +68,8 @@ export function InstructionalAnalyticsPage() {
       identity: string;
       data: AnalyticsData | null;
       error: string;
-    }>({ identity: '', data: null, error: '' }),
+      errorReason: AnalyticsErrorReason | null;
+    }>({ identity: '', data: null, error: '', errorReason: null }),
     [exportState, setExportState] = useState('');
   const canRead = entitlement?.capabilities.includes('advanced_analytics'),
     canExport = entitlement?.capabilities.includes('result_export'),
@@ -88,7 +91,7 @@ export function InstructionalAnalyticsPage() {
         end: new Date(end).toISOString(),
       }))()
       .then((data) => {
-        if (active) setState({ identity, data, error: '' });
+        if (active) setState({ identity, data, error: '', errorReason: null });
       })
       .catch((e: unknown) => {
         if (active)
@@ -96,6 +99,8 @@ export function InstructionalAnalyticsPage() {
             identity,
             data: null,
             error: e instanceof Error ? e.message : 'Analytics unavailable.',
+            errorReason:
+              e instanceof AnalyticsRequestError ? e.reason : 'transient',
           });
       });
     return () => {
@@ -276,12 +281,31 @@ export function InstructionalAnalyticsPage() {
       ) : state.error ? (
         <div role="alert">
           <p>{state.error}</p>
-          <button
-            className="button button-quiet"
-            onClick={() => setRevision((r) => r + 1)}
-          >
-            Retry
-          </button>
+          <div className="form-actions">
+            {state.errorReason === 'scope_unavailable' &&
+              (classId || assignmentId) && (
+                <button
+                  type="button"
+                  className="button button-primary"
+                  onClick={() => {
+                    const next = new URLSearchParams(params);
+                    next.delete('class');
+                    next.delete('assignment');
+                    next.delete('student');
+                    setParams(next);
+                  }}
+                >
+                  View all active classes
+                </button>
+              )}
+            <button
+              type="button"
+              className="button button-quiet"
+              onClick={() => setRevision((r) => r + 1)}
+            >
+              Retry
+            </button>
+          </div>
         </div>
       ) : !data ? null : (
         <>

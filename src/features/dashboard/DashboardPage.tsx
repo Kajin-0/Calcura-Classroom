@@ -24,6 +24,7 @@ import {
 } from './dashboardReadService';
 import { formatDueAt } from '../assignments/assignmentFormatters';
 import { useWorkspaceEntitlement } from '../workspaces/entitlements/useWorkspaceEntitlement';
+import type { ClassroomErrorCode } from '../../lib/supabase/serviceResult';
 import './dashboard.css';
 
 interface LoadState {
@@ -32,6 +33,7 @@ interface LoadState {
   revision: number;
   dashboard: DashboardRead | null;
   error: boolean;
+  errorCode: ClassroomErrorCode | null;
 }
 
 const countLabel = (count: number, singular: string, plural = `${singular}s`) =>
@@ -468,6 +470,7 @@ export function DashboardPage() {
     revision: -1,
     dashboard: null,
     error: false,
+    errorCode: null,
   });
   const [formOpen, setFormOpen] = useState(false);
 
@@ -485,6 +488,7 @@ export function DashboardPage() {
         revision,
         dashboard: result.ok ? result.value : null,
         error: !result.ok,
+        errorCode: result.ok ? null : result.error.code,
       });
     });
     return () => {
@@ -536,26 +540,53 @@ export function DashboardPage() {
             <AlertIcon size={24} />
           </span>
           <div>
-            <h2>Dashboard unavailable</h2>
-            <p>
-              We couldn’t load your workspace overview. Your classes and
-              assignments are unchanged.
-            </p>
-            <button
-              className="button button-secondary"
-              type="button"
-              onClick={() => setRevision((value) => value + 1)}
-            >
-              Retry
-            </button>
-            {classId && (
-              <button
-                type="button"
-                className="button button-quiet"
-                onClick={() => setSearchParams({})}
-              >
-                View all classes
-              </button>
+            {classId &&
+            (loadState.errorCode === 'not_authorized' ||
+              loadState.errorCode === 'class_not_found' ||
+              loadState.errorCode === 'workspace_not_found') ? (
+              <>
+                <h2>Class unavailable on active dashboard</h2>
+                <p>
+                  This class may be archived or unavailable in this workspace.
+                  Archived coursework remains viewable under Classes.
+                </p>
+                <div className="form-actions">
+                  <button
+                    type="button"
+                    className="button button-primary"
+                    onClick={() => setSearchParams({})}
+                  >
+                    View all classes
+                  </button>
+                  <Link className="button button-quiet" to="/app/classes">
+                    Open Classes
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <>
+                <h2>Dashboard unavailable</h2>
+                <p>
+                  We couldn’t load your workspace overview. Your classes and
+                  assignments are unchanged.
+                </p>
+                <button
+                  className="button button-secondary"
+                  type="button"
+                  onClick={() => setRevision((value) => value + 1)}
+                >
+                  Retry
+                </button>
+                {classId && (
+                  <button
+                    type="button"
+                    className="button button-quiet"
+                    onClick={() => setSearchParams({})}
+                  >
+                    View all classes
+                  </button>
+                )}
+              </>
             )}
           </div>
         </div>

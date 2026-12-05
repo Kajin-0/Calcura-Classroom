@@ -2,12 +2,14 @@ import { SaveAssignmentTemplate } from './AssignmentTemplates';
 import { LoadingState } from '../../components/LoadingState';
 import {
   useCallback,
+  useContext,
   useEffect,
   useState,
   type FormEvent,
   type ReactNode,
 } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AuthSessionContext } from '../auth/AuthSessionContext';
 import {
   assignmentActivities,
   getAssignmentActivity,
@@ -1634,6 +1636,25 @@ function AssignmentBuilder({
 export function AssignmentBuilderPage() {
   const { classId = '', assignmentId = '' } = useParams();
   const { workspace } = useWorkspace();
+  const authContext = useContext(AuthSessionContext);
+  const routeKey = `${authContext?.session?.user.id ?? ''}:${workspace?.id ?? ''}:${classId}:${assignmentId}`;
+  return (
+    <AssignmentBuilderLoader
+      key={routeKey}
+      classId={classId}
+      assignmentId={assignmentId}
+    />
+  );
+}
+
+function AssignmentBuilderLoader({
+  classId,
+  assignmentId,
+}: {
+  classId: string;
+  assignmentId: string;
+}) {
+  const { workspace } = useWorkspace();
   const [classItem, setClassItem] = useState<ClassSummary | null>(null);
   const [assignment, setAssignment] = useState<AssignmentSummary | null>(null);
   const [initialItems, setInitialItems] = useState<AssignmentItemSummary[]>([]);
@@ -1657,6 +1678,10 @@ export function AssignmentBuilderPage() {
         assignmentResult.value.class_id !== classId ||
         !isAssignmentStatus(assignmentResult.value.status)
       ) {
+        setClassItem(null);
+        setAssignment(null);
+        setInitialItems([]);
+        setInitialItemsError(false);
         setUnavailable(true);
       } else {
         const itemsResult = await listAssignmentItems(assignmentId);
@@ -1665,6 +1690,7 @@ export function AssignmentBuilderPage() {
         setAssignment(assignmentResult.value);
         setInitialItems(itemsResult.ok ? itemsResult.value : []);
         setInitialItemsError(!itemsResult.ok);
+        setUnavailable(false);
       }
       setLoading(false);
     });

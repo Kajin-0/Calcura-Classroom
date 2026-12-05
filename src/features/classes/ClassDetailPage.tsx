@@ -246,8 +246,15 @@ function ClassDetailContent({ classId }: { classId: string }) {
       className="workspace-content class-detail-page"
       aria-labelledby="class-title"
     >
-      <Link className="back-link" to={`/app?class=${classId}`}>
-        ← Dashboard
+      <Link
+        className="back-link"
+        to={
+          classItem.status === 'active'
+            ? `/app?class=${classId}`
+            : '/app/classes'
+        }
+      >
+        {classItem.status === 'active' ? '← Dashboard' : '← Classes'}
       </Link>
       <div className="detail-heading">
         <div>
@@ -263,12 +270,19 @@ function ClassDetailContent({ classId }: { classId: string }) {
           ) : (
             <>
               <h1 id="class-title">{classItem.name}</h1>
-              <Link
-                className="inline-link"
-                to={`/app/analytics?class=${classId}`}
-              >
-                Instructional analytics
-              </Link>
+              {classItem.status === 'active' ? (
+                <Link
+                  className="inline-link"
+                  to={`/app/analytics?class=${classId}`}
+                >
+                  Instructional analytics
+                </Link>
+              ) : (
+                <p className="muted-copy">
+                  Active-class instructional analytics is unavailable for
+                  archived classes. Archived coursework remains viewable below.
+                </p>
+              )}
               <p className="class-status-copy">
                 <span
                   className={`status-indicator ${classItem.status === 'active' ? 'is-active' : 'is-archived'}`}

@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useContext, useEffect, useState, type FormEvent } from 'react';
 import { LoadingState } from '../../components/LoadingState';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AuthSessionContext } from '../auth/AuthSessionContext';
 import { useWorkspace } from '../workspaces/useWorkspace';
 import { getClassById, type ClassSummary } from '../classes/classService';
 import { createAssignment } from './assignmentService';
@@ -120,6 +121,13 @@ function NewAssignmentForm({ classItem }: { classItem: ClassSummary }) {
 export function NewAssignmentPage() {
   const { classId = '' } = useParams();
   const { workspace } = useWorkspace();
+  const authContext = useContext(AuthSessionContext);
+  const routeKey = `${authContext?.session?.user.id ?? ''}:${workspace?.id ?? ''}:${classId}`;
+  return <NewAssignmentLoader key={routeKey} classId={classId} />;
+}
+
+function NewAssignmentLoader({ classId }: { classId: string }) {
+  const { workspace } = useWorkspace();
   const [classItem, setClassItem] = useState<ClassSummary | null>(null);
   const [unavailable, setUnavailable] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -135,9 +143,11 @@ export function NewAssignmentPage() {
         result.value.workspace_id !== workspace.id ||
         result.value.status !== 'active'
       ) {
+        setClassItem(null);
         setUnavailable(true);
       } else {
         setClassItem(result.value);
+        setUnavailable(false);
       }
       setLoading(false);
     });

@@ -99,6 +99,23 @@ export function parseInstructionalData(v: unknown): AnalyticsData {
     throw Error('Invalid analytics evidence.');
   return v as unknown as AnalyticsData;
 }
+export type AnalyticsErrorReason =
+  | 'capability_required'
+  | 'scope_unavailable'
+  | 'not_authorized'
+  | 'invalid_range'
+  | 'limit_exceeded'
+  | 'transient';
+
+export class AnalyticsRequestError extends Error {
+  readonly reason: AnalyticsErrorReason;
+  constructor(reason: AnalyticsErrorReason, message: string) {
+    super(message);
+    this.name = 'AnalyticsRequestError';
+    this.reason = reason;
+  }
+}
+
 export async function getInstructionalAnalytics(input: {
   workspaceId: string;
   classId: string | null;
@@ -107,7 +124,8 @@ export async function getInstructionalAnalytics(input: {
   end: string;
 }) {
   const client = getSupabaseClient();
-  if (!client) throw Error('Classroom is unavailable.');
+  if (!client)
+    throw new AnalyticsRequestError('transient', 'Classroom is unavailable.');
   const { data, error } = await client.rpc('get_instructional_analytics', {
     p_workspace_id: input.workspaceId,
     ...(input.classId ? { p_class_id: input.classId } : {}),
@@ -115,28 +133,74 @@ export async function getInstructionalAnalytics(input: {
     p_start: input.start,
     p_end: input.end,
   });
-  if (error)
-    throw Error(
-      error.code === '42501'
-        ? 'Advanced analytics requires an authorized Pro workspace.'
-        : error.message,
+  if (error) {
+    if (error.code === '42501') {
+      if (error.message === 'capability_required') {
+        throw new AnalyticsRequestError(
+          'capability_required',
+          'Advanced analytics requires an authorized Pro workspace.',
+        );
+      }
+      if (
+        error.message === 'not_authorized' &&
+        (input.classId || input.assignmentId)
+      ) {
+        throw new AnalyticsRequestError(
+          'scope_unavailable',
+          'The selected class or assignment is archived or unavailable for active analytics.',
+        );
+      }
+      throw new AnalyticsRequestError(
+        'not_authorized',
+        'You do not have access to analytics for this workspace.',
+      );
+    }
+    if (error.code === '22023') {
+      throw new AnalyticsRequestError('invalid_range', error.message);
+    }
+    if (error.code === '54000') {
+      throw new AnalyticsRequestError('limit_exceeded', error.message);
+    }
+    throw new AnalyticsRequestError(
+      'transient',
+      error.message || 'Analytics is temporarily unavailable. Try again.',
     );
+  }
   return parseInstructionalData(data);
 }
 export async function exportGradebook(classId: string, assignments: string[]) {
   const client = getSupabaseClient();
-  if (!client) throw Error('Classroom is unavailable.');
+  if (!client)
+    throw new AnalyticsRequestError('transient', 'Classroom is unavailable.');
   const { data: raw, error } = await client.rpc('export_assignment_gradebook', {
     p_class_id: classId,
     p_assignment_ids: assignments,
   });
   const data: unknown = raw;
-  if (error)
-    throw Error(
-      error.code === '42501'
-        ? 'Gradebook export requires an authorized Pro workspace.'
-        : error.message,
+  if (error) {
+    if (error.code === '42501') {
+      if (error.message === 'capability_required') {
+        throw new AnalyticsRequestError(
+          'capability_required',
+          'Gradebook export requires an authorized Pro workspace.',
+        );
+      }
+      if (error.message === 'not_authorized') {
+        throw new AnalyticsRequestError(
+          'scope_unavailable',
+          'One or more selected assignments are archived or unavailable for export in this class.',
+        );
+      }
+      throw new AnalyticsRequestError(
+        'not_authorized',
+        'You do not have access to export gradebook results for this class.',
+      );
+    }
+    throw new AnalyticsRequestError(
+      'transient',
+      error.message || 'Export is temporarily unavailable. Try again.',
     );
+  }
   if (typeof data !== 'string' || data.length > 2097152)
     throw Error('Invalid export response.');
   return data;

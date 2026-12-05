@@ -17,6 +17,10 @@ import { authReturnDestinationFromState } from './authReturnDestination';
 type AuthMode = 'signin' | 'signup';
 
 export function SignInPage({ mode = 'signin' }: { mode?: AuthMode }) {
+  return <SignInForm key={mode} mode={mode} />;
+}
+
+function SignInForm({ mode }: { mode: AuthMode }) {
   const { session, initializationError } = useAuthSession();
   const location = useLocation();
   const returnTo = authReturnDestinationFromState(location.state);
@@ -29,6 +33,12 @@ export function SignInPage({ mode = 'signin' }: { mode?: AuthMode }) {
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [now, setNow] = useState(0);
   const isSignup = mode === 'signup';
+
+  useEffect(() => {
+    document.title = isSignup
+      ? 'Create teacher account · Calcura Classroom'
+      : 'Teacher sign in · Calcura Classroom';
+  }, [isSignup]);
 
   useEffect(() => {
     if (!cooldownUntil) return undefined;
@@ -158,13 +168,21 @@ export function SignInPage({ mode = 'signin' }: { mode?: AuthMode }) {
               inputMode="numeric"
               autoComplete="one-time-code"
               pattern="[0-9]{6}"
-              maxLength={6}
               required
               value={code}
+              aria-invalid={code.length > 6}
+              aria-describedby={
+                code.length > 6 ? 'code-length-error' : undefined
+              }
               onChange={(event) => setCode(normalizeOtp(event.target.value))}
               disabled={busy}
               autoFocus
             />
+            {code.length > 6 && (
+              <p className="form-error" id="code-length-error" role="alert">
+                Enter the six-digit code from your email without extra digits.
+              </p>
+            )}
             <button
               className="button button-primary"
               type="submit"

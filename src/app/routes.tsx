@@ -16,8 +16,14 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/app" replace />} />
-      <Route path="/signin" element={<SignInPage mode="signin" />} />
-      <Route path="/signup" element={<SignInPage mode="signup" />} />
+      <Route
+        path="/signin"
+        element={<SignInPage key="signin" mode="signin" />}
+      />
+      <Route
+        path="/signup"
+        element={<SignInPage key="signup" mode="signup" />}
+      />
       <Route element={<RequireSession />}>
         <Route element={<WorkspaceProvider />}>
           <Route path="/app" element={<TeacherLayout />}>
