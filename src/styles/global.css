@@ -258,6 +258,7 @@ select[aria-invalid='true'] {
     .rename-form,
     .assignment-form,
     .practice-block-fields,
+    .parameter-editor-fields,
     .assignment-generation-fields,
     .dashboard-filter
   )
@@ -278,6 +279,7 @@ select[aria-invalid='true'] {
     .rename-form,
     .assignment-form,
     .practice-block-fields,
+    .parameter-editor-fields,
     .assignment-generation-fields,
     .dashboard-filter
   )
@@ -290,6 +292,7 @@ select[aria-invalid='true'] {
     .rename-form,
     .assignment-form,
     .practice-block-fields,
+    .parameter-editor-fields,
     .assignment-generation-fields,
     .dashboard-filter
   )
@@ -305,6 +308,7 @@ select[aria-invalid='true'] {
     .rename-form,
     .assignment-form,
     .practice-block-fields,
+    .parameter-editor-fields,
     .assignment-generation-fields
   )
   input:disabled,
@@ -314,6 +318,7 @@ select[aria-invalid='true'] {
     .rename-form,
     .assignment-form,
     .practice-block-fields,
+    .parameter-editor-fields,
     .assignment-generation-fields
   )
   select:disabled {
@@ -1300,6 +1305,7 @@ select[aria-invalid='true'] {
 }
 .assignment-form label,
 .practice-block-fields label,
+.parameter-editor-fields label,
 .assignment-generation-fields label {
   display: grid;
   gap: 7px;
@@ -1554,7 +1560,12 @@ select[aria-invalid='true'] {
 }
 .practice-block-fields {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 140px;
+  grid-template-columns: minmax(140px, 180px) minmax(0, 1fr) 110px;
+  gap: var(--space-3);
+}
+.parameter-editor-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: var(--space-3);
 }
 .practice-block-actions {
@@ -2087,6 +2098,7 @@ select[aria-invalid='true'] {
       .rename-form,
       .assignment-form,
       .practice-block-fields,
+      .parameter-editor-fields,
       .assignment-generation-fields,
       .dashboard-filter
     )
@@ -2278,6 +2290,15 @@ select[aria-invalid='true'] {
   }
 }
 
+@media (max-width: 640px) {
+  .practice-block-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .practice-block-fields input[type='number'] {
+    max-width: 120px;
+  }
+}
+
 /* Complete Calcura gameplay needs a real viewport; the inline card is its entry. */
 .problem-preview-dialog {
   width: min(100vw, 1000px);
@@ -2289,20 +2310,55 @@ select[aria-invalid='true'] {
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
+  display: none;
+  flex-direction: column;
+}
+.problem-preview-dialog[open] {
+  display: flex;
 }
 .problem-preview-dialog::backdrop {
   background: rgb(0 0 0 / 35%);
 }
 .problem-preview-dialog-heading {
-  height: 44px;
+  min-height: 48px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: 6px var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+.problem-preview-dialog-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.problem-preview-dialog-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.problem-preview-status {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 var(--space-4);
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 10px var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-alt);
+  font-size: 0.875rem;
+}
+.problem-preview-status.is-error {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 .problem-preview-dialog iframe {
   width: 100%;
-  height: calc(100dvh - 46px);
+  flex: 1 1 auto;
   min-height: 0;
   border: 0;
 }

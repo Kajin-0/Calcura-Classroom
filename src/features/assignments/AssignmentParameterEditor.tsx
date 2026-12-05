@@ -18,13 +18,18 @@ export function AssignmentParameterEditor({
   onPreview,
   onCancel,
   onDraftChange,
+  onDirtyChange,
 }: {
   item: AssignmentItemSummary;
   slot: AssignmentProblemSlot;
-  onSaved: (slot: AssignmentProblemSlot) => void;
+  onSaved: (
+    slot: AssignmentProblemSlot,
+    reason?: 'configured' | 'replaced',
+  ) => void;
   onPreview: (configuration: AssignmentConfiguration) => void;
   onCancel: () => void;
   onDraftChange: (configuration: AssignmentConfiguration | null) => void;
+  onDirtyChange?: (dirty: boolean) => void;
 }) {
   const variants = assignmentParameterCatalog.variants.filter((v) =>
     v.bindings.some(
@@ -52,6 +57,15 @@ export function AssignmentParameterEditor({
     [pending, setPending] = useState(false),
     [error, setError] = useState(''),
     [replace, setReplace] = useState(false);
+  const initialSerialized = JSON.stringify(initial);
+  const draftSerialized = JSON.stringify(draft);
+  const isDirty = draftSerialized !== initialSerialized;
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+    return () => {
+      onDirtyChange?.(false);
+    };
+  }, [isDirty, onDirtyChange]);
   useEffect(() => {
     onDraftChange(
       draft &&
@@ -100,7 +114,7 @@ export function AssignmentParameterEditor({
     setError('');
     const result = await configureAssignmentQuestion(item, slot, draft);
     setPending(false);
-    if (result.ok) onSaved(result.value);
+    if (result.ok) onSaved(result.value, 'configured');
     else setError(result.error.message);
   };
   return (
@@ -135,7 +149,7 @@ export function AssignmentParameterEditor({
           ))}
         </select>
       </label>
-      <div className="practice-block-fields">
+      <div className="parameter-editor-fields">
         {variant.fields
           .filter((f) => f.values.length > 1)
           .map((f) => (
@@ -249,7 +263,7 @@ export function AssignmentParameterEditor({
                 setPending(true);
                 const result = await replaceConfiguredQuestion(slot);
                 setPending(false);
-                if (result.ok) onSaved(result.value);
+                if (result.ok) onSaved(result.value, 'replaced');
                 else setError(result.error.message);
               })()
             }

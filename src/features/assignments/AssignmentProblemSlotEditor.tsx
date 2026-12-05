@@ -4,7 +4,7 @@ import {
   assignmentParameterCatalog,
   type AssignmentConfiguration,
 } from '../../contracts/assignmentParameters';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useReorderMotion } from '../../lib/ui/useReorderMotion';
 import {
   resolveCalcuraPreviewTarget,
@@ -79,6 +79,7 @@ export function AssignmentProblemSlotEditor({
   onItemConfigured?: () => void;
 }) {
   const [editingParameters, setEditingParameters] = useState(false);
+  const [parameterDraftDirty, setParameterDraftDirty] = useState(false);
   const parameterButtonRef = useRef<HTMLButtonElement | null>(null);
   const wasEditingParameters = useRef(false);
   useEffect(() => {
@@ -86,18 +87,37 @@ export function AssignmentProblemSlotEditor({
       parameterButtonRef.current?.focus({ preventScroll: true });
     wasEditingParameters.current = editingParameters;
   }, [editingParameters]);
-  const [previewConfiguration, setPreviewConfiguration] =
-    useState<AssignmentConfiguration | null>(null);
+  const [previewConfigurationState, setPreviewConfigurationState] = useState<{
+    slotId: string;
+    configuration: AssignmentConfiguration;
+  } | null>(null);
+  const selectedSlotIdRef = useRef('');
+  const handleParameterDraftChange = useCallback(
+    (configuration: AssignmentConfiguration | null) => {
+      const slotId = selectedSlotIdRef.current;
+      setPreviewConfigurationState((current) => {
+        if (!configuration || !slotId) return current === null ? current : null;
+        if (
+          current &&
+          current.slotId === slotId &&
+          JSON.stringify(current.configuration) ===
+            JSON.stringify(configuration)
+        ) {
+          return current;
+        }
+        return { slotId, configuration };
+      });
+    },
+    [],
+  );
+  const handleParameterDirtyChange = useCallback((dirty: boolean) => {
+    setParameterDraftDirty((current) => (current === dirty ? current : dirty));
+  }, []);
   const [view, setView] = useState<'student' | 'answer-key'>('student');
-  const protocolVersion: 2 | 3 =
-    item.generation_revision === 'm2.2' ||
-    previewConfiguration ||
-    view === 'answer-key'
-      ? 3
-      : 2;
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [dialogOpen, setDialogOpen] = useState(previewOnly);
+  const [previewNonce, setPreviewNonce] = useState(0);
   useEffect(() => {
     const dialog = dialogRef.current;
     if (dialogOpen && dialog && !dialog.open) {
@@ -107,6 +127,14 @@ export function AssignmentProblemSlotEditor({
   }, [dialogOpen]);
   const activeRequestId = useRef('');
   const previewReadyRef = useRef(false);
+  const previewTimeoutRef = useRef<number | null>(null);
+  const clearPreviewTimeout = () => {
+    if (previewTimeoutRef.current !== null) {
+      window.clearTimeout(previewTimeoutRef.current);
+      previewTimeoutRef.current = null;
+    }
+  };
+  useEffect(() => () => clearPreviewTimeout(), []);
   const previewTarget = resolveCalcuraPreviewTarget({
     VITE_CALCURA_APP_URL: import.meta.env.VITE_CALCURA_APP_URL,
     VITE_CALCURA_APP_ORIGIN: import.meta.env.VITE_CALCURA_APP_ORIGIN,
@@ -115,9 +143,12 @@ export function AssignmentProblemSlotEditor({
   const [selectedSlotId, setSelectedSlotId] = useState(slots[0]?.id ?? '');
   const [previewReady, setPreviewReady] = useState(false);
   const [previewState, setPreviewState] = useState<
-    'connecting' | 'rendering' | 'ready' | 'unavailable' | 'error'
-  >(origin ? 'connecting' : 'unavailable');
-  const [pendingSlotId, setPendingSlotId] = useState<string | null>(null);
+    'idle' | 'connecting' | 'rendering' | 'ready' | 'unavailable' | 'error'
+  >(origin ? (previewOnly ? 'connecting' : 'idle') : 'unavailable');
+  const [pendingAction, setPendingAction] = useState<{
+    slotId: string;
+    kind: 'regenerate' | 'lock' | 'move';
+  } | null>(null);
   const [bulkPending, setBulkPending] = useState(false);
   const [confirmBulk, setConfirmBulk] = useState(false);
   const [feedback, setFeedback] = useState('');
@@ -149,10 +180,23 @@ export function AssignmentProblemSlotEditor({
   )
     ? selectedSlotId
     : (sortedSlots[0]?.id ?? '');
+  useEffect(() => {
+    selectedSlotIdRef.current = effectiveSelectedSlotId;
+  }, [effectiveSelectedSlotId]);
   const selectedIndex = sortedSlots.findIndex(
     (slot) => slot.id === effectiveSelectedSlotId,
   );
   const selectedSlot = selectedIndex >= 0 ? sortedSlots[selectedIndex] : null;
+  const previewConfiguration =
+    selectedSlot && previewConfigurationState?.slotId === selectedSlot.id
+      ? previewConfigurationState.configuration
+      : null;
+  const protocolVersion: 2 | 3 =
+    item.generation_revision === 'm2.2' ||
+    previewConfiguration ||
+    view === 'answer-key'
+      ? 3
+      : 2;
   const previewUrl = previewTarget?.appUrl ?? null;
   const previewIntent = useMemo<PreviewIntent | null>(() => {
     if (!selectedSlot) return null;
@@ -210,6 +254,7 @@ export function AssignmentProblemSlotEditor({
   useEffect(() => {
     const onMessage = (event: MessageEvent<unknown>) => {
       if (
+        !dialogOpen ||
         !origin ||
         event.origin !== origin ||
         event.source !== iframeRef.current?.contentWindow ||
@@ -224,6 +269,7 @@ export function AssignmentProblemSlotEditor({
           ? isCompatibleAuthoringPreviewReady(event.data)
           : isCompatibleCalcuraPreviewReady(event.data)
       ) {
+        clearPreviewTimeout();
         previewReadyRef.current = true;
         setPreviewReady(true);
         setPreviewState('rendering');
@@ -236,24 +282,26 @@ export function AssignmentProblemSlotEditor({
         Object.keys(event.data).length === 3 &&
         replyType === 'calcura-classroom-problem-preview-rendered'
       ) {
+        clearPreviewTimeout();
         setPreviewState('ready');
       } else if (
         requestId === activeRequestId.current &&
         Object.keys(event.data).length === 3 &&
         replyType === 'calcura-classroom-problem-preview-error'
       ) {
+        clearPreviewTimeout();
         setPreviewState('error');
       }
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [origin, protocolVersion]);
+  }, [dialogOpen, origin, protocolVersion]);
 
   useEffect(() => {
-    if (!previewReady || !previewIntent || !origin) return;
+    if (!dialogOpen || !previewReady || !previewIntent || !origin) return;
     activeRequestId.current = previewIntent.requestId;
     iframeRef.current?.contentWindow?.postMessage(previewIntent, origin);
-  }, [previewReady, previewIntent, origin]);
+  }, [dialogOpen, previewReady, previewIntent, origin]);
 
   const updateSlot = (updated: AssignmentProblemSlot) => {
     onSlotsChange(
@@ -264,29 +312,29 @@ export function AssignmentProblemSlotEditor({
   };
 
   const regenerate = async (slot: AssignmentProblemSlot) => {
-    if (pendingSlotId || bulkPending || slot.locked) return;
-    setPendingSlotId(slot.id);
+    if (pendingAction || bulkPending || slot.locked) return;
+    setPendingAction({ slotId: slot.id, kind: 'regenerate' });
     setFeedback('');
     setFeedbackIsError(false);
     const result = await regenerateAssignmentProblemSlot(slot.id);
-    setPendingSlotId(null);
+    setPendingAction(null);
     if (!result.ok) {
       setFeedbackIsError(true);
       setFeedback(result.error.message);
       return;
     }
-    setPreviewState('rendering');
+    if (dialogOpen) setPreviewState('rendering');
     updateSlot(result.value);
     setFeedback(`Problem ${slot.position + 1} regenerated.`);
   };
 
   const toggleLock = async (slot: AssignmentProblemSlot) => {
-    if (pendingSlotId || bulkPending) return;
-    setPendingSlotId(slot.id);
+    if (pendingAction || bulkPending) return;
+    setPendingAction({ slotId: slot.id, kind: 'lock' });
     setFeedback('');
     setFeedbackIsError(false);
     const result = await setAssignmentProblemSlotLocked(slot.id, !slot.locked);
-    setPendingSlotId(null);
+    setPendingAction(null);
     if (!result.ok) {
       setFeedbackIsError(true);
       setFeedback(result.error.message);
@@ -303,7 +351,7 @@ export function AssignmentProblemSlotEditor({
     if (
       target < 0 ||
       target >= sortedSlots.length ||
-      pendingSlotId ||
+      pendingAction ||
       bulkPending
     )
       return;
@@ -313,20 +361,23 @@ export function AssignmentProblemSlotEditor({
     if (!currentSlot || !targetSlot) return;
     reordered[index] = targetSlot;
     reordered[target] = currentSlot;
-    setPendingSlotId(sortedSlots[index]?.id ?? 'reorder');
+    setPendingAction({
+      slotId: sortedSlots[index]?.id ?? 'reorder',
+      kind: 'move',
+    });
     setFeedback('');
     setFeedbackIsError(false);
     const result = await reorderAssignmentProblemSlots(
       item.id,
       reordered.map((slot) => slot.id),
     );
-    setPendingSlotId(null);
+    setPendingAction(null);
     if (!result.ok) {
       setFeedbackIsError(true);
       setFeedback(result.error.message);
       return;
     }
-    setPreviewState('rendering');
+    if (dialogOpen) setPreviewState('rendering');
     const byId = new Map(slots.map((slot) => [slot.id, slot]));
     onSlotsChange(
       result.value.map((slot) => ({ ...byId.get(slot.id), ...slot })),
@@ -335,7 +386,7 @@ export function AssignmentProblemSlotEditor({
   };
 
   const regenerateUnlocked = async () => {
-    if (pendingSlotId || bulkPending) return;
+    if (pendingAction || bulkPending) return;
     setBulkPending(true);
     setConfirmBulk(false);
     setFeedback('');
@@ -347,12 +398,25 @@ export function AssignmentProblemSlotEditor({
       setFeedback(result.error.message);
       return;
     }
-    setPreviewState('rendering');
+    if (dialogOpen) setPreviewState('rendering');
     const seedsById = new Map(result.value.map((slot) => [slot.id, slot]));
     onSlotsChange(slots.map((slot) => seedsById.get(slot.id) ?? slot));
     setFeedback(
       `${result.value.length} unlocked problem${result.value.length === 1 ? '' : 's'} regenerated.`,
     );
+  };
+
+  const openPreviewDialog = (nextView: 'student' | 'answer-key') => {
+    setView(nextView);
+    if (!dialogOpen) {
+      clearPreviewTimeout();
+      previewReadyRef.current = false;
+      setPreviewReady(false);
+      setPreviewState(origin ? 'connecting' : 'unavailable');
+      setDialogOpen(true);
+    } else if (previewReady) {
+      setPreviewState('rendering');
+    }
   };
 
   const showWorkedAnswers = async () => {
@@ -365,8 +429,30 @@ export function AssignmentProblemSlotEditor({
       return;
     }
     setFeedbackIsError(false);
-    setView('answer-key');
-    setDialogOpen(true);
+    openPreviewDialog('answer-key');
+  };
+
+  const selectSlot = (nextSlotId: string, resetView = false) => {
+    if (nextSlotId === effectiveSelectedSlotId) return;
+    if (editingParameters && parameterDraftDirty) {
+      setFeedbackIsError(true);
+      setFeedback(
+        'Save or cancel your edited mathematical parameters before switching problems.',
+      );
+      return;
+    }
+    clearPreviewTimeout();
+    activeRequestId.current = '';
+    setFeedback('');
+    setFeedbackIsError(false);
+    setSelectedSlotId(nextSlotId);
+    setEditingParameters(false);
+    setParameterDraftDirty(false);
+    setPreviewConfigurationState(null);
+    if (resetView) setView('student');
+    if (dialogOpen) {
+      setPreviewState(previewReady ? 'rendering' : 'connecting');
+    }
   };
 
   return (
@@ -390,7 +476,7 @@ export function AssignmentProblemSlotEditor({
             onClick={() => setConfirmBulk(true)}
             disabled={
               bulkPending ||
-              pendingSlotId !== null ||
+              pendingAction !== null ||
               !sortedSlots.some((slot) => !slot.locked && !slot.configuration)
             }
           >
@@ -444,13 +530,7 @@ export function AssignmentProblemSlotEditor({
                 type="button"
                 aria-pressed={slot.id === effectiveSelectedSlotId}
                 aria-label={`Problem ${index + 1}, ${slot.locked ? 'locked' : 'unlocked'}`}
-                onClick={() => {
-                  setPreviewState('rendering');
-                  setSelectedSlotId(slot.id);
-                  setEditingParameters(false);
-                  setPreviewConfiguration(null);
-                  setView('student');
-                }}
+                onClick={() => selectSlot(slot.id, true)}
               >
                 <span>Problem {index + 1}</span>
                 <span
@@ -468,26 +548,36 @@ export function AssignmentProblemSlotEditor({
                     disabled={
                       slot.locked ||
                       !!slot.configuration ||
-                      pendingSlotId !== null ||
+                      pendingAction !== null ||
                       bulkPending
                     }
                     onClick={() => void regenerate(slot)}
                   >
-                    {pendingSlotId === slot.id ? 'Regenerating…' : 'Regenerate'}
+                    {pendingAction?.slotId === slot.id &&
+                    pendingAction.kind === 'regenerate'
+                      ? 'Regenerating…'
+                      : 'Regenerate'}
                   </button>
                   <button
                     className="inline-link"
                     type="button"
-                    disabled={pendingSlotId !== null || bulkPending}
+                    disabled={pendingAction !== null || bulkPending}
                     onClick={() => void toggleLock(slot)}
                   >
-                    {slot.locked ? 'Unlock' : 'Lock'}
+                    {pendingAction?.slotId === slot.id &&
+                    pendingAction.kind === 'lock'
+                      ? slot.locked
+                        ? 'Unlocking…'
+                        : 'Locking…'
+                      : slot.locked
+                        ? 'Unlock'
+                        : 'Lock'}
                   </button>
                   <button
                     className="inline-link"
                     type="button"
                     disabled={
-                      index === 0 || pendingSlotId !== null || bulkPending
+                      index === 0 || pendingAction !== null || bulkPending
                     }
                     onClick={() => void moveSlot(index, -1)}
                   >
@@ -498,7 +588,7 @@ export function AssignmentProblemSlotEditor({
                     type="button"
                     disabled={
                       index === sortedSlots.length - 1 ||
-                      pendingSlotId !== null ||
+                      pendingAction !== null ||
                       bulkPending
                     }
                     onClick={() => void moveSlot(index, 1)}
@@ -529,7 +619,7 @@ export function AssignmentProblemSlotEditor({
                 type="button"
                 className="button button-secondary"
                 disabled={
-                  selectedSlot.locked || pendingSlotId !== null || bulkPending
+                  selectedSlot.locked || pendingAction !== null || bulkPending
                 }
                 ref={parameterButtonRef}
                 onClick={() => setEditingParameters(true)}
@@ -542,23 +632,33 @@ export function AssignmentProblemSlotEditor({
               key={`${selectedSlot.id}:${selectedSlot.updated_at}`}
               item={item}
               slot={selectedSlot}
-              onDraftChange={setPreviewConfiguration}
-              onSaved={(updated) => {
+              onDirtyChange={handleParameterDirtyChange}
+              onDraftChange={handleParameterDraftChange}
+              onSaved={(updated, reason) => {
                 updateSlot(updated);
                 if (updated.configuration) onItemConfigured?.();
                 setEditingParameters(false);
-                setPreviewConfiguration(null);
+                setParameterDraftDirty(false);
+                setPreviewConfigurationState(null);
                 setView('student');
-                setFeedback('Question configuration saved.');
+                setFeedbackIsError(false);
+                setFeedback(
+                  reason === 'replaced'
+                    ? 'Saved parameters removed. Replaced with a generated question.'
+                    : 'Question configuration saved.',
+                );
               }}
               onPreview={(configuration) => {
-                setPreviewConfiguration(configuration);
-                setView('student');
-                setDialogOpen(true);
+                setPreviewConfigurationState({
+                  slotId: selectedSlot.id,
+                  configuration,
+                });
+                openPreviewDialog('student');
               }}
               onCancel={() => {
                 setEditingParameters(false);
-                setPreviewConfiguration(null);
+                setParameterDraftDirty(false);
+                setPreviewConfigurationState(null);
                 setView('student');
               }}
             />
@@ -591,53 +691,36 @@ export function AssignmentProblemSlotEditor({
                 className="button button-secondary"
                 type="button"
                 disabled={editingParameters && !previewConfiguration}
-                onClick={() => {
-                  setView('student');
-                  setDialogOpen(true);
-                }}
+                onClick={() => openPreviewDialog('student')}
               >
                 Open student view
               </button>
               <dialog
                 ref={dialogRef}
                 className="problem-preview-dialog"
-                aria-label="Student question preview"
+                aria-label={
+                  view === 'answer-key'
+                    ? 'Worked answers preview'
+                    : 'Student question preview'
+                }
                 onClose={() => {
+                  clearPreviewTimeout();
+                  activeRequestId.current = '';
                   setDialogOpen(false);
                   previewReadyRef.current = false;
                   setPreviewReady(false);
-                  setPreviewState('connecting');
+                  setPreviewState(origin ? 'idle' : 'unavailable');
                   if (previewOnly) onPreviewClose?.();
                 }}
               >
                 <header className="problem-preview-dialog-heading">
-                  <div>
+                  <div className="problem-preview-dialog-title">
                     <strong>
-                      {allowAnswerKey ? (
-                        <button
-                          type="button"
-                          className="inline-link"
-                          aria-label={
-                            view === 'student'
-                              ? 'Show worked answers'
-                              : 'Show student view'
-                          }
-                          disabled={editingParameters && !previewConfiguration}
-                          onClick={() => {
-                            if (view === 'student') void showWorkedAnswers();
-                            else setView('student');
-                          }}
-                        >
-                          {view === 'student'
-                            ? 'Worked answers'
-                            : 'Student view'}
-                        </button>
-                      ) : (
-                        'Student preview'
-                      )}{' '}
+                      {view === 'answer-key'
+                        ? 'Worked answers'
+                        : 'Student view'}{' '}
                       · {selectedIndex + 1}/{sortedSlots.length}
                     </strong>
-                    <br />
                     <small>
                       {item.generation_spec_version != null &&
                       (item.variant_policy === 'same_for_all' ||
@@ -647,48 +730,138 @@ export function AssignmentProblemSlotEditor({
                         : 'Representative variant'}
                     </small>
                   </div>
-                  <div className="problem-preview-navigation">
+                  <div className="problem-preview-dialog-controls">
+                    {allowAnswerKey && (
+                      <button
+                        type="button"
+                        className="inline-link"
+                        aria-label={
+                          view === 'student'
+                            ? 'Show worked answers'
+                            : 'Show student view'
+                        }
+                        disabled={editingParameters && !previewConfiguration}
+                        onClick={() => {
+                          if (view === 'student') void showWorkedAnswers();
+                          else openPreviewDialog('student');
+                        }}
+                      >
+                        {view === 'student'
+                          ? 'Show worked answers'
+                          : 'Show student view'}
+                      </button>
+                    )}
+                    <div className="problem-preview-navigation">
+                      <button
+                        className="inline-link"
+                        type="button"
+                        aria-label="Previous preview question"
+                        title={
+                          editingParameters && parameterDraftDirty
+                            ? 'Save or cancel parameter edits before switching problems'
+                            : undefined
+                        }
+                        disabled={
+                          selectedIndex <= 0 ||
+                          (editingParameters && parameterDraftDirty)
+                        }
+                        onClick={() =>
+                          selectSlot(sortedSlots[selectedIndex - 1]!.id)
+                        }
+                      >
+                        ←
+                      </button>
+                      <button
+                        className="inline-link"
+                        type="button"
+                        aria-label="Next preview question"
+                        title={
+                          editingParameters && parameterDraftDirty
+                            ? 'Save or cancel parameter edits before switching problems'
+                            : undefined
+                        }
+                        disabled={
+                          selectedIndex >= sortedSlots.length - 1 ||
+                          (editingParameters && parameterDraftDirty)
+                        }
+                        onClick={() =>
+                          selectSlot(sortedSlots[selectedIndex + 1]!.id)
+                        }
+                      >
+                        →
+                      </button>
+                    </div>
                     <button
                       className="inline-link"
                       type="button"
-                      aria-label="Previous preview question"
-                      disabled={selectedIndex <= 0}
-                      onClick={() => {
-                        setPreviewState('rendering');
-                        setSelectedSlotId(sortedSlots[selectedIndex - 1]!.id);
-                      }}
+                      aria-label="Close student view"
+                      onClick={() => dialogRef.current?.close()}
                     >
-                      ←
-                    </button>
-                    <button
-                      className="inline-link"
-                      type="button"
-                      aria-label="Next preview question"
-                      disabled={selectedIndex >= sortedSlots.length - 1}
-                      onClick={() => {
-                        setPreviewState('rendering');
-                        setSelectedSlotId(sortedSlots[selectedIndex + 1]!.id);
-                      }}
-                    >
-                      →
+                      Close
                     </button>
                   </div>
-                  <button
-                    className="inline-link"
-                    type="button"
-                    aria-label="Close student view"
-                    onClick={() => dialogRef.current?.close()}
-                  >
-                    Close
-                  </button>
                 </header>
+                {dialogOpen &&
+                  (previewState === 'connecting' ||
+                  previewState === 'rendering' ? (
+                    <div className="problem-preview-status" role="status">
+                      <span>Connecting to Calcura preview…</span>
+                    </div>
+                  ) : previewState === 'unavailable' ? (
+                    <div
+                      className="problem-preview-status is-error"
+                      role="alert"
+                    >
+                      <span>
+                        Calcura preview is unavailable. Problem controls remain
+                        available.
+                      </span>
+                      <button
+                        type="button"
+                        className="inline-link"
+                        onClick={() => {
+                          clearPreviewTimeout();
+                          previewReadyRef.current = false;
+                          setPreviewReady(false);
+                          setPreviewState('connecting');
+                          setPreviewNonce((n) => n + 1);
+                        }}
+                      >
+                        Retry preview
+                      </button>
+                    </div>
+                  ) : previewState === 'error' ? (
+                    <div
+                      className="problem-preview-status is-error"
+                      role="alert"
+                    >
+                      <span>
+                        Calcura could not generate this preview. Try selecting
+                        the problem again.
+                      </span>
+                      <button
+                        type="button"
+                        className="inline-link"
+                        onClick={() => {
+                          clearPreviewTimeout();
+                          previewReadyRef.current = false;
+                          setPreviewReady(false);
+                          setPreviewState('connecting');
+                          setPreviewNonce((n) => n + 1);
+                        }}
+                      >
+                        Retry preview
+                      </button>
+                    </div>
+                  ) : null)}
                 {dialogOpen && (
                   <iframe
-                    key={protocolVersion}
+                    key={`${protocolVersion}:${previewNonce}`}
                     ref={iframeRef}
                     title={`Calcura preview for problem ${selectedIndex + 1}`}
                     src={previewUrl}
                     onLoad={() => {
+                      clearPreviewTimeout();
                       previewReadyRef.current = false;
                       setPreviewReady(false);
                       const targetOrigin = origin;
@@ -701,29 +874,21 @@ export function AssignmentProblemSlotEditor({
                         },
                         targetOrigin,
                       );
-                      window.setTimeout(() => {
+                      previewTimeoutRef.current = window.setTimeout(() => {
+                        previewTimeoutRef.current = null;
                         if (!previewReadyRef.current)
                           setPreviewState('unavailable');
                       }, 6000);
                     }}
-                    onError={() => setPreviewState('unavailable')}
+                    onError={() => {
+                      clearPreviewTimeout();
+                      setPreviewState('unavailable');
+                    }}
                   />
                 )}
               </dialog>
             </>
           )}
-          {previewState === 'connecting' || previewState === 'rendering' ? (
-            <p role="status">Connecting to Calcura preview…</p>
-          ) : previewState === 'unavailable' ? (
-            <p role="alert">
-              Calcura preview is unavailable. Problem controls remain available.
-            </p>
-          ) : previewState === 'error' ? (
-            <p role="alert">
-              Calcura could not generate this preview. Try selecting the problem
-              again.
-            </p>
-          ) : null}
         </section>
       </div>
       {feedback ? (

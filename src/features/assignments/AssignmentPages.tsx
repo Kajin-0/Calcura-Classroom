@@ -1294,8 +1294,9 @@ function AssignmentBuilder({
                 </label>
               </div>
               <p className="field-hint">
-                Calcura generates one reproducible Guided problem for each
-                assigned position.
+                Calcura generates one reproducible{' '}
+                {practiceMode === 'freeplay' ? 'Free Play' : 'Guided'} problem
+                for each assigned position.
               </p>
             </details>
             <div className="practice-block-actions">
@@ -1357,11 +1358,25 @@ function AssignmentBuilder({
             ) : null}
           </form>
         )}
-        {problemSlotLoadError && canCustomizeProblems ? (
-          <p className="form-error" role="alert">
-            Individual problem settings could not be loaded. Reload this draft
-            to try again.
-          </p>
+        {problemSlotLoadError ? (
+          <div className="inline-state" role="alert">
+            <p className="form-error">
+              {canCustomizeProblems
+                ? 'Individual problem settings could not be loaded.'
+                : 'Problem preview settings could not be loaded.'}{' '}
+              Try again or reload this assignment.
+            </p>
+            <button
+              className="text-button"
+              type="button"
+              onClick={() => {
+                setProblemSlotLoadError(false);
+                void loadItems();
+              }}
+            >
+              Retry
+            </button>
+          </div>
         ) : null}
         {loadingItems ? (
           <p className="list-status" role="status">
@@ -1465,9 +1480,8 @@ function AssignmentBuilder({
         {assignment.status === 'draft' ? (
           <div className="lifecycle-actions">
             <p className="muted-copy">
-              Publishing freezes the practice blocks. Students can access this
-              assignment when the Classroom schema is deployed and the Calcura
-              Classroom feature is enabled.
+              Publishing freezes the practice blocks. Students enrolled in this
+              class can open published assignments in Calcura.
             </p>
             <button
               className="button button-primary"

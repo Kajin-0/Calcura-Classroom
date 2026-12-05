@@ -224,7 +224,6 @@ export function ClassAssignmentsSection({
       className="detail-section assignments-section"
       aria-labelledby="assignments-title"
     >
-      {active && <AssignmentTemplateLibrary classId={classId} />}
       <div className="section-heading">
         <div>
           <h2 id="assignments-title">Assignments</h2>
@@ -238,6 +237,7 @@ export function ClassAssignmentsSection({
           </Link>
         )}
       </div>
+      {active && <AssignmentTemplateLibrary classId={classId} />}
 
       {loading ? (
         <LoadingState label="Loading assignments…" />
