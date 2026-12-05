@@ -37,7 +37,7 @@ function SignInForm({ mode }: { mode: AuthMode }) {
   useEffect(() => {
     document.title = isSignup
       ? 'Create teacher account · Calcura Classroom'
-      : 'Teacher sign in · Calcura Classroom';
+      : 'Calcura Classroom';
   }, [isSignup]);
 
   useEffect(() => {

@@ -45,6 +45,12 @@
   margin: 0 0 var(--space-4);
 }
 
+/* ---------- Dashboard vertical rhythm ---------- */
+.dashboard-loaded {
+  display: grid;
+  gap: var(--space-5);
+}
+
 /* ---------- KPI tiles ---------- */
 .dashboard-kpis {
   display: grid;
@@ -704,15 +710,17 @@
   font-size: 0.8125rem;
   font-weight: 600;
 }
-.dashboard-filter select {
+.dashboard-page .dashboard-loaded .dashboard-filter select {
   width: auto;
   max-width: 240px;
   min-height: 40px;
   padding: 7px 36px 7px 12px;
   appearance: none;
-  background: var(--color-surface)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234f607a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
-    no-repeat right 12px center / 14px;
+  background-color: var(--color-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234f607a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 14px;
   color: var(--color-ink);
   font-weight: 500;
 }
@@ -750,7 +758,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-5);
-  margin-top: var(--space-4);
+  margin-top: 0;
   padding: var(--space-8);
   border: 1px solid var(--color-accent-border);
   border-radius: var(--radius-panel);

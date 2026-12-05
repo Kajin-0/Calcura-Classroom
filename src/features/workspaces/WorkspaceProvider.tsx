@@ -10,7 +10,7 @@ import {
   type WorkspaceSummary,
 } from './workspaceService';
 import { WorkspaceContext } from './WorkspaceContext';
-import { useWorkspaceEntitlementLoader } from './entitlements/useWorkspaceEntitlement';
+import { useWorkspaceEntitlementLoader } from './entitlements/useWorkspaceEntitlementLoader';
 
 function requestPersonalWorkspace(): Promise<ServiceResult<WorkspaceSummary>> {
   return ensurePersonalWorkspace().catch((error: unknown) => ({

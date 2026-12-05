@@ -592,6 +592,30 @@ export function DashboardPage() {
         </div>
       ) : (
         <div className="dashboard-loaded">
+          {summary.activeClasses === 0 && !classId && (
+            <div className="dashboard-first-class">
+              <span className="dashboard-state-icon" aria-hidden="true">
+                <BookIcon size={26} />
+              </span>
+              <div>
+                <p className="dashboard-overline">Getting started</p>
+                <h2>No classes yet</h2>
+                <p>
+                  Create a class to invite students and begin assigning Calcura
+                  practice.
+                </p>
+              </div>
+              {!formOpen && (
+                <button
+                  className="button button-primary"
+                  type="button"
+                  onClick={() => setFormOpen(true)}
+                >
+                  Create your first class
+                </button>
+              )}
+            </div>
+          )}
           <label className="dashboard-filter">
             View class
             <select
@@ -669,7 +693,10 @@ export function DashboardPage() {
                 </strong>
                 <span className="dashboard-kpi-note">
                   {summary.studentsCompleted} of{' '}
-                  {summary.studentAssignmentOpportunities} student assignments
+                  {countLabel(
+                    summary.studentAssignmentOpportunities,
+                    'student assignment',
+                  )}
                 </span>
               </dd>
             </div>
@@ -680,8 +707,9 @@ export function DashboardPage() {
           >
             <h2 id="attention-title">Needs attention</h2>
             <p className="muted-copy">
-              Due dates use {Intl.DateTimeFormat().resolvedOptions().timeZone}.
-              No recorded results does not mean work has not begun.
+              Due dates display in your local timezone (
+              {Intl.DateTimeFormat().resolvedOptions().timeZone}). No recorded
+              results does not mean work has not begun.
             </p>
             <ul className="dashboard-attention-list">
               {dashboard.assignments
@@ -704,8 +732,12 @@ export function DashboardPage() {
                         a.totalProblemCount * a.studentsEnrolled,
                         a.dueAt,
                       )}{' '}
-                      · {a.studentsEnrolled - a.studentsCompleted} incomplete
-                      student assignments · {formatDueAt(a.dueAt)}
+                      ·{' '}
+                      {countLabel(
+                        a.studentsEnrolled - a.studentsCompleted,
+                        'incomplete student assignment',
+                      )}{' '}
+                      · {formatDueAt(a.dueAt)}
                     </span>
                   </li>
                 ))}
@@ -726,8 +758,11 @@ export function DashboardPage() {
               ) && <p>No outstanding coursework or drafts.</p>}
           </section>
           <p className="muted-copy">
-            {dashboard.enrollments} active enrollments ·{' '}
-            {dashboard.outstandingProblems} outstanding assigned problems
+            {countLabel(dashboard.enrollments, 'active enrollment')} ·{' '}
+            {countLabel(
+              dashboard.outstandingProblems,
+              'outstanding assigned problem',
+            )}
           </p>
           <section
             className="dashboard-panel"
@@ -743,7 +778,7 @@ export function DashboardPage() {
                     {m.mode === 'guided' ? 'Guided' : 'Free Play'}
                   </strong>{' '}
                   · {m.correct} correct + {m.surrendered} surrendered /{' '}
-                  {m.results} terminal results ·{' '}
+                  {countLabel(m.results, 'terminal result')} ·{' '}
                   {(m.attempts / m.results).toFixed(1)}{' '}
                   {m.mode === 'guided'
                     ? 'step submissions'
@@ -778,30 +813,7 @@ export function DashboardPage() {
               </div>
             </section>
           )}
-          {summary.activeClasses === 0 ? (
-            <div className="dashboard-first-class">
-              <span className="dashboard-state-icon" aria-hidden="true">
-                <BookIcon size={26} />
-              </span>
-              <div>
-                <p className="dashboard-overline">Getting started</p>
-                <h2>No classes yet</h2>
-                <p>
-                  Create a class to invite students and begin assigning Calcura
-                  practice.
-                </p>
-              </div>
-              {!formOpen && (
-                <button
-                  className="button button-primary"
-                  type="button"
-                  onClick={() => setFormOpen(true)}
-                >
-                  Create your first class
-                </button>
-              )}
-            </div>
-          ) : (
+          {summary.activeClasses === 0 ? null : (
             <>
               <ClassOverview classes={dashboard.classes} />
               <details className="dashboard-panel">

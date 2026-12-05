@@ -10,6 +10,9 @@ import {
 import { courseworkState } from '../dashboard/dashboardReadService';
 import { formatDueAt } from '../assignments/assignmentFormatters';
 
+const countLabel = (count: number, singular: string, plural = `${singular}s`) =>
+  `${count} ${count === 1 ? singular : plural}`;
+
 export function ClassCourseworkPanel({
   classId,
   studentId,
@@ -98,7 +101,10 @@ export function ClassCourseworkPanel({
         <p className="muted-copy">
           Assigned coursework in this class only. Personal practice is private.
         </p>
-        <p>Due dates use {Intl.DateTimeFormat().resolvedOptions().timeZone}.</p>
+        <p>
+          Due dates display in your local timezone (
+          {Intl.DateTimeFormat().resolvedOptions().timeZone}).
+        </p>
         {work.length === 0 ? (
           <p>No assigned coursework.</p>
         ) : (
@@ -166,11 +172,12 @@ export function ClassCourseworkPanel({
                 <strong>{s.name}</strong>
               </Link>
               <span>
-                {s.completed} / {s.assignments} student assignments complete ·{' '}
-                {s.outstanding} outstanding problems ·{' '}
+                {s.completed} /{' '}
+                {countLabel(s.assignments, 'student assignment')} complete ·{' '}
+                {countLabel(s.outstanding, 'outstanding problem')} ·{' '}
                 {s.results === 0
                   ? 'No recorded results'
-                  : `${s.results} recorded results`}
+                  : countLabel(s.results, 'recorded result')}
               </span>
             </li>
           ))}
@@ -182,6 +189,9 @@ export function ClassCourseworkPanel({
 export function ClassStudentPage() {
   const { classId = '', studentId = '' } = useParams();
   const { workspace } = useWorkspace();
+  useEffect(() => {
+    document.title = 'Student coursework · Calcura Classroom';
+  }, []);
   return (
     <section className="workspace-content">
       <Link className="back-link" to={`/app/classes/${classId}`}>

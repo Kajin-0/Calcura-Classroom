@@ -6,6 +6,7 @@ import { WorkspacePlanLabel } from '../features/workspaces/entitlements/Workspac
 import { CalcuraIntegralMark } from '../components/CalcuraMark';
 import { LoadingState } from '../components/LoadingState';
 import {
+  AnalyticsIcon,
   BookIcon,
   CardIcon,
   DashboardIcon,
@@ -47,7 +48,7 @@ export function TeacherLayout() {
             <span>Classes</span>
           </NavLink>
           <NavLink to="/app/analytics">
-            <DashboardIcon />
+            <AnalyticsIcon />
             <span>Analytics</span>
           </NavLink>
           <NavLink to="/app/billing">

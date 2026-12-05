@@ -2082,6 +2082,22 @@ select[aria-invalid='true'] {
   }
 }
 
+@media (max-width: 899px) and (max-height: 460px) {
+  .workspace-header {
+    min-height: 44px;
+    padding: 4px var(--gutter);
+  }
+  .workspace-nav a {
+    flex-direction: row;
+    gap: 6px;
+    min-height: 44px;
+    padding: 4px 8px;
+  }
+  .workspace-body {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom));
+  }
+}
+
 @media (pointer: coarse) {
   .button,
   .inline-link,

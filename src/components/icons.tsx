@@ -39,6 +39,15 @@ export const DashboardIcon = (props: IconProps) => (
   </Icon>
 );
 
+export const AnalyticsIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M4 19.5h16" />
+    <path d="M7.5 16.5v-5" />
+    <path d="M12 16.5v-9" />
+    <path d="M16.5 16.5v-6.5" />
+  </Icon>
+);
+
 export const BookIcon = (props: IconProps) => (
   <Icon {...props}>
     <path d="M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2z" />
