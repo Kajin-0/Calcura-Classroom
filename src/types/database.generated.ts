@@ -243,6 +243,38 @@ export type Database = {
           },
         ];
       };
+      assignment_result_freeplay_work: {
+        Row: {
+          availability: string;
+          created_at: string;
+          result_id: string;
+          schema_version: number;
+          work: Json | null;
+        };
+        Insert: {
+          availability: string;
+          created_at?: string;
+          result_id: string;
+          schema_version?: number;
+          work?: Json | null;
+        };
+        Update: {
+          availability?: string;
+          created_at?: string;
+          result_id?: string;
+          schema_version?: number;
+          work?: Json | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'assignment_result_freeplay_work_result_id_fkey';
+            columns: ['result_id'];
+            isOneToOne: true;
+            referencedRelation: 'assignment_problem_results';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       assignment_templates: {
         Row: {
           blocks: Json;
@@ -714,6 +746,10 @@ export type Database = {
         Args: { p_assignment_id: string };
         Returns: boolean;
       };
+      get_assignment_student_freeplay_work: {
+        Args: { p_assignment_id: string; p_student_user_id: string };
+        Returns: Json;
+      };
       get_assignment_student_progress: {
         Args: { p_assignment_id: string };
         Returns: {
@@ -783,6 +819,13 @@ export type Database = {
           class_name: string;
           enrollment_status: string;
           workspace_id: string;
+        }[];
+      };
+      list_assignment_freeplay_work_availability: {
+        Args: { p_assignment_id: string };
+        Returns: {
+          saved_work_count: number;
+          student_user_id: string;
         }[];
       };
       prepare_assignment_authoring_slots: {
@@ -874,6 +917,29 @@ export type Database = {
           p_client_result_id: string;
           p_client_timestamp_ms: number;
           p_family: string;
+          p_grade_points: number;
+          p_outcome: string;
+          p_problem_ordinal: number;
+          p_schema_version?: number;
+          p_skill_id: string;
+          p_source_difficulty: string;
+          p_step_evidence?: Json;
+          p_surrenders: number;
+          p_technique: string;
+          p_tier: number;
+          p_time_seconds: number;
+          p_variant: string;
+        };
+        Returns: string;
+      };
+      record_assignment_problem_result_v3: {
+        Args: {
+          p_assignment_item_id: string;
+          p_attempts: number;
+          p_client_result_id: string;
+          p_client_timestamp_ms: number;
+          p_family: string;
+          p_freeplay_work?: Json;
           p_grade_points: number;
           p_outcome: string;
           p_problem_ordinal: number;

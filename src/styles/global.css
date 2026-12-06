@@ -2406,3 +2406,186 @@ select[aria-invalid='true'] {
   min-width: 36px;
   min-height: 40px;
 }
+
+/* ---------- Submitted Free Play work dialog ---------- */
+.freeplay-work-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: rgb(0 0 0 / 40%);
+}
+.freeplay-work-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 100%);
+  max-height: min(86vh, 840px);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 22%);
+}
+.freeplay-work-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+.freeplay-work-dialog-header h3 {
+  margin: 2px 0 0;
+}
+.freeplay-work-dialog-body {
+  overflow-y: auto;
+  padding: var(--space-5);
+}
+.freeplay-work-results {
+  display: grid;
+  gap: var(--space-4);
+}
+.freeplay-work-result-card {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-alt);
+}
+.freeplay-work-result-header h4 {
+  margin: 0;
+}
+.freeplay-work-result-header .muted-copy {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+}
+.freeplay-work-sections {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+.freeplay-work-group h5 {
+  margin: 0 0 var(--space-2);
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.freeplay-work-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.freeplay-work-math-item,
+.freeplay-work-substitution-item,
+.freeplay-work-text-item {
+  overflow-x: auto;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+.freeplay-work-sub-line + .freeplay-work-sub-line {
+  margin-top: var(--space-1);
+}
+.freeplay-work-text-note {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.freeplay-work-stack {
+  display: grid;
+  gap: var(--space-3);
+}
+.freeplay-work-di-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+.freeplay-work-di-table th,
+.freeplay-work-di-table td {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: middle;
+}
+.freeplay-work-di-table th {
+  background: var(--color-quiet);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.freeplay-work-di-sign {
+  width: 56px;
+  text-align: center !important;
+  font-weight: 700;
+}
+.freeplay-work-piecewise {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+.freeplay-work-piecewise-lhs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.freeplay-work-piecewise-brace {
+  font-size: 2rem;
+  line-height: 1;
+  font-weight: 300;
+}
+.freeplay-work-piecewise-rows {
+  display: grid;
+  gap: 6px;
+}
+.freeplay-work-piecewise-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.freeplay-work-triangle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+.freeplay-work-triangle-svg {
+  width: 160px;
+  height: auto;
+  flex: 0 0 auto;
+  color: var(--color-ink);
+}
+.freeplay-work-triangle-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-2) var(--space-4);
+  flex: 1 1 220px;
+  margin: 0;
+}
+.freeplay-work-triangle-fields dt {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.freeplay-work-triangle-fields dd {
+  margin: 2px 0 0;
+}

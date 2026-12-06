@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type FormEvent,
   type ReactNode,
@@ -52,6 +53,8 @@ import {
   prepareAssignmentProblemSlots,
   type AssignmentProblemSlot,
 } from './assignmentProblemSlotService';
+import { listAssignmentFreePlayWorkAvailability } from './freePlayWorkService';
+import { FreePlayWorkDialog } from './FreePlayWorkDialog';
 
 const EMPTY_PROBLEM_SLOTS: AssignmentProblemSlot[] = [];
 
@@ -286,39 +289,111 @@ function AnalyticsSummary({ analytics }: { analytics: AssignmentAnalytics }) {
 
 function AssignmentAnalyticsSection({
   assignmentId,
+  canViewSubmittedWork,
 }: {
   assignmentId: string;
+  canViewSubmittedWork: boolean;
 }) {
   const [analytics, setAnalytics] = useState<AssignmentAnalytics | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [workCounts, setWorkCounts] = useState<Record<string, number>>({});
+  const [workAvailabilityError, setWorkAvailabilityError] = useState(false);
+  const [activeWorkStudent, setActiveWorkStudent] = useState<{
+    studentUserId: string;
+    label: string;
+  } | null>(null);
+  const workTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const load = useCallback(
     () => getAssignmentAnalytics(assignmentId),
     [assignmentId],
   );
 
+  const loadWorkAvailability = useCallback(async () => {
+    if (!canViewSubmittedWork) {
+      setWorkCounts({});
+      setWorkAvailabilityError(false);
+      return;
+    }
+    const result = await listAssignmentFreePlayWorkAvailability(assignmentId);
+    if (result.ok) {
+      setWorkCounts(result.value);
+      setWorkAvailabilityError(false);
+    } else {
+      setWorkCounts({});
+      setWorkAvailabilityError(true);
+    }
+  }, [assignmentId, canViewSubmittedWork]);
+
   const refresh = useCallback(async () => {
     setLoading(true);
     setError(false);
     const result = await load();
-    if (result.ok) setAnalytics(result.value);
-    else setError(true);
+    if (result.ok) {
+      setAnalytics(result.value);
+      const hasFreePlay = result.value.activities.some(
+        (activity) =>
+          getAssignmentActivity(activity.activityKey)?.practiceMode ===
+          'freeplay',
+      );
+      if (hasFreePlay && canViewSubmittedWork) {
+        await loadWorkAvailability();
+      } else {
+        setWorkCounts({});
+        setWorkAvailabilityError(false);
+      }
+    } else {
+      setError(true);
+    }
     setLoading(false);
-  }, [load]);
+  }, [load, canViewSubmittedWork, loadWorkAvailability]);
 
   useEffect(() => {
     let current = true;
-    void load().then((result) => {
+    void load().then(async (result) => {
       if (!current) return;
-      if (result.ok) setAnalytics(result.value);
-      else setError(true);
+      if (result.ok) {
+        setAnalytics(result.value);
+        const hasFreePlay = result.value.activities.some(
+          (activity) =>
+            getAssignmentActivity(activity.activityKey)?.practiceMode ===
+            'freeplay',
+        );
+        if (hasFreePlay && canViewSubmittedWork) {
+          const workResult =
+            await listAssignmentFreePlayWorkAvailability(assignmentId);
+          if (!current) return;
+          if (workResult.ok) {
+            setWorkCounts(workResult.value);
+            setWorkAvailabilityError(false);
+          } else {
+            setWorkCounts({});
+            setWorkAvailabilityError(true);
+          }
+        } else {
+          setWorkCounts({});
+          setWorkAvailabilityError(false);
+        }
+      } else {
+        setError(true);
+      }
       setLoading(false);
     });
     return () => {
       current = false;
     };
-  }, [load]);
+  }, [load, assignmentId, canViewSubmittedWork]);
+
+  const showWorkColumn =
+    canViewSubmittedWork &&
+    Boolean(
+      analytics?.activities.some(
+        (activity) =>
+          getAssignmentActivity(activity.activityKey)?.practiceMode ===
+          'freeplay',
+      ),
+    );
 
   return (
     <section
@@ -519,6 +594,7 @@ function AssignmentAnalyticsSection({
                       <th scope="col">Avg time</th>
                       <th scope="col">Surrenders</th>
                       <th scope="col">Status</th>
+                      {showWorkColumn ? <th scope="col">Work</th> : null}
                     </tr>
                   </thead>
                   <tbody>
@@ -574,12 +650,46 @@ function AssignmentAnalyticsSection({
                             {statusLabel(student.status)}
                           </span>
                         </td>
+                        {showWorkColumn ? (
+                          <td>
+                            {(workCounts[student.studentUserId] ?? 0) > 0 ||
+                            (workAvailabilityError &&
+                              student.completedProblemCount > 0) ? (
+                              <button
+                                type="button"
+                                className="inline-link"
+                                onClick={(event) => {
+                                  workTriggerRef.current = event.currentTarget;
+                                  setActiveWorkStudent({
+                                    studentUserId: student.studentUserId,
+                                    label: student.email || 'Student',
+                                  });
+                                }}
+                              >
+                                View work
+                              </button>
+                            ) : (
+                              '—'
+                            )}
+                          </td>
+                        ) : null}
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
             </section>
+          ) : null}
+          {activeWorkStudent && canViewSubmittedWork ? (
+            <FreePlayWorkDialog
+              assignmentId={assignmentId}
+              studentUserId={activeWorkStudent.studentUserId}
+              studentLabel={activeWorkStudent.label}
+              onClose={() => {
+                setActiveWorkStudent(null);
+                workTriggerRef.current?.focus({ preventScroll: true });
+              }}
+            />
           ) : null}
         </>
       ) : null}
@@ -604,6 +714,9 @@ function AssignmentBuilder({
     entitlementState.entitlement?.capabilities.includes(
       'advanced_assignment_editing',
     ),
+  );
+  const canViewSubmittedWork = Boolean(
+    entitlementState.entitlement?.capabilities.includes('advanced_analytics'),
   );
   const [assignment, setAssignment] = useState(initialAssignment);
   const [items, setItems] = useState<AssignmentItemSummary[]>(initialItems);
@@ -1469,7 +1582,10 @@ function AssignmentBuilder({
       </section>
 
       {assignment.status !== 'draft' ? (
-        <AssignmentAnalyticsSection assignmentId={assignment.id} />
+        <AssignmentAnalyticsSection
+          assignmentId={assignment.id}
+          canViewSubmittedWork={canViewSubmittedWork}
+        />
       ) : null}
 
       <section

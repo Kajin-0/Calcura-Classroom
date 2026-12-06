@@ -400,7 +400,7 @@ function AssignmentPerformance({
             <span>Completion</span>
             <span>Accuracy</span>
 
-            <span>Due (local time)</span>
+            <span>Due</span>
           </div>
           <ul className="dashboard-assignment-list">
             {shown.map((item) => (
@@ -707,9 +707,7 @@ export function DashboardPage() {
           >
             <h2 id="attention-title">Needs attention</h2>
             <p className="muted-copy">
-              Due dates display in your local timezone (
-              {Intl.DateTimeFormat().resolvedOptions().timeZone}). No recorded
-              results does not mean work has not begun.
+              No recorded results does not mean work has not begun.
             </p>
             <ul className="dashboard-attention-list">
               {dashboard.assignments

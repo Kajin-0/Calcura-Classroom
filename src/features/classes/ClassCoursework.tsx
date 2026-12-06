@@ -101,10 +101,6 @@ export function ClassCourseworkPanel({
         <p className="muted-copy">
           Assigned coursework in this class only. Personal practice is private.
         </p>
-        <p>
-          Due dates display in your local timezone (
-          {Intl.DateTimeFormat().resolvedOptions().timeZone}).
-        </p>
         {work.length === 0 ? (
           <p>No assigned coursework.</p>
         ) : (
