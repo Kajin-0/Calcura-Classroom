@@ -50,7 +50,21 @@ export function TeacherLayout() {
 
   return (
     <div className="teacher-app">
-      <a className="skip-link" href="#teacher-main">
+      <a
+        className="skip-link"
+        href="#teacher-main"
+        onClick={(event) => {
+          if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey)
+            return;
+          const main = document.getElementById('teacher-main');
+          if (!main) return;
+          // Native hash navigation drops the router index. Back from a dirty
+          // draft would then bypass the assignment blocker.
+          event.preventDefault();
+          main.focus({ preventScroll: true });
+          main.scrollIntoView({ block: 'start' });
+        }}
+      >
         Skip to content
       </a>
       <header className="workspace-header">

@@ -549,12 +549,25 @@ test('teacher creates a draft, adds a practice block, and publishes it', async (
     page.getByRole('heading', { name: 'Create an assignment' }),
   ).toBeVisible();
   await reviewSurface(page, 'new-assignment');
+  await page.getByRole('link', { name: 'Skip to content' }).press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
 
   await page.getByLabel('Title').fill('  Integration practice  ');
   await page.getByRole('button', { name: 'Create draft' }).click();
   await expect(
     page.getByRole('heading', { name: 'Integration practice' }),
   ).toBeVisible();
+
+  // A native hash entry without a router index silently bypasses the POP blocker.
+  const title = page.getByLabel('Title', { exact: true });
+  await title.fill('Unsaved title');
+  await page.goBack();
+  const keep = page.getByRole('button', { name: 'Keep editing' });
+  await expect(keep).toBeFocused();
+  await keep.click();
+  await expect(title).toHaveValue('Unsaved title');
+  await page.getByRole('button', { name: 'Discard detail changes' }).click();
+  await expect(title).toHaveValue('Integration practice');
 
   const addBlock = page.getByRole('button', {
     name: 'Add block to assignment',
