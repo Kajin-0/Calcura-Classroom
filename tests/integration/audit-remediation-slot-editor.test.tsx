@@ -233,6 +233,50 @@ describe('AUD-015 slot editor and preview dialog reliability', () => {
     expect(toggle).toBeEnabled();
   });
 
+  it('renegotiates after a late host mount without sending a question to a v1 frame', () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open student view' }));
+    const frame = screen.getByTitle(
+      'Calcura preview for problem 1',
+    ) as HTMLIFrameElement;
+    const send = vi.spyOn(frame.contentWindow!, 'postMessage');
+    const ready = (
+      origin: string,
+      version: number,
+      source = frame.contentWindow,
+    ) =>
+      fireEvent(
+        window,
+        new MessageEvent('message', {
+          data: { type: 'calcura-classroom-problem-preview-ready', version },
+          origin,
+          source,
+        }),
+      );
+    const host = 'https://calcura.study';
+    fireEvent.load(frame);
+    send.mockClear();
+    ready('https://other.example', 1);
+    ready(host, 1, window);
+    ready(host, 2);
+    expect(send).not.toHaveBeenCalled();
+    ready(host, 1);
+    expect(send).toHaveBeenCalledExactlyOnceWith(
+      { version: 3, type: 'calcura-classroom-problem-preview-hello' },
+      host,
+    );
+    ready(host, 3);
+    expect(send).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        version: 3,
+        type: 'calcura-classroom-problem-preview-request',
+      }),
+      host,
+    );
+    ready(host, 1);
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
   it('bounds a stalled load, a slot switch during connection and a missing render acknowledgment', () => {
     vi.useFakeTimers();
     render(<Harness />);

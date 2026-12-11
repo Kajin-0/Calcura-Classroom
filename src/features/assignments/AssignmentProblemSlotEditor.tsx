@@ -297,6 +297,17 @@ export function AssignmentProblemSlotEditor({
     setPreviewNonce((n) => n + 1);
   };
 
+  const requestPreviewContract = useCallback(() => {
+    if (!origin) return;
+    iframeRef.current?.contentWindow?.postMessage(
+      {
+        version: protocolVersion,
+        type: 'calcura-classroom-problem-preview-hello',
+      },
+      origin,
+    );
+  }, [origin, protocolVersion]);
+
   useEffect(() => {
     const onMessage = (event: MessageEvent<unknown>) => {
       if (
@@ -305,16 +316,29 @@ export function AssignmentProblemSlotEditor({
         event.origin !== origin ||
         event.source !== iframeRef.current?.contentWindow ||
         !isRecord(event.data) ||
-        event.data.version !== protocolVersion ||
         typeof event.data.type !== 'string'
       ) {
         return;
       }
+      // The frame's load event can precede the React host's message listener.
+      // Its initial v1 greeting only asks us to negotiate again. It never
+      // authorizes sending a question without matching the full identity.
+      if (
+        event.data.version === 1 &&
+        previewState === 'connecting' &&
+        event.data.type === 'calcura-classroom-problem-preview-ready' &&
+        Object.keys(event.data).length === 2
+      ) {
+        requestPreviewContract();
+        return;
+      }
+      if (event.data.version !== protocolVersion) return;
       if (
         protocolVersion === 3
           ? isCompatibleAuthoringPreviewReady(event.data)
           : isCompatibleCalcuraPreviewReady(event.data)
       ) {
+        if (previewState !== 'connecting') return;
         setReadyVersion(protocolVersion);
         setPreviewState('rendering');
         return;
@@ -338,7 +362,13 @@ export function AssignmentProblemSlotEditor({
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [dialogOpen, origin, protocolVersion]);
+  }, [
+    dialogOpen,
+    origin,
+    protocolVersion,
+    previewState,
+    requestPreviewContract,
+  ]);
 
   useEffect(() => {
     if (!dialogOpen || !previewReady || !previewIntent || !origin) return;
@@ -922,16 +952,8 @@ export function AssignmentProblemSlotEditor({
                     src={previewUrl}
                     onLoad={() => {
                       setReadyVersion(null);
-                      const targetOrigin = origin;
-                      if (!targetOrigin) return;
                       setPreviewState('connecting');
-                      iframeRef.current?.contentWindow?.postMessage(
-                        {
-                          version: protocolVersion,
-                          type: 'calcura-classroom-problem-preview-hello',
-                        },
-                        targetOrigin,
-                      );
+                      requestPreviewContract();
                     }}
                     onError={() => {
                       setPreviewState('unavailable');
