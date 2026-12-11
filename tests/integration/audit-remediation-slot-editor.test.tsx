@@ -177,6 +177,97 @@ describe('AUD-015 slot editor and preview dialog reliability', () => {
     ).toBeInTheDocument();
   });
 
+  it('keeps conflicting mutations away from the parameter draft and cancels an armed regeneration', () => {
+    const binding = assignmentParameterCatalog.variants[0]!.bindings[0]!;
+    render(
+      <AssignmentProblemSlotEditor
+        item={{
+          ...item,
+          activity_key: binding.activityKey,
+          difficulty_profile: binding.profile,
+        }}
+        slots={makeSlots()}
+        onSlotsChange={vi.fn()}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Regenerate unlocked' }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Edit mathematical parameters' }),
+    );
+    expect(
+      screen.queryByRole('button', { name: 'Confirm regeneration' }),
+    ).not.toBeInTheDocument();
+    for (const name of [
+      'Lock',
+      'Regenerate',
+      'Move down',
+      'Regenerate unlocked',
+    ]) {
+      for (const button of screen.getAllByRole('button', { name }))
+        expect(button).toBeDisabled();
+    }
+    expect(
+      screen.getByRole('button', { name: 'Preview changes' }),
+    ).toBeEnabled();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Cancel configuration' }),
+    );
+    expect(screen.getAllByRole('button', { name: 'Lock' })[0]).toBeEnabled();
+  });
+
+  it('shows key denial inside the dialog, and ignores double activation', async () => {
+    vi.mocked(authorizeAnswerKey).mockResolvedValue({ ok: true, value: false });
+    render(<Harness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open student view' }));
+    const dialog = within(screen.getByRole('dialog'));
+    const toggle = dialog.getByRole('button', { name: 'Show worked answers' });
+    fireEvent.click(toggle);
+    expect(toggle).toBeDisabled();
+    fireEvent.click(toggle);
+    expect(await dialog.findByRole('alert')).toHaveTextContent(
+      'Worked answers are unavailable.',
+    );
+    expect(authorizeAnswerKey).toHaveBeenCalledTimes(1);
+    expect(toggle).toBeEnabled();
+  });
+
+  it('bounds a stalled load, a slot switch during connection and a missing render acknowledgment', () => {
+    vi.useFakeTimers();
+    render(<Harness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open student view' }));
+    const dialog = within(screen.getByRole('dialog'));
+    const timeout = () => {
+      act(() => {
+        vi.advanceTimersByTime(6100);
+      });
+      expect(dialog.getByRole('alert')).toHaveTextContent(
+        /preview is unavailable/i,
+      );
+      fireEvent.click(dialog.getByRole('button', { name: 'Retry preview' }));
+    };
+    timeout();
+    fireEvent.load(dialog.getByTitle('Calcura preview for problem 1'));
+    fireEvent.click(
+      dialog.getByRole('button', { name: 'Next preview question' }),
+    );
+    timeout();
+    const frame = dialog.getByTitle(
+      'Calcura preview for problem 2',
+    ) as HTMLIFrameElement;
+    fireEvent.load(frame);
+    fireEvent(
+      window,
+      new MessageEvent('message', {
+        data: { type: 'calcura-classroom-problem-preview-ready', version: 3 },
+        origin: 'https://calcura.study',
+        source: frame.contentWindow,
+      }),
+    );
+    timeout();
+  });
+
   it('announces explicit replacement copy when replacing a configured question and prevents dirty parameter leaks across slots', async () => {
     const sampleVariant = assignmentParameterCatalog.variants[0]!;
     const sampleBinding = sampleVariant.bindings[0]!;

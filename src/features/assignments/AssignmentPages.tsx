@@ -736,6 +736,8 @@ function AssignmentBuilder({
     useState<AssignmentVariantPolicy>('individualized');
   const [generationOptionsOpen, setGenerationOptionsOpen] = useState(false);
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
+  const [problemBusy, setProblemBusy] = useState(false);
+  const openPreviewRef = useRef<HTMLButtonElement>(null);
   const [previewOnly, setPreviewOnly] = useState(true);
   const [problemEditorItemId, setProblemEditorItemId] = useState<string | null>(
     null,
@@ -771,6 +773,10 @@ function AssignmentBuilder({
     'publish' | 'archive' | 'delete' | null
   >(null);
 
+  const updateProblemBusy = useCallback((busy: boolean) => {
+    setProblemBusy(busy);
+    if (busy) setConfirmAction(null);
+  }, []);
   const blocksUnavailable =
     loadingItems || itemLoadError || loadingSlots || problemSlotLoadError;
 
@@ -830,7 +836,7 @@ function AssignmentBuilder({
       variantPolicy !== 'individualized';
   const detailsChanged =
     title !== assignment.title || dueAt !== toDateTimeLocal(assignment.due_at);
-  const unsaved = detailsChanged || editorHasChanges;
+  const unsaved = detailsChanged || editorHasChanges || problemBusy;
   const publishDisabled =
     pending || unsaved || blocksUnavailable || !items.length;
 
@@ -960,7 +966,7 @@ function AssignmentBuilder({
 
   const addBlock = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!editable || pending || blocksUnavailable) return;
+    if (!editable || pending || blocksUnavailable || problemBusy) return;
     const count = Number(problemCount);
     if (!Number.isInteger(count) || count < 1 || count > 20) {
       setError('Choose between 1 and 20 problems for each block.');
@@ -992,7 +998,7 @@ function AssignmentBuilder({
     count: number,
     confirmCustomizationReset = false,
   ) => {
-    if (!editable || pending || blocksUnavailable) return;
+    if (!editable || pending || blocksUnavailable || problemBusy) return;
     const generationChanged =
       key !== item.activity_key ||
       count !== item.problem_count ||
@@ -1039,7 +1045,7 @@ function AssignmentBuilder({
   };
 
   const moveBlock = async (index: number, direction: -1 | 1) => {
-    if (!editable || pending || blocksUnavailable) return;
+    if (!editable || pending || blocksUnavailable || problemBusy) return;
     const target = index + direction;
     if (target < 0 || target >= items.length) return;
     const reordered = [...items];
@@ -1064,7 +1070,7 @@ function AssignmentBuilder({
   };
 
   const removeBlock = async (item: AssignmentItemSummary) => {
-    if (!editable || pending || blocksUnavailable) return;
+    if (!editable || pending || blocksUnavailable || problemBusy) return;
     setPending(true);
     setError('');
     const result = await removeAssignmentItem(item.id);
@@ -1339,7 +1345,7 @@ function AssignmentBuilder({
                 <select
                   id="block-editor-mode"
                   value={practiceMode}
-                  disabled={pending}
+                  disabled={pending || problemBusy}
                   onChange={(event) => {
                     const mode = event.target.value as 'guided' | 'freeplay';
                     setPracticeMode(mode);
@@ -1381,7 +1387,7 @@ function AssignmentBuilder({
                       );
                     }
                   }}
-                  disabled={pending}
+                  disabled={pending || problemBusy}
                 >
                   {assignmentActivities
                     .filter(
@@ -1421,7 +1427,7 @@ function AssignmentBuilder({
                   step={1}
                   value={problemCount}
                   onChange={(event) => setProblemCount(event.target.value)}
-                  disabled={pending}
+                  disabled={pending || problemBusy}
                 />
               </label>
             </div>
@@ -1448,7 +1454,7 @@ function AssignmentBuilder({
                         event.target.value as AssignmentDifficultyProfile,
                       )
                     }
-                    disabled={pending}
+                    disabled={pending || problemBusy}
                   >
                     {assignmentActivities
                       .find((activity) => activity.key === activityKey)
@@ -1469,7 +1475,7 @@ function AssignmentBuilder({
                         event.target.value as AssignmentVariantPolicy,
                       )
                     }
-                    disabled={pending}
+                    disabled={pending || problemBusy}
                   >
                     <option value="individualized">Individualized</option>
                     <option value="same_for_all">Same for everyone</option>
@@ -1488,6 +1494,7 @@ function AssignmentBuilder({
                 type="submit"
                 disabled={
                   pending ||
+                  problemBusy ||
                   blocksUnavailable ||
                   !editorHasValidActivity ||
                   !editorHasValidCount ||
@@ -1500,7 +1507,7 @@ function AssignmentBuilder({
                 <button
                   className="inline-link"
                   type="button"
-                  disabled={pending}
+                  disabled={pending || problemBusy}
                   onClick={resetEditor}
                 >
                   {editingItem ? 'Cancel edit' : 'Discard new block'}
@@ -1519,6 +1526,7 @@ function AssignmentBuilder({
                     type="button"
                     disabled={
                       pending ||
+                      problemBusy ||
                       blocksUnavailable ||
                       !editorHasValidCount ||
                       !editorHasChanges
@@ -1537,7 +1545,7 @@ function AssignmentBuilder({
                   <button
                     className="inline-link"
                     type="button"
-                    disabled={pending}
+                    disabled={pending || problemBusy}
                     onClick={() => setResetSlotsConfirmationItemId(null)}
                   >
                     Keep customizations
@@ -1594,7 +1602,12 @@ function AssignmentBuilder({
                 index={index}
                 total={items.length}
                 editable={editable}
-                pending={pending || blocksUnavailable || editorHasChanges}
+                pending={
+                  pending ||
+                  blocksUnavailable ||
+                  editorHasChanges ||
+                  problemBusy
+                }
                 editing={item.id === editingItemId}
                 onEdit={editBlock}
                 onMove={(current, direction) =>
@@ -1605,10 +1618,15 @@ function AssignmentBuilder({
                 customized={(problemSlotsByItem.get(item.id)?.length ?? 0) > 0}
                 onCustomize={(target) => void customizeProblems(target)}
                 onPreview={(target) => {
+                  if (
+                    target.id === problemEditorItemId &&
+                    openPreviewRef.current
+                  ) {
+                    openPreviewRef.current.click();
+                    return;
+                  }
                   setPreviewOnly(true);
-                  setProblemEditorItemId((current) =>
-                    current === target.id ? null : target.id,
-                  );
+                  setProblemEditorItemId(target.id);
                 }}
                 customization={
                   problemEditorItemId === item.id && !blocksUnavailable ? (
@@ -1619,6 +1637,9 @@ function AssignmentBuilder({
                       }}
                       item={item}
                       allowAnswerKey={canCustomizeProblems}
+                      openButtonRef={openPreviewRef}
+                      disabled={pending || editorHasChanges}
+                      onBusyChange={updateProblemBusy}
                       onItemConfigured={() => {
                         // The save returned the configured slot. Keep the active question and focus.
                         const updatedItems = items.map((row) =>
@@ -1675,17 +1696,27 @@ function AssignmentBuilder({
           <p aria-live="polite" id="assignment-unsaved">
             {detailsChanged
               ? 'Save or discard your assignment details first.'
-              : editingItem
-                ? 'Save or cancel your block changes first.'
-                : 'Add the new block or discard it first.'}{' '}
+              : problemBusy
+                ? 'Finish editing individual problems first.'
+                : editingItem
+                  ? 'Save or cancel your block changes first.'
+                  : 'Add the new block or discard it first.'}{' '}
             <button
               className="inline-link"
               type="button"
               onClick={() =>
-                detailsChanged ? titleRef.current?.focus() : focusBlockEditor()
+                detailsChanged
+                  ? titleRef.current?.focus()
+                  : problemBusy
+                    ? openPreviewRef.current?.focus()
+                    : focusBlockEditor()
               }
             >
-              {detailsChanged ? 'Review details' : 'Review block'}
+              {detailsChanged
+                ? 'Review details'
+                : problemBusy
+                  ? 'Review problem'
+                  : 'Review block'}
             </button>
           </p>
         )}

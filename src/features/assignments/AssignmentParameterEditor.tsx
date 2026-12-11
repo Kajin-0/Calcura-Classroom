@@ -59,7 +59,7 @@ export function AssignmentParameterEditor({
     [replace, setReplace] = useState(false);
   const initialSerialized = JSON.stringify(initial);
   const draftSerialized = JSON.stringify(draft);
-  const isDirty = draftSerialized !== initialSerialized;
+  const isDirty = pending || draftSerialized !== initialSerialized;
   useEffect(() => {
     onDirtyChange?.(isDirty);
     return () => {
