@@ -14,9 +14,11 @@ import {
 export function SaveAssignmentTemplate({
   assignmentId,
   title,
+  disabled = false,
 }: {
   assignmentId: string;
   title: string;
+  disabled?: boolean;
 }) {
   const [name, setName] = useState(title),
     [pending, setPending] = useState(false),
@@ -27,7 +29,7 @@ export function SaveAssignmentTemplate({
       className="assignment-form"
       onSubmit={(event) => {
         event.preventDefault();
-        if (pending) return;
+        if (pending || disabled) return;
         setPending(true);
         void saveAssignmentTemplate(assignmentId, name).then((result) => {
           setPending(false);
@@ -58,7 +60,7 @@ export function SaveAssignmentTemplate({
       <button
         className="button button-secondary"
         type="submit"
-        disabled={pending || !name.trim()}
+        disabled={disabled || pending || !name.trim()}
       >
         {pending ? 'Saving…' : 'Save template'}
       </button>

@@ -757,6 +757,10 @@ function AssignmentBuilder({
   const [loadingItems, setLoadingItems] = useState(false);
   const [itemLoadError, setItemLoadError] = useState(initialItemsError);
   const [pending, setPending] = useState(false);
+  const [savingDetails, setSavingDetails] = useState(false);
+  const blockHeadingRef = useRef<HTMLHeadingElement>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
+  const feedbackRef = useRef<HTMLParagraphElement>(null);
   const [lifecyclePending, setLifecyclePending] = useState<
     'duplicate' | 'checking-delete' | 'delete' | null
   >(null);
@@ -819,7 +823,36 @@ function AssignmentBuilder({
       parsedProblemCount !== editingItem.problem_count ||
       difficultyProfile !== (editingItem.difficulty_profile ?? 'auto') ||
       variantPolicy !== (editingItem.variant_policy ?? 'individualized')
-    : false;
+    : activityKey !== 'guided.power-rule.v2' ||
+      parsedProblemCount !== 5 ||
+      difficultyProfile !== 'beginner' ||
+      variantPolicy !== 'individualized';
+  const detailsChanged =
+    title !== assignment.title || dueAt !== toDateTimeLocal(assignment.due_at);
+  const unsaved = detailsChanged || editorHasChanges;
+  const publishDisabled =
+    pending || unsaved || blocksUnavailable || !items.length;
+
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = true;
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [unsaved]);
+
+  const focusBlockEditor = () => {
+    blockHeadingRef.current?.focus({ preventScroll: true });
+    blockHeadingRef.current?.scrollIntoView?.({ block: 'start' });
+  };
+  useEffect(() => {
+    if (editingItemId) focusBlockEditor();
+  }, [editingItemId]);
+  useEffect(() => {
+    if (error) feedbackRef.current?.focus();
+  }, [error]);
 
   const resetEditor = () => {
     setResetSlotsConfirmationItemId(null);
@@ -833,7 +866,8 @@ function AssignmentBuilder({
   };
 
   const editBlock = (item: AssignmentItemSummary) => {
-    if (!isAssignmentActivityKey(item.activity_key)) return;
+    if (editorHasChanges || !isAssignmentActivityKey(item.activity_key)) return;
+    if (item.id === editingItemId) focusBlockEditor();
     setEditingItemId(item.id);
     setActivityKey(item.activity_key);
     setPracticeMode(item.practice_mode === 'freeplay' ? 'freeplay' : 'guided');
@@ -915,10 +949,12 @@ function AssignmentBuilder({
     }
     setPending(true);
     setError('');
+    setSavingDetails(true);
     const result = await updateAssignmentMetadata(assignment.id, {
       title: normalizedTitle,
       dueAt: normalizedDueAt,
     });
+    setSavingDetails(false);
     setPending(false);
     if (!result.ok) {
       setError(result.error.message);
@@ -954,12 +990,7 @@ function AssignmentBuilder({
     setItems((current) =>
       [...current, result.value].sort((a, b) => a.position - b.position),
     );
-    setActivityKey('guided.power-rule.v2');
-    setPracticeMode('guided');
-    setProblemCount('5');
-    setDifficultyProfile('beginner');
-    setVariantPolicy('individualized');
-    setGenerationOptionsOpen(false);
+    resetEditor();
   };
 
   const saveBlock = async (
@@ -1065,7 +1096,8 @@ function AssignmentBuilder({
     if (
       !confirmAction ||
       pending ||
-      (confirmAction === 'publish' && (blocksUnavailable || !items.length))
+      unsaved ||
+      (confirmAction === 'publish' && publishDisabled)
     )
       return;
     const action = confirmAction;
@@ -1105,7 +1137,7 @@ function AssignmentBuilder({
   };
 
   const reactivate = async () => {
-    if (pending) return;
+    if (pending || unsaved) return;
     setPending(true);
     setError('');
     const result = await reactivateAssignment(assignment.id);
@@ -1115,7 +1147,7 @@ function AssignmentBuilder({
   };
 
   const duplicateCurrent = async () => {
-    if (pending) return;
+    if (pending || unsaved) return;
     setPending(true);
     setLifecyclePending('duplicate');
     setError('');
@@ -1130,7 +1162,7 @@ function AssignmentBuilder({
   };
 
   const requestDelete = async () => {
-    if (pending) return;
+    if (pending || unsaved) return;
     setPending(true);
     setLifecyclePending('checking-delete');
     setError('');
@@ -1174,7 +1206,12 @@ function AssignmentBuilder({
       </div>
 
       {error && (
-        <p className="form-error assignment-feedback" role="alert">
+        <p
+          className="form-error assignment-feedback"
+          role="alert"
+          tabIndex={-1}
+          ref={feedbackRef}
+        >
           {error}
         </p>
       )}
@@ -1183,10 +1220,12 @@ function AssignmentBuilder({
         <SaveAssignmentTemplate
           assignmentId={assignment.id}
           title={assignment.title}
+          disabled={pending || unsaved || blocksUnavailable}
         />
       )}
       <form
         className="assignment-form assignment-metadata-form"
+        onChange={() => setConfirmAction(null)}
         onSubmit={(event) => void saveMetadata(event)}
       >
         <div className="assignment-form-heading">
@@ -1200,6 +1239,7 @@ function AssignmentBuilder({
         <label htmlFor="edit-assignment-title">Title</label>
         <input
           id="edit-assignment-title"
+          ref={titleRef}
           value={title}
           maxLength={160}
           onChange={(event) => setTitle(event.target.value)}
@@ -1223,17 +1263,29 @@ function AssignmentBuilder({
             Duplicate this assignment to change its practice blocks.
           </p>
         )}
-        <button
-          className="button button-secondary"
-          type="submit"
-          disabled={
-            pending ||
-            ((!title.trim() || title.trim() === assignment.title) &&
-              dueAt === toDateTimeLocal(assignment.due_at))
-          }
-        >
-          {pending ? 'Saving…' : 'Save details'}
-        </button>
+        <div className="form-actions">
+          <button
+            className="button button-secondary"
+            type="submit"
+            disabled={pending || !title.trim() || !detailsChanged}
+          >
+            {savingDetails ? 'Saving…' : 'Save details'}
+          </button>
+          {detailsChanged && (
+            <button
+              className="inline-link"
+              type="button"
+              disabled={pending}
+              onClick={() => {
+                setTitle(assignment.title);
+                setDueAt(toDateTimeLocal(assignment.due_at));
+                titleRef.current?.focus();
+              }}
+            >
+              Discard detail changes
+            </button>
+          )}
+        </div>
       </form>
 
       <section
@@ -1260,6 +1312,10 @@ function AssignmentBuilder({
         {editable && !itemLoadError && (
           <form
             className="add-block-form"
+            onChange={() => {
+              setConfirmAction(null);
+              setResetSlotsConfirmationItemId(null);
+            }}
             onSubmit={(event) => {
               if (editingItem) {
                 event.preventDefault();
@@ -1269,7 +1325,7 @@ function AssignmentBuilder({
               }
             }}
           >
-            <h3>
+            <h3 tabIndex={-1} ref={blockHeadingRef}>
               {editingItem
                 ? `Edit practice block ${editingIndex + 1}`
                 : 'New practice block'}
@@ -1447,14 +1503,14 @@ function AssignmentBuilder({
               >
                 {editingItem ? 'Save changes' : 'Add block to assignment'}
               </button>
-              {editingItem ? (
+              {editingItem || editorHasChanges ? (
                 <button
                   className="inline-link"
                   type="button"
                   disabled={pending}
                   onClick={resetEditor}
                 >
-                  Cancel edit
+                  {editingItem ? 'Cancel edit' : 'Discard new block'}
                 </button>
               ) : null}
             </div>
@@ -1545,7 +1601,7 @@ function AssignmentBuilder({
                 index={index}
                 total={items.length}
                 editable={editable}
-                pending={pending || blocksUnavailable}
+                pending={pending || blocksUnavailable || editorHasChanges}
                 editing={item.id === editingItemId}
                 onEdit={editBlock}
                 onMove={(current, direction) =>
@@ -1622,6 +1678,24 @@ function AssignmentBuilder({
         aria-labelledby="assignment-lifecycle-title"
       >
         <h2 id="assignment-lifecycle-title">Assignment status</h2>
+        {unsaved && (
+          <p aria-live="polite" id="assignment-unsaved">
+            {detailsChanged
+              ? 'Save or discard your assignment details first.'
+              : editingItem
+                ? 'Save or cancel your block changes first.'
+                : 'Add the new block or discard it first.'}{' '}
+            <button
+              className="inline-link"
+              type="button"
+              onClick={() =>
+                detailsChanged ? titleRef.current?.focus() : focusBlockEditor()
+              }
+            >
+              {detailsChanged ? 'Review details' : 'Review block'}
+            </button>
+          </p>
+        )}
         {assignment.status === 'draft' ? (
           <div className="lifecycle-actions">
             <p className="muted-copy">
@@ -1631,7 +1705,8 @@ function AssignmentBuilder({
             <button
               className="button button-primary"
               type="button"
-              disabled={pending || blocksUnavailable || items.length === 0}
+              disabled={publishDisabled}
+              aria-describedby={unsaved ? 'assignment-unsaved' : undefined}
               onClick={() => setConfirmAction('publish')}
             >
               Publish assignment
@@ -1639,7 +1714,7 @@ function AssignmentBuilder({
             <button
               className="button button-quiet"
               type="button"
-              disabled={pending}
+              disabled={pending || unsaved}
               onClick={() => void duplicateCurrent()}
             >
               {lifecyclePending === 'duplicate'
@@ -1649,7 +1724,7 @@ function AssignmentBuilder({
             <button
               className="button button-quiet danger-text-button"
               type="button"
-              disabled={pending}
+              disabled={pending || unsaved}
               onClick={() => void requestDelete()}
             >
               {lifecyclePending === 'checking-delete'
@@ -1666,7 +1741,7 @@ function AssignmentBuilder({
             <button
               className="button button-quiet"
               type="button"
-              disabled={pending}
+              disabled={pending || unsaved}
               onClick={() => setConfirmAction('archive')}
             >
               Archive assignment
@@ -1674,7 +1749,7 @@ function AssignmentBuilder({
             <button
               className="button button-quiet"
               type="button"
-              disabled={pending}
+              disabled={pending || unsaved}
               onClick={() => void duplicateCurrent()}
             >
               {lifecyclePending === 'duplicate'
@@ -1684,7 +1759,7 @@ function AssignmentBuilder({
             <button
               className="button button-quiet danger-text-button"
               type="button"
-              disabled={pending}
+              disabled={pending || unsaved}
               onClick={() => void requestDelete()}
             >
               {lifecyclePending === 'checking-delete'
@@ -1700,7 +1775,7 @@ function AssignmentBuilder({
             <button
               className="button button-primary"
               type="button"
-              disabled={pending}
+              disabled={pending || unsaved}
               onClick={() => void reactivate()}
             >
               Reactivate assignment
@@ -1708,7 +1783,7 @@ function AssignmentBuilder({
             <button
               className="button button-quiet"
               type="button"
-              disabled={pending}
+              disabled={pending || unsaved}
               onClick={() => void duplicateCurrent()}
             >
               {lifecyclePending === 'duplicate'
@@ -1718,7 +1793,7 @@ function AssignmentBuilder({
             <button
               className="button button-quiet danger-text-button"
               type="button"
-              disabled={pending}
+              disabled={pending || unsaved}
               onClick={() => void requestDelete()}
             >
               {lifecyclePending === 'checking-delete'
@@ -1733,7 +1808,7 @@ function AssignmentBuilder({
             it to make changes.
           </p>
         )}
-        {confirmAction && (
+        {confirmAction && !unsaved && (
           <div
             className="archive-confirmation assignment-confirmation"
             role="group"
@@ -1762,9 +1837,7 @@ function AssignmentBuilder({
                 }
                 type="button"
                 disabled={
-                  pending ||
-                  (confirmAction === 'publish' &&
-                    (blocksUnavailable || !items.length))
+                  pending || (confirmAction === 'publish' && publishDisabled)
                 }
                 onClick={() => void runConfirmation()}
               >

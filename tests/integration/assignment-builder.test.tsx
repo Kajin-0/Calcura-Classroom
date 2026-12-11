@@ -569,6 +569,105 @@ describe('teacher assignment workflow', () => {
     expect(screen.getByLabelText('Difficulty')).not.toBeVisible();
   });
 
+  it('withdraws confirmation and guards drafts until details and the edited block are saved', async () => {
+    vi.mocked(listAssignmentItems).mockResolvedValue({
+      ok: true,
+      value: [item],
+    });
+    vi.mocked(updateAssignmentItem).mockResolvedValue({
+      ok: true,
+      value: itemTen,
+    });
+    vi.mocked(updateAssignmentMetadata).mockResolvedValue({
+      ok: true,
+      value: { ...draft, title: 'Quiz' },
+    });
+    renderApp('/app/classes/class-a/assignments/assignment-a');
+    const publish = await screen.findByRole('button', {
+      name: 'Publish assignment',
+    });
+    await waitFor(() => expect(publish).toBeEnabled());
+    fireEvent.click(publish);
+    expect(
+      screen.getByRole('group', { name: 'Publish this assignment?' }),
+    ).toBeVisible();
+    fireEvent.change(screen.getByLabelText('Title'), {
+      target: { value: 'Quiz' },
+    });
+    expect(
+      screen.queryByRole('group', { name: 'Publish this assignment?' }),
+    ).not.toBeInTheDocument();
+    expect(publish).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit block 1' }));
+    expect(
+      screen.getByRole('heading', { name: 'Edit practice block 1' }),
+    ).toHaveFocus();
+    fireEvent.change(screen.getByLabelText('Problems'), {
+      target: { value: '10' },
+    });
+    for (const name of [
+      'Edit block 1',
+      'Remove',
+      'Duplicate assignment',
+      'Delete assignment',
+    ]) {
+      expect(screen.getByRole('button', { name })).toBeDisabled();
+    }
+    expect(
+      window.dispatchEvent(new Event('beforeunload', { cancelable: true })),
+    ).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Save details' }));
+    await screen.findByRole('heading', { name: 'Quiz' });
+    expect(publish).toBeDisabled();
+    expect(screen.getByLabelText('Problems')).toHaveValue(10);
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(publish).toBeEnabled());
+    expect(
+      window.dispatchEvent(new Event('beforeunload', { cancelable: true })),
+    ).toBe(true);
+    expect(publishAssignment).not.toHaveBeenCalled();
+    expect(screen.getByText('1 block · 10 problems total')).toBeVisible();
+  });
+
+  it('requires an explicit choice for a new block and restores saved details on discard', async () => {
+    vi.mocked(listAssignmentItems).mockResolvedValue({
+      ok: true,
+      value: [item],
+    });
+    vi.mocked(useWorkspaceEntitlement).mockReturnValue({
+      workspaceId: workspace.id,
+      loading: false,
+      entitlement: proEntitlement,
+      error: null,
+      retry: vi.fn(),
+    });
+    renderApp('/app/classes/class-a/assignments/assignment-a');
+    const publish = await screen.findByRole('button', {
+      name: 'Publish assignment',
+    });
+    await waitFor(() => expect(publish).toBeEnabled());
+    fireEvent.change(screen.getByLabelText(/Due date and time/), {
+      target: { value: '2026-12-20T15:00' },
+    });
+    expect(publish).toBeDisabled();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Discard detail changes' }),
+    );
+    expect(screen.getByLabelText(/Due date and time/)).toHaveValue('');
+    expect(publish).toBeEnabled();
+    fireEvent.change(screen.getByLabelText('Problems'), {
+      target: { value: '12' },
+    });
+    expect(publish).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: 'Save template' }),
+    ).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Discard new block' }));
+    expect(publish).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Save template' })).toBeEnabled();
+    expect(addAssignmentItem).not.toHaveBeenCalled();
+  });
+
   it('waits for validated problem settings and requires reset confirmation after a retry', async () => {
     vi.mocked(listAssignmentItems).mockResolvedValue({
       ok: true,

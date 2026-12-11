@@ -651,18 +651,42 @@ test('teacher creates a draft, adds a practice block, and publishes it', async (
   await expect(page.getByRole('status')).toHaveText(
     '3 blocks · 15 problems total',
   );
+  const desktop = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 844 });
   const secondBlock = page.getByRole('listitem').nth(1);
   await secondBlock.getByRole('button', { name: 'Edit block 2' }).click();
   await expect(
     page.getByRole('heading', { name: 'Edit practice block 2' }),
   ).toBeVisible();
+  const editorHeading = page.getByRole('heading', {
+    name: 'Edit practice block 2',
+  });
+  await expect(editorHeading).toBeFocused();
+  await expect
+    .poll(() =>
+      editorHeading.evaluate((heading) => {
+        const { left, top, height, width } = heading.getBoundingClientRect();
+        return (
+          document.elementFromPoint(left + width / 2, top + height / 2) ===
+          heading
+        );
+      }),
+    )
+    .toBe(true);
   await page.getByLabel('Problems').fill('7');
+  await expect(
+    page.getByRole('button', { name: 'Publish assignment' }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole('button', { name: 'Edit block 1' }),
+  ).toBeDisabled();
   await expect(page.getByText('Unsaved changes')).toBeVisible();
   await secondBlock.getByText('5 problems').waitFor();
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByRole('status')).toHaveText(
     '3 blocks · 17 problems total',
   );
+  if (desktop) await page.setViewportSize(desktop);
   await expect(
     page.getByRole('heading', { name: 'New practice block' }),
   ).toBeVisible();
