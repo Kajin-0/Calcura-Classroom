@@ -1,3 +1,4 @@
+import { useAssignmentChanges } from '../../app/useAssignmentChanges';
 import { SaveAssignmentTemplate } from './AssignmentTemplates';
 import { LoadingState } from '../../components/LoadingState';
 import {
@@ -833,15 +834,7 @@ function AssignmentBuilder({
   const publishDisabled =
     pending || unsaved || blocksUnavailable || !items.length;
 
-  useEffect(() => {
-    if (!unsaved) return;
-    const warn = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = true;
-    };
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [unsaved]);
+  useAssignmentChanges(unsaved);
 
   const focusBlockEditor = () => {
     blockHeadingRef.current?.focus({ preventScroll: true });

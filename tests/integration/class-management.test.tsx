@@ -6,7 +6,7 @@ import {
   within,
 } from '@testing-library/react';
 import type { Session } from '@supabase/supabase-js';
-import { MemoryRouter } from 'react-router-dom';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '../../src/app/routes';
 import { AuthSessionContext } from '../../src/features/auth/AuthSessionContext';
@@ -74,9 +74,11 @@ function renderApp(path = '/app/classes') {
         signOut: async () => ({ ok: true, value: undefined }),
       }}
     >
-      <MemoryRouter initialEntries={[path]}>
-        <AppRoutes />
-      </MemoryRouter>
+      <RouterProvider
+        router={createMemoryRouter([{ path: '*', element: <AppRoutes /> }], {
+          initialEntries: [path],
+        })}
+      />
     </AuthSessionContext.Provider>,
   );
 }

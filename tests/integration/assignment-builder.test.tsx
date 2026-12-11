@@ -6,7 +6,7 @@ import {
   within,
 } from '@testing-library/react';
 import type { Session } from '@supabase/supabase-js';
-import { MemoryRouter } from 'react-router-dom';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '../../src/app/routes';
 import { AuthSessionContext } from '../../src/features/auth/AuthSessionContext';
@@ -33,6 +33,7 @@ import {
 import {
   countActiveClassEnrollments,
   getClassJoinCode,
+  listWorkspaceClasses,
   renameClass,
   setClassStatus,
 } from '../../src/features/classes/classService';
@@ -58,6 +59,7 @@ vi.mock('../../src/features/classes/classService', () => ({
   countActiveClassEnrollments: vi.fn(),
   getClassById: vi.fn(),
   getClassJoinCode: vi.fn(),
+  listWorkspaceClasses: vi.fn(),
   renameClass: vi.fn(),
   setClassStatus: vi.fn(),
 }));
@@ -331,9 +333,11 @@ function renderApp(path: string) {
         signOut: async () => ({ ok: true, value: undefined }),
       }}
     >
-      <MemoryRouter initialEntries={[path]}>
-        <AppRoutes />
-      </MemoryRouter>
+      <RouterProvider
+        router={createMemoryRouter([{ path: '*', element: <AppRoutes /> }], {
+          initialEntries: [path],
+        })}
+      />
     </AuthSessionContext.Provider>,
   );
 }
@@ -366,6 +370,7 @@ describe('teacher assignment workflow', () => {
       value: workspace,
     });
     vi.mocked(getClassById).mockResolvedValue({ ok: true, value: classItem });
+    vi.mocked(listWorkspaceClasses).mockResolvedValue({ ok: true, value: [] });
     vi.mocked(countActiveClassEnrollments).mockResolvedValue({
       ok: true,
       value: 2,
@@ -567,6 +572,49 @@ describe('teacher assignment workflow', () => {
       within(block).getByText(/Beginner · Same for everyone/),
     ).toBeVisible();
     expect(screen.getByLabelText('Difficulty')).not.toBeVisible();
+  });
+
+  it('keeps unsaved fields through cancelled navigation and manual sign out, then allows a deliberate exit', async () => {
+    renderApp('/app/classes/class-a/assignments/assignment-a');
+    const title = await screen.findByLabelText('Title');
+    fireEvent.change(title, { target: { value: 'My unsaved quiz' } });
+    for (const trigger of [
+      screen.getByRole('link', { name: 'Classes' }),
+      screen.getByRole('button', { name: 'Sign out' }),
+    ]) {
+      fireEvent.click(trigger);
+      const keep = await screen.findByRole('button', { name: 'Keep editing' });
+      expect(keep).toHaveFocus();
+      fireEvent.click(keep);
+      expect(title).toHaveValue('My unsaved quiz');
+      expect(title).toBeInTheDocument();
+    }
+    fireEvent.click(screen.getByRole('link', { name: 'Classes' }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Discard and leave' }),
+    );
+    expect(
+      await screen.findByRole('heading', { name: 'Classes' }),
+    ).toBeVisible();
+    expect(updateAssignmentMetadata).not.toHaveBeenCalled();
+  });
+
+  it('warns before leaving the new assignment form but does not interrupt successful creation', async () => {
+    renderApp('/app/classes/class-a/assignments/new');
+    const title = await screen.findByLabelText('Title');
+    fireEvent.change(title, { target: { value: draft.title } });
+    fireEvent.click(screen.getByRole('link', { name: 'Classes' }));
+    const keep = await screen.findByRole('button', { name: 'Keep editing' });
+    fireEvent.keyDown(keep, { key: 'Escape' });
+    expect(keep).not.toBeInTheDocument();
+    expect(title).toHaveValue(draft.title);
+    fireEvent.click(screen.getByRole('button', { name: 'Create draft' }));
+    expect(
+      await screen.findByRole('heading', { name: draft.title }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: 'Keep editing' }),
+    ).not.toBeInTheDocument();
   });
 
   it('withdraws confirmation and guards drafts until details and the edited block are saved', async () => {

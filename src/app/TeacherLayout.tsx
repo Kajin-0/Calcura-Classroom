@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, useBlocker } from 'react-router-dom';
 import { useAuthSession } from '../features/auth/useAuthSession';
 import { useWorkspace } from '../features/workspaces/useWorkspace';
 import { WorkspacePlanLabel } from '../features/workspaces/entitlements/WorkspacePlanLabel';
@@ -18,6 +18,30 @@ export function TeacherLayout() {
   const { workspace, loading, error, retry } = useWorkspace();
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const email = session?.user.email ?? null;
+  const assignmentChanges = useRef(false);
+  const setAssignmentChanges = useCallback((unsaved: boolean) => {
+    assignmentChanges.current = unsaved;
+  }, []);
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      assignmentChanges.current &&
+      currentLocation.pathname !== nextLocation.pathname,
+  );
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const keepEditingRef = useRef<HTMLButtonElement>(null);
+  const blocked = blocker.state === 'blocked' || confirmSignOut;
+  useEffect(() => {
+    if (!blocked) return;
+    const previous = document.activeElement;
+    keepEditingRef.current?.focus();
+    return () => {
+      if (previous instanceof HTMLElement) previous.focus();
+    };
+  }, [blocked]);
+  const keepEditing = () => {
+    if (blocker.state === 'blocked') blocker.reset();
+    setConfirmSignOut(false);
+  };
 
   const handleSignOut = async () => {
     const result = await signOut();
@@ -69,7 +93,12 @@ export function TeacherLayout() {
           <button
             className="button button-quiet account-sign-out"
             type="button"
-            onClick={() => void handleSignOut()}
+            onClick={() => {
+              if (assignmentChanges.current) {
+                if (blocker.state === 'blocked') blocker.reset();
+                setConfirmSignOut(true);
+              } else void handleSignOut();
+            }}
           >
             <SignOutIcon size={18} />
             Sign out
@@ -77,6 +106,43 @@ export function TeacherLayout() {
         </div>
       </header>
       <div className="workspace-body">
+        {blocked && (
+          <div
+            className="notice shell-notice"
+            role="group"
+            aria-labelledby="discard-assignment-changes"
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') keepEditing();
+            }}
+          >
+            <strong id="discard-assignment-changes">
+              Discard unsaved assignment changes?
+            </strong>
+            <div className="form-actions">
+              <button
+                ref={keepEditingRef}
+                className="button button-secondary"
+                type="button"
+                onClick={keepEditing}
+              >
+                Keep editing
+              </button>
+              <button
+                type="button"
+                className="inline-link danger-link"
+                onClick={() => {
+                  setConfirmSignOut(false);
+                  if (blocker.state === 'blocked') blocker.proceed();
+                  else void handleSignOut();
+                }}
+              >
+                {blocker.state === 'blocked'
+                  ? 'Discard and leave'
+                  : 'Discard and sign out'}
+              </button>
+            </div>
+          </div>
+        )}
         {signOutError && (
           <p className="notice shell-notice" role="alert">
             {signOutError}
@@ -103,7 +169,7 @@ export function TeacherLayout() {
               </button>
             </section>
           ) : (
-            <Outlet />
+            <Outlet context={setAssignmentChanges} />
           )}
         </main>
       </div>

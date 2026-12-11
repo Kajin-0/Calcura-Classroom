@@ -1,3 +1,4 @@
+import { useAssignmentChanges } from '../../app/useAssignmentChanges';
 import { useContext, useEffect, useState, type FormEvent } from 'react';
 import { LoadingState } from '../../components/LoadingState';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -18,6 +19,7 @@ function NewAssignmentForm({ classItem }: { classItem: ClassSummary }) {
   const [dueAt, setDueAt] = useState('');
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
+  const markSaved = useAssignmentChanges(Boolean(title || dueAt));
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -44,6 +46,7 @@ function NewAssignmentForm({ classItem }: { classItem: ClassSummary }) {
       setError(result.error.message);
       return;
     }
+    markSaved();
     navigate(`/app/classes/${classItem.id}/assignments/${result.value.id}`);
   };
 
