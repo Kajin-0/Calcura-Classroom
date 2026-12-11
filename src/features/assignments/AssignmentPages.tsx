@@ -709,7 +709,7 @@ function AssignmentBuilder({
   initialItemsError: boolean;
 }) {
   const navigate = useNavigate();
-  const entitlementState = useWorkspaceEntitlement(classItem.workspace_id);
+  const entitlementState = useWorkspaceEntitlement();
   const canCustomizeProblems = Boolean(
     entitlementState.entitlement?.capabilities.includes(
       'advanced_assignment_editing',
@@ -742,7 +742,16 @@ function AssignmentBuilder({
   const [problemSlotsByItem, setProblemSlotsByItem] = useState<
     Map<string, AssignmentProblemSlot[]>
   >(() => new Map());
-  const [problemSlotLoadError, setProblemSlotLoadError] = useState(false);
+  // An empty list is authoritative only after validating this exact set of blocks.
+  const [slotSnapshot, setSlotSnapshot] = useState<{
+    items: AssignmentItemSummary[];
+    status: AssignmentSummary['status'];
+    failed: boolean;
+  } | null>(null);
+  const slotsCurrent =
+    slotSnapshot?.items === items && slotSnapshot.status === assignment.status;
+  const loadingSlots = items.length > 0 && !slotsCurrent;
+  const problemSlotLoadError = slotsCurrent && slotSnapshot.failed;
   const [resetSlotsConfirmationItemId, setResetSlotsConfirmationItemId] =
     useState<string | null>(null);
   const [loadingItems, setLoadingItems] = useState(false);
@@ -757,29 +766,24 @@ function AssignmentBuilder({
     'publish' | 'archive' | 'delete' | null
   >(null);
 
+  const blocksUnavailable =
+    loadingItems || itemLoadError || loadingSlots || problemSlotLoadError;
+
   useEffect(() => {
-    if (items.length === 0) {
-      return;
-    }
+    if (!loadingSlots) return;
     let active = true;
     void listAssignmentProblemSlots(items).then((result) => {
       if (!active) return;
-      if (!result.ok) {
-        setProblemSlotLoadError(true);
-        return;
-      }
-      const grouped = groupAssignmentProblemSlots(result.value, items);
-      if (!grouped) {
-        setProblemSlotLoadError(true);
-        return;
-      }
-      setProblemSlotsByItem(grouped);
-      setProblemSlotLoadError(false);
+      const grouped = result.ok
+        ? groupAssignmentProblemSlots(result.value, items)
+        : null;
+      if (grouped) setProblemSlotsByItem(grouped);
+      setSlotSnapshot({ items, status: assignment.status, failed: !grouped });
     });
     return () => {
       active = false;
     };
-  }, [assignment.status, canCustomizeProblems, items]);
+  }, [assignment.status, items, loadingSlots]);
 
   const loadItems = useCallback(async () => {
     setLoadingItems(true);
@@ -818,6 +822,7 @@ function AssignmentBuilder({
     : false;
 
   const resetEditor = () => {
+    setResetSlotsConfirmationItemId(null);
     setEditingItemId(null);
     setActivityKey('guided.power-rule.v2');
     setPracticeMode('guided');
@@ -853,7 +858,8 @@ function AssignmentBuilder({
   };
 
   const customizeProblems = async (item: AssignmentItemSummary) => {
-    if (!editable || !canCustomizeProblems || pending) return;
+    if (!editable || !canCustomizeProblems || pending || blocksUnavailable)
+      return;
     setPreviewOnly(false);
     if (problemEditorItemId === item.id) {
       setProblemEditorItemId(null);
@@ -863,6 +869,7 @@ function AssignmentBuilder({
     setError('');
     const prepared = await prepareAssignmentProblemSlots(assignment.id);
     if (!prepared.ok) {
+      setSlotSnapshot(null);
       setPending(false);
       setError(prepared.error.message);
       return;
@@ -870,6 +877,7 @@ function AssignmentBuilder({
     const refreshedItems = await listAssignmentItems(assignment.id);
     setPending(false);
     if (!refreshedItems.ok) {
+      setSlotSnapshot(null);
       setError(refreshedItems.error.message);
       return;
     }
@@ -878,12 +886,17 @@ function AssignmentBuilder({
       refreshedItems.value,
     );
     if (!grouped || !grouped.has(item.id)) {
+      setSlotSnapshot(null);
       setError('The assignment problem list could not be loaded. Retry.');
       return;
     }
     setItems(refreshedItems.value);
     setProblemSlotsByItem(grouped);
-    setProblemSlotLoadError(false);
+    setSlotSnapshot({
+      items: refreshedItems.value,
+      status: assignment.status,
+      failed: false,
+    });
     setProblemEditorItemId(item.id);
   };
 
@@ -918,7 +931,7 @@ function AssignmentBuilder({
 
   const addBlock = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!editable || pending) return;
+    if (!editable || pending || blocksUnavailable) return;
     const count = Number(problemCount);
     if (!Number.isInteger(count) || count < 1 || count > 20) {
       setError('Choose between 1 and 20 problems for each block.');
@@ -955,7 +968,7 @@ function AssignmentBuilder({
     count: number,
     confirmCustomizationReset = false,
   ) => {
-    if (!editable || pending) return;
+    if (!editable || pending || blocksUnavailable) return;
     const generationChanged =
       key !== item.activity_key ||
       count !== item.problem_count ||
@@ -1002,7 +1015,7 @@ function AssignmentBuilder({
   };
 
   const moveBlock = async (index: number, direction: -1 | 1) => {
-    if (!editable || pending) return;
+    if (!editable || pending || blocksUnavailable) return;
     const target = index + direction;
     if (target < 0 || target >= items.length) return;
     const reordered = [...items];
@@ -1027,7 +1040,7 @@ function AssignmentBuilder({
   };
 
   const removeBlock = async (item: AssignmentItemSummary) => {
-    if (!editable || pending) return;
+    if (!editable || pending || blocksUnavailable) return;
     setPending(true);
     setError('');
     const result = await removeAssignmentItem(item.id);
@@ -1049,7 +1062,12 @@ function AssignmentBuilder({
   };
 
   const runConfirmation = async () => {
-    if (!confirmAction || pending) return;
+    if (
+      !confirmAction ||
+      pending ||
+      (confirmAction === 'publish' && (blocksUnavailable || !items.length))
+    )
+      return;
     const action = confirmAction;
     setPending(true);
     if (action === 'delete') setLifecyclePending('delete');
@@ -1057,8 +1075,10 @@ function AssignmentBuilder({
     let message: string | null = null;
     if (action === 'publish') {
       const result = await publishAssignment(assignment.id);
-      if (result.ok) setAssignment(result.value);
-      else message = result.error.message;
+      if (result.ok) {
+        setProblemEditorItemId(null);
+        setAssignment(result.value);
+      } else message = result.error.message;
     } else if (action === 'archive') {
       const result = await archiveAssignment(assignment.id);
       if (result.ok) setAssignment(result.value);
@@ -1230,6 +1250,7 @@ function AssignmentBuilder({
               {items.length} {items.length === 1 ? 'block' : 'blocks'} ·{' '}
               {totalProblemCount}{' '}
               {totalProblemCount === 1 ? 'problem' : 'problems'} total
+              {loadingSlots && <span> · Loading problem settings…</span>}
             </p>
           </div>
           {!editable && (
@@ -1418,6 +1439,7 @@ function AssignmentBuilder({
                 type="submit"
                 disabled={
                   pending ||
+                  blocksUnavailable ||
                   !editorHasValidActivity ||
                   !editorHasValidCount ||
                   (editingItem !== null && !editorHasChanges)
@@ -1446,7 +1468,12 @@ function AssignmentBuilder({
                   <button
                     className="button button-quiet"
                     type="button"
-                    disabled={pending}
+                    disabled={
+                      pending ||
+                      blocksUnavailable ||
+                      !editorHasValidCount ||
+                      !editorHasChanges
+                    }
                     onClick={() =>
                       void saveBlock(
                         editingItem,
@@ -1482,10 +1509,7 @@ function AssignmentBuilder({
             <button
               className="text-button"
               type="button"
-              onClick={() => {
-                setProblemSlotLoadError(false);
-                void loadItems();
-              }}
+              onClick={() => setSlotSnapshot(null)}
             >
               Retry
             </button>
@@ -1521,7 +1545,7 @@ function AssignmentBuilder({
                 index={index}
                 total={items.length}
                 editable={editable}
-                pending={pending}
+                pending={pending || blocksUnavailable}
                 editing={item.id === editingItemId}
                 onEdit={editBlock}
                 onMove={(current, direction) =>
@@ -1538,7 +1562,7 @@ function AssignmentBuilder({
                   );
                 }}
                 customization={
-                  problemEditorItemId === item.id && !problemSlotLoadError ? (
+                  problemEditorItemId === item.id && !blocksUnavailable ? (
                     <AssignmentProblemSlotEditor
                       key={`${item.id}:${previewOnly ? 'preview' : 'edit'}`}
                       onPreviewClose={() => {
@@ -1546,19 +1570,24 @@ function AssignmentBuilder({
                       }}
                       item={item}
                       allowAnswerKey={canCustomizeProblems}
-                      onItemConfigured={() =>
-                        setItems((current) =>
-                          current.map((row) =>
-                            row.id === item.id
-                              ? {
-                                  ...row,
-                                  generation_revision: 'm2.2',
-                                  required_client_contract: 3,
-                                }
-                              : row,
-                          ),
-                        )
-                      }
+                      onItemConfigured={() => {
+                        // The save returned the configured slot. Keep the active question and focus.
+                        const updatedItems = items.map((row) =>
+                          row.id === item.id
+                            ? {
+                                ...row,
+                                generation_revision: 'm2.2',
+                                required_client_contract: 3,
+                              }
+                            : row,
+                        );
+                        setItems(updatedItems);
+                        setSlotSnapshot({
+                          items: updatedItems,
+                          status: assignment.status,
+                          failed: false,
+                        });
+                      }}
                       previewOnly={
                         previewOnly || !editable || !canCustomizeProblems
                       }
@@ -1602,9 +1631,7 @@ function AssignmentBuilder({
             <button
               className="button button-primary"
               type="button"
-              disabled={
-                pending || loadingItems || itemLoadError || items.length === 0
-              }
+              disabled={pending || blocksUnavailable || items.length === 0}
               onClick={() => setConfirmAction('publish')}
             >
               Publish assignment
@@ -1734,7 +1761,11 @@ function AssignmentBuilder({
                     : 'button button-primary'
                 }
                 type="button"
-                disabled={pending}
+                disabled={
+                  pending ||
+                  (confirmAction === 'publish' &&
+                    (blocksUnavailable || !items.length))
+                }
                 onClick={() => void runConfirmation()}
               >
                 {lifecyclePending === 'delete'

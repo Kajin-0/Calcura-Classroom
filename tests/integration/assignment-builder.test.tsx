@@ -489,6 +489,11 @@ describe('teacher assignment workflow', () => {
       within(screen.getAllByRole('listitem')[0]!).getByText('6 problems'),
     ).toBeVisible();
 
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Publish assignment' }),
+      ).toBeEnabled(),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Publish assignment' }));
     const confirmation = screen.getByRole('group', {
       name: 'Publish this assignment?',
@@ -564,6 +569,75 @@ describe('teacher assignment workflow', () => {
     expect(screen.getByLabelText('Difficulty')).not.toBeVisible();
   });
 
+  it('waits for validated problem settings and requires reset confirmation after a retry', async () => {
+    vi.mocked(listAssignmentItems).mockResolvedValue({
+      ok: true,
+      value: [item],
+    });
+    let fail!: () => void;
+    vi.mocked(listAssignmentProblemSlots)
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            fail = () =>
+              resolve({
+                ok: false,
+                error: { code: 'unexpected', message: 'Unavailable' },
+              });
+          }),
+      )
+      .mockResolvedValue({ ok: true, value: advancedSlots });
+    renderApp('/app/classes/class-a/assignments/assignment-a');
+    const preview = await screen.findByRole('button', {
+      name: 'Preview questions',
+    });
+    const publish = screen.getByRole('button', { name: 'Publish assignment' });
+    expect(preview).toBeDisabled();
+    expect(publish).toBeDisabled();
+    fail();
+    await screen.findByText(/Problem preview settings could not be loaded/);
+    expect(preview).toBeDisabled();
+    expect(publish).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Edit block 1' })).toBeDisabled();
+    expect(updateAssignmentItem).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await waitFor(() => expect(preview).toBeEnabled());
+    expect(listAssignmentProblemSlots).toHaveBeenCalledTimes(2);
+    expect(publish).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit block 1' }));
+    fireEvent.change(screen.getByLabelText('Problems'), {
+      target: { value: '8' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(
+      screen.getByRole('button', { name: 'Continue and reset problems' }),
+    ).toBeEnabled();
+    expect(updateAssignmentItem).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel edit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit block 1' }));
+    expect(
+      screen.queryByRole('button', { name: 'Continue and reset problems' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('fails closed when the problem list cannot be matched to the current blocks', async () => {
+    vi.mocked(listAssignmentItems).mockResolvedValue({
+      ok: true,
+      value: [item],
+    });
+    vi.mocked(groupAssignmentProblemSlots).mockReturnValue(null);
+    renderApp('/app/classes/class-a/assignments/assignment-a');
+    await screen.findByText(/Problem preview settings could not be loaded/);
+    for (const name of [
+      'Preview questions',
+      'Edit block 1',
+      'Remove',
+      'Publish assignment',
+    ]) {
+      expect(screen.getByRole('button', { name })).toBeDisabled();
+    }
+  });
+
   it('shows Pro-only problem customization and lazily materializes slots when opened', async () => {
     vi.mocked(useWorkspaceEntitlement).mockReturnValue({
       workspaceId: workspace.id,
@@ -582,6 +656,7 @@ describe('teacher assignment workflow', () => {
       name: 'Customize problems',
     });
     expect(customize).toBeVisible();
+    await waitFor(() => expect(customize).toBeEnabled());
     fireEvent.click(customize);
 
     await screen.findByRole('heading', { name: 'Individual problems' });
@@ -715,6 +790,11 @@ describe('teacher assignment workflow', () => {
     ).toBeVisible();
 
     for (let index = 0; index < activityKeys.length; index += 1) {
+      await waitFor(() =>
+        expect(
+          screen.getByRole('button', { name: 'Add block to assignment' }),
+        ).toBeEnabled(),
+      );
       fireEvent.change(addActivity, {
         target: { value: activityKeys[index] },
       });
@@ -771,6 +851,11 @@ describe('teacher assignment workflow', () => {
     });
 
     let blocks = screen.getAllByRole('listitem');
+    await waitFor(() =>
+      expect(
+        within(blocks[1]!).getByRole('button', { name: 'Edit block 2' }),
+      ).toBeEnabled(),
+    );
     fireEvent.click(
       within(blocks[1]!).getByRole('button', { name: 'Edit block 2' }),
     );
@@ -792,6 +877,11 @@ describe('teacher assignment workflow', () => {
     ).toBeVisible();
 
     blocks = screen.getAllByRole('listitem');
+    await waitFor(() =>
+      expect(
+        within(blocks[1]!).getByRole('button', { name: 'Move down' }),
+      ).toBeEnabled(),
+    );
     fireEvent.click(
       within(blocks[1]!).getByRole('button', { name: 'Move down' }),
     );
@@ -883,6 +973,11 @@ describe('teacher assignment workflow', () => {
     });
     const view = renderApp('/app/classes/class-a/assignments/assignment-a');
     const block = (await screen.findAllByRole('listitem'))[0]!;
+    await waitFor(() =>
+      expect(
+        within(block).getByRole('button', { name: 'Edit block 1' }),
+      ).toBeEnabled(),
+    );
     fireEvent.click(
       within(block).getByRole('button', { name: 'Edit block 1' }),
     );
@@ -927,6 +1022,11 @@ describe('teacher assignment workflow', () => {
     });
     const view = renderApp('/app/classes/class-a/assignments/assignment-a');
     const block = (await screen.findAllByRole('listitem'))[0]!;
+    await waitFor(() =>
+      expect(
+        within(block).getByRole('button', { name: 'Edit block 1' }),
+      ).toBeEnabled(),
+    );
     fireEvent.click(
       within(block).getByRole('button', { name: 'Edit block 1' }),
     );
@@ -959,6 +1059,11 @@ describe('teacher assignment workflow', () => {
     });
     renderApp('/app/classes/class-a/assignments/assignment-a');
     const blocks = await screen.findAllByRole('listitem');
+    await waitFor(() =>
+      expect(
+        within(blocks[1]!).getByRole('button', { name: 'Move up' }),
+      ).toBeEnabled(),
+    );
     fireEvent.click(
       within(blocks[1]!).getByRole('button', { name: 'Move up' }),
     );
@@ -969,6 +1074,11 @@ describe('teacher assignment workflow', () => {
       ]),
     );
     const refreshedBlocks = screen.getAllByRole('listitem');
+    await waitFor(() =>
+      expect(
+        within(refreshedBlocks[0]!).getByRole('button', { name: 'Remove' }),
+      ).toBeEnabled(),
+    );
     fireEvent.click(
       within(refreshedBlocks[0]!).getByRole('button', { name: 'Remove' }),
     );
