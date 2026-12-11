@@ -39,7 +39,15 @@ for (const reference of assetReferences) {
     filePath.startsWith(`${dist}${sep}`),
     'Asset path must stay in dist/.',
   );
-  builtText += await readFile(filePath, 'utf8');
+  const source = await readFile(filePath, 'utf8');
+  if (extname(filePath) === '.css') {
+    assert.doesNotMatch(
+      source,
+      /url\(\s*['"]?data:font\//i,
+      'CSP blocks inline fonts.',
+    );
+  }
+  builtText += source;
 }
 assert.doesNotMatch(
   builtText,

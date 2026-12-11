@@ -1215,13 +1215,6 @@ function AssignmentBuilder({
         </p>
       )}
 
-      {canCustomizeProblems && items.length > 0 && (
-        <SaveAssignmentTemplate
-          assignmentId={assignment.id}
-          title={assignment.title}
-          disabled={pending || unsaved || blocksUnavailable}
-        />
-      )}
       <form
         className="assignment-form assignment-metadata-form"
         onChange={() => setConfirmAction(null)}
@@ -1887,6 +1880,13 @@ function AssignmentBuilder({
           </div>
         )}
       </section>
+      {canCustomizeProblems && items.length > 0 && (
+        <SaveAssignmentTemplate
+          assignmentId={assignment.id}
+          title={assignment.title}
+          disabled={pending || unsaved || blocksUnavailable}
+        />
+      )}
     </section>
   );
 }

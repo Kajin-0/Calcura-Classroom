@@ -716,6 +716,40 @@ describe('teacher assignment workflow', () => {
     expect(addAssignmentItem).not.toHaveBeenCalled();
   });
 
+  it('keeps templates secondary and follows the saved title until a custom name is entered', async () => {
+    vi.mocked(useWorkspaceEntitlement).mockReturnValue({
+      workspaceId: workspace.id,
+      loading: false,
+      entitlement: proEntitlement,
+      error: null,
+      retry: vi.fn(),
+    });
+    vi.mocked(listAssignmentItems).mockResolvedValue({
+      ok: true,
+      value: [item],
+    });
+    vi.mocked(updateAssignmentMetadata)
+      .mockResolvedValueOnce({ ok: true, value: { ...draft, title: 'Quiz' } })
+      .mockResolvedValueOnce({
+        ok: true,
+        value: { ...draft, title: 'Quiz 2' },
+      });
+    renderApp('/app/classes/class-a/assignments/assignment-a');
+    const title = await screen.findByLabelText('Title');
+    const name = screen.getByLabelText('Template name');
+    expect(
+      title.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    fireEvent.change(title, { target: { value: 'Quiz' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save details' }));
+    await waitFor(() => expect(name).toHaveValue('Quiz'));
+    fireEvent.change(name, { target: { value: 'Reusable' } });
+    fireEvent.change(title, { target: { value: 'Quiz 2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save details' }));
+    await screen.findByRole('heading', { name: 'Quiz 2' });
+    expect(name).toHaveValue('Reusable');
+  });
+
   it('waits for validated problem settings and requires reset confirmation after a retry', async () => {
     vi.mocked(listAssignmentItems).mockResolvedValue({
       ok: true,

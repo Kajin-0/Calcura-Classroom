@@ -136,7 +136,7 @@ export function ClassCourseworkPanel({
   return (
     <section className="detail-section" aria-labelledby="roster-title">
       <h2 id="roster-title">Student roster</h2>
-      <div className="form-actions">
+      <div className="form-actions roster-filters">
         <label>
           Find student
           <input

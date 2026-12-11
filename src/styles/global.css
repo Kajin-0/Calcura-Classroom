@@ -260,6 +260,7 @@ select[aria-invalid='true'] {
     .practice-block-fields,
     .parameter-editor-fields,
     .assignment-generation-fields,
+    .roster-filters,
     .dashboard-filter,
     .analytics-filters,
     .analytics-remediation
@@ -283,6 +284,7 @@ select[aria-invalid='true'] {
     .practice-block-fields,
     .parameter-editor-fields,
     .assignment-generation-fields,
+    .roster-filters,
     .dashboard-filter,
     .analytics-filters,
     .analytics-remediation
@@ -298,6 +300,7 @@ select[aria-invalid='true'] {
     .practice-block-fields,
     .parameter-editor-fields,
     .assignment-generation-fields,
+    .roster-filters,
     .dashboard-filter,
     .analytics-filters,
     .analytics-remediation
@@ -1310,6 +1313,7 @@ select[aria-invalid='true'] {
   gap: 14px;
   margin-bottom: 8px;
 }
+.assignment-form > h2,
 .assignment-form-heading h2,
 .assignment-content-section h2,
 .assignment-lifecycle-section h2 {
@@ -2108,7 +2112,35 @@ select[aria-invalid='true'] {
   }
 }
 
+.roster-filters label {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
 @media (pointer: coarse) {
+  .auth-card .wordmark,
+  .auth-footnote a,
+  .workspace-content > a:not(.button),
+  .detail-heading a.inline-link,
+  .detail-section > a.inline-link,
+  .dashboard-attention-list a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    vertical-align: middle;
+  }
+  .assignment-analytics-table .inline-link {
+    min-width: 44px;
+    white-space: nowrap;
+  }
   .button,
   .inline-link,
   .text-button,
@@ -2139,6 +2171,7 @@ select[aria-invalid='true'] {
       .practice-block-fields,
       .parameter-editor-fields,
       .assignment-generation-fields,
+      .roster-filters,
       .dashboard-filter,
       .analytics-filters,
       .analytics-remediation

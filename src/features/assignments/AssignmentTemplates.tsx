@@ -20,10 +20,11 @@ export function SaveAssignmentTemplate({
   title: string;
   disabled?: boolean;
 }) {
-  const [name, setName] = useState(title),
+  const [customName, setName] = useState<string | null>(null),
     [pending, setPending] = useState(false),
     [message, setMessage] = useState(''),
     [error, setError] = useState(false);
+  const name = customName ?? title.slice(0, 120);
   return (
     <form
       className="assignment-form"
@@ -42,7 +43,7 @@ export function SaveAssignmentTemplate({
         });
       }}
     >
-      <h3>Save as template</h3>
+      <h2>Save as template</h2>
       <p className="muted-copy">
         Keep the practice blocks and exact configurations. Student results and
         due dates are excluded.
@@ -54,7 +55,10 @@ export function SaveAssignmentTemplate({
           maxLength={120}
           required
           disabled={pending}
-          onChange={(event) => setName(event.target.value)}
+          onChange={(event) => {
+            setMessage('');
+            setName(event.target.value);
+          }}
         />
       </label>
       <button

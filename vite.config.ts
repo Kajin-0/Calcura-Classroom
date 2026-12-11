@@ -10,6 +10,10 @@ const base = normalizedPagesBasePath ? `/${normalizedPagesBasePath}/` : '/';
 
 export default defineConfig({
   base,
+  // The font-src policy permits same-origin assets only, including small subsets.
+  build: {
+    assetsInlineLimit: (path) => (/\.woff2?$/i.test(path) ? false : undefined),
+  },
   plugins: [
     react(),
     {

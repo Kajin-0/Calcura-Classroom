@@ -1016,7 +1016,7 @@
 @media (pointer: coarse) {
   .dashboard-head > .button,
   .dashboard-section-link,
-  .dashboard-filter select,
+  .dashboard-page .dashboard-loaded .dashboard-filter select,
   .dashboard-more {
     min-height: 44px;
   }
