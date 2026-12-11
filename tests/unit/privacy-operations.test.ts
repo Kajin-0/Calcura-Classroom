@@ -1,6 +1,14 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
-import { mkdtemp, mkdir, readFile, stat, symlink } from 'node:fs/promises';
+import { describe, expect, it, onTestFinished } from 'vitest';
+import {
+  chmod,
+  mkdtemp,
+  mkdir,
+  readFile,
+  rm,
+  stat,
+  symlink,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -254,6 +262,7 @@ describe('read-only privacy operations', () => {
   });
   it('writes a private JSON export outside the repository', async () => {
     const dir = await mkdtemp(path.join(tmpdir(), 'calcura-privacy-fixture-'));
+    onTestFinished(() => rm(dir, { recursive: true, force: true }));
     const result = await collectUser(reader(), user, email);
     const output = await writeExport(result, dir, process.cwd());
     expect((await stat(output)).mode & 0o777).toBe(0o600);
@@ -269,8 +278,12 @@ describe('read-only privacy operations', () => {
     const parent = await mkdtemp(
       path.join(tmpdir(), 'calcura-privacy-fixture-'),
     );
+    onTestFinished(() => rm(parent, { recursive: true, force: true }));
     const publicDir = path.join(parent, 'public');
-    await mkdir(publicDir, { mode: 0o755 });
+    await mkdir(publicDir);
+    // mkdir applies the process umask. Exercise the refusal even under 0077.
+    await chmod(publicDir, 0o755);
+    expect((await stat(publicDir)).mode & 0o777).toBe(0o755);
     const result = await collectUser(reader(), user, email);
     await expect(writeExport(result, publicDir, process.cwd())).rejects.toThrow(
       'private',
