@@ -59,8 +59,8 @@ npm run supabase -- db advisors --local
 
 Run the checks relevant to the change. Never claim that production data or remote policies were tested by local client tests.
 
-## Current product and commercial freeze
+## Authorized product work and commercial boundaries
 
 Milestones 1–4 are deployed. Historical phase-only descriptions above are not evidence that billing, mixed assignments or advanced analytics are still unimplemented. See `docs/COMMERCIAL_READINESS_M5.md`, `docs/ENTITLEMENTS.md` and dated closure receipts for observed status. Teacher Free retains ordinary teaching; Pro authoring, advanced analytics and CSV remain server-capability guarded.
 
-After Milestone 5 candidate handoff, preserve the product freeze until owner authorization tied to actual instructor feedback establishes a new requirement. Commercial readiness work never authorizes live charges, payment-mode switches, customer entitlement changes, outreach or deployment. Test-mode Stripe, local policy fixtures and actual public email receipt must be reported separately. Do not modify the student application for marketing or billing presentation work.
+Use the owner’s current scope. An authorized audit includes reversible fixes, regression coverage and targeted refinements supported by evidence. Treat prior aesthetic preferences as references. Keep broader redesign separate unless requested. Preserve student-free access, authorization, data integrity, assignment immutability and cross-product contracts. New commercial policy needs explicit owner direction. Commercial readiness work never authorizes live charges, payment-mode switches, customer entitlement changes, outreach or deployment. Test-mode Stripe, local policy fixtures and actual public email receipt must be reported separately. Do not modify the student application for marketing or billing presentation work.
