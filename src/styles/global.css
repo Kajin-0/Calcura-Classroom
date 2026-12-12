@@ -2437,6 +2437,44 @@ select[aria-invalid='true'] {
   border: 0;
 }
 
+/* Keep the live problem above the student's fixed answer and keyboard.
+   On short phones the teacher toolbar scrolls with the dialog. The read-only
+   key has its own scroller and keeps the toolbar in place. */
+.problem-preview-dialog[data-preview-view='student'] {
+  overflow-y: auto;
+}
+
+.problem-preview-dialog[data-preview-view='student']
+  > :is(header, .problem-preview-status) {
+  flex-shrink: 0;
+}
+
+.problem-preview-dialog[data-preview-view='student'] iframe {
+  min-height: min(100dvh, 600px);
+}
+
+@media (max-height: 850px) {
+  /* Clear the last line of the instruction without reducing hit areas. */
+  .problem-preview-dialog[data-preview-view='student']
+    .problem-preview-dialog-heading {
+    padding-block: 2px;
+    row-gap: var(--space-1);
+  }
+}
+
+@media (min-width: 568px) and (max-width: 569px) {
+  /* A 1px border on either side would disable the 568px split keyboard. */
+  .problem-preview-dialog[data-preview-view='student'] {
+    border-inline: 0;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 568px) {
+  .problem-preview-dialog[data-preview-view='student'] iframe {
+    min-height: min(100dvh, 320px);
+  }
+}
+
 .problem-preview-dialog-heading small {
   color: var(--color-muted);
   font-size: 0.7rem;

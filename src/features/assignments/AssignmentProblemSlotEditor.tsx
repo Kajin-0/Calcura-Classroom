@@ -787,6 +787,7 @@ export function AssignmentProblemSlotEditor({
               <dialog
                 ref={dialogRef}
                 className="problem-preview-dialog"
+                data-preview-view={view}
                 aria-label={
                   view === 'answer-key'
                     ? 'Worked answers preview'

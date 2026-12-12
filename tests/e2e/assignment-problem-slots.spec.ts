@@ -323,6 +323,36 @@ test('Pro teacher can preview and safely customize deterministic problem slots',
     'Rendered problem 1 of 3',
   );
 
+  // The fixed keypad and field consume the entire remaining viewport if
+  // the dialog squeezes gameplay below a short phone's usable height.
+  const originalViewport = page.viewportSize()!;
+  const dialog = page.getByRole('dialog', { name: 'Student question preview' });
+  const frame = dialog.locator('iframe');
+  for (const size of [
+    { width: 320, height: 568 },
+    { width: 360, height: 640 },
+    { width: 568, height: 320 },
+  ]) {
+    await page.setViewportSize(size);
+    const rect = (await frame.boundingBox())!;
+    expect(rect.height).toBeGreaterThanOrEqual(Math.min(600, size.height));
+    // The student's short landscape split starts at a 568px viewport.
+    if (size.width === 568) expect(rect.width).toBeGreaterThanOrEqual(568);
+    await dialog.evaluate((el) => (el.scrollTop = el.scrollHeight));
+    await expect(frame).toBeInViewport({ ratio: 0.99 });
+    await dialog.evaluate((el) => (el.scrollTop = 0));
+    await expect(
+      dialog.getByRole('button', { name: 'Close student view' }),
+    ).toBeInViewport({ ratio: 1 });
+    await expect(preview.locator('body')).toContainText(
+      'Rendered problem 1 of 3',
+    );
+    expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(
+      0,
+    );
+  }
+  await page.setViewportSize(originalViewport);
+
   await page
     .getByRole('button', { name: 'Close student view', exact: true })
     .click();
